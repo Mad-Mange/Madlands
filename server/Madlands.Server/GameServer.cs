@@ -5,6 +5,7 @@ using LiteNetLib;
 using Madlands.Content;
 using Madlands.Server.Auth;
 using Madlands.Server.Commands;
+using Madlands.Server.Companions;
 using Madlands.Server.Core;
 using Madlands.Server.Combat;
 using Madlands.Server.Diagnostics;
@@ -51,12 +52,14 @@ public sealed class GameServer : IDisposable
     private readonly MoveUpdate _moveUpdate = new();
     private readonly Ping _ping = new();
     private readonly Pong _pong = new();
+    private readonly Discoveries _discoveries = new();
     private readonly Welcome _welcome = new();
     private readonly Rejected _rejected = new();
     private readonly SetTarget _setTarget = new();
     private readonly CastSpell _castSpell = new();
     private readonly ChatInput _chatInput = new();
     private readonly CancelAura _cancelAura = new();
+    private readonly PetCommand _petCommand = new();
     private readonly MoveItem _moveItem = new();
     private readonly UseItem _useItem = new();
     private readonly DestroyItem _destroyItem = new();
@@ -117,7 +120,16 @@ public sealed class GameServer : IDisposable
     {
         var v4 = _options.Bind is null ? IPAddress.Any : IPAddress.Parse(_options.Bind);
         var v6 = IPAddress.IsLoopback(v4) ? IPAddress.IPv6Loopback : IPAddress.IPv6Any;
-        if (!_net.Start(v4, v6, _options.Port)) throw new InvalidOperationException($"Could not listen on UDP {v4}:{_options.Port}.");
+        // A realm on a port the system picks is a test realm: IPv4 is enough. Windows now and then refuses a bind to a
+        // free port it picked itself (WSAENOBUFS, about 1 in 30 000 binds): another attempt gets another port.
+        bool started = false;
+        if (_options.Port == 0)
+        {
+            _net.IPv6Enabled = false;
+            for (int attempt = 0; attempt < 5 && !started; attempt++) started = _net.Start(v4, v6, 0);
+        }
+        else started = _net.Start(v4, v6, _options.Port);
+        if (!started) throw new InvalidOperationException($"Could not listen on UDP {v4}:{_options.Port}.");
         Log.Information("Game server on UDP {Address}:{Port} (protocol v{Protocol}, tick {Rate} Hz)", v4, Port, ProtocolVersion.Current, GameConstants.ServerTickRate);
     }
 
@@ -130,6 +142,7 @@ public sealed class GameServer : IDisposable
         _net.PollEvents();
         DropIdleHandshakes(now);
         World.Tick(now, _tick);
+        ProcessTransfers(now);
         if (_tick % GameConstants.ServerTickRate == 0) SaveDuePlayers(now);
         _tick++;
         Stats.RecordTick(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
@@ -282,7 +295,8 @@ public sealed class GameServer : IDisposable
             .Concat(player.Quests.Rewarded.Select(id => new QuestRecord(id, true, Array.Empty<int>()))).ToArray();
         return new CharacterSnapshot(player.CharacterId, player.Map?.MapId ?? 0, p.X, p.Y, p.Z, player.Movement.Yaw, player.Level,
             player.Xp, player.Health, player.Power, player.Inventory.Money, player.StarterKitGiven, items, quests, (int)player.RestedXp, auras,
-            player.HomeMapId, player.HomePosition.X, player.HomePosition.Y, player.HomePosition.Z, player.HomeYaw, player.HomeReadyAtMs);
+            player.HomeMapId, player.HomePosition.X, player.HomePosition.Y, player.HomePosition.Z, player.HomeYaw, player.HomeReadyAtMs,
+            CompanionSystem.Save(player), player.DiscoveredBiomes.OrderBy(id => id, StringComparer.Ordinal).ToArray());
     }
 
     // ------------------------------------------------------------------ messages
@@ -328,7 +342,7 @@ public sealed class GameServer : IDisposable
                 case Opcode.SetTarget or Opcode.CastSpell or Opcode.CancelCast or Opcode.StopAttack or Opcode.ReleaseSpirit or Opcode.CancelAura
                     or Opcode.MoveItem or Opcode.UseItem or Opcode.DestroyItem or Opcode.AutoEquip or Opcode.Interact
                     or Opcode.LootOpen or Opcode.LootTake or Opcode.LootClose or Opcode.VendorBuy or Opcode.VendorSell
-                    or Opcode.QuestAccept or Opcode.QuestTurnIn or Opcode.QuestAbandon
+                    or Opcode.QuestAccept or Opcode.QuestTurnIn or Opcode.QuestAbandon or Opcode.PetCommand
                     when session.State == SessionState.InWorld:
                     if (!session.ActionLimiter.TryConsume(now))
                     {
@@ -400,6 +414,10 @@ public sealed class GameServer : IDisposable
                 break;
             case Opcode.CancelCast:
                 map.Spells.Interrupt(player, CastResult.Cancelled, now);
+                break;
+            case Opcode.PetCommand:
+                _petCommand.Read(ref reader);
+                map.Companions.HandleCommand(player, _petCommand, now);
                 break;
             case Opcode.StopAttack:
                 map.Combat.StopAutoAttack(player);
@@ -564,6 +582,7 @@ public sealed class GameServer : IDisposable
             HomeYaw = character.HomeYaw,
             HomeReadyAtMs = character.HomeReadyAtMs,
         };
+        player.DiscoveredBiomes.UnionWith(character.Discovered);
         // Rest built up while logged out: at full speed if that was in a village, slower elsewhere.
         if (character.LastSavedUtc is { } saved)
         {
@@ -593,13 +612,27 @@ public sealed class GameServer : IDisposable
         _onlineCharacters[character.Id] = session;
 
         session.Peer.Send(_gameData, DeliveryMethod.ReliableOrdered);
+        player.Movement = spawn;
+        SendWorld(session, player, map, now);
+        // The companion it logged out with comes back with it (not after dying: it left then).
+        if (!wasDead && data.Companion is { } companion) map.Companions.Restore(player, companion, now);
+        Log.Information("{Player} entered map {MapId} from {Address}", player, map.MapId, session.Peer);
+    }
+
+    /// <summary>
+    /// Puts the player on <paramref name="map"/> at its current position and sends the client everything about itself:
+    /// the map (Welcome: the client loads its scene), spells, stats, items, quests, auras and discoveries. Used when
+    /// entering the world and after every change of maps.
+    /// </summary>
+    private void SendWorld(ClientSession session, Player player, MapInstance map, long now)
+    {
         _welcome.PlayerGuid = player.Guid;
         _welcome.Name = player.Name;
         _welcome.ServerTimeMs = now;
         _welcome.MapId = map.MapId;
         _welcome.InstanceId = map.InstanceId;
         _welcome.DisplayId = player.DisplayId;
-        _welcome.Spawn = spawn;
+        _welcome.Spawn = player.Movement;
         _welcome.Self.CopyFrom(player.Values);
         session.Send(_writer, _welcome, DeliveryMethod.ReliableOrdered);
         player.Dirty = UnitFieldMask.None;
@@ -611,8 +644,75 @@ public sealed class GameServer : IDisposable
         map.Items.SendHomeCooldown(player, now);
         map.Quests.SendLog(player);
         map.SendOwnAuras(player, now);
+        Discover(player, map, now);
         _gm.OnEnteredWorld(player);
-        Log.Information("{Player} entered map {MapId} from {Address}", player, map.MapId, session.Peer);
+    }
+
+    // ------------------------------------------------------------------ biomes and travel (docs/Biomes)
+
+    /// <summary>Marks the map's biome as discovered (experience the first time only) and tells the client.</summary>
+    private void Discover(Player player, MapInstance map, long now)
+    {
+        var biome = World.Content.BiomeOfMap(map.MapId);
+        string discovered = "";
+        if (biome is not null && player.DiscoveredBiomes.Add(biome.Id))
+        {
+            discovered = biome.Id;
+            if (biome.DiscoveryXp > 0)
+            {
+                map.Combat.GiveXp(player, biome.DiscoveryXp, EntityGuid.Empty, now);
+                player.NextSaveAtMs = 0; // never lose a discovery that gave experience (the start region gives none)
+            }
+            Log.Information("{Player} discovered {Biome}", player, biome.Name);
+        }
+        if (World.Content.Biomes.Count == 0) return;
+        _discoveries.Biomes.Clear();
+        foreach (var b in World.Content.Biomes)
+            if (player.DiscoveredBiomes.Contains(b.Id)) _discoveries.Biomes.Add(b.Id);
+        _discoveries.NewBiome = discovered;
+        player.Session.Send(_writer, _discoveries, DeliveryMethod.ReliableOrdered);
+    }
+
+    /// <summary>Moves every player with a pending transfer to the other map (travel links, the home stone, GM teleports).</summary>
+    private void ProcessTransfers(long now)
+    {
+        foreach (var session in _sessions.Values)
+        {
+            if (session.Player is not { PendingTransfer: { } transfer } player) continue;
+            player.PendingTransfer = null;
+            Transfer(session, player, transfer, now);
+        }
+    }
+
+    /// <summary>
+    /// Takes the player off its map and puts it on another (the client loads that map's scene). Its companion comes along
+    /// as it was; creatures that fought it give up. Falls back to staying put if the target map does not exist.
+    /// </summary>
+    public void Transfer(ClientSession session, Player player, MapTransfer transfer, long now)
+    {
+        var from = player.Map;
+        var to = World.GetInstance(transfer.MapId, WorldManager.OpenWorldInstance);
+        if (from is null || to is null || player.IsDead)
+        {
+            Log.Warning("{Player} could not travel to map {MapId}", player, transfer.MapId);
+            return;
+        }
+        var pet = CompanionSystem.Save(player);
+        _saver.Enqueue(Snapshot(player));
+        // Nothing of the old map comes along: a cast in progress (its target stays behind), the GM's test spawns.
+        from.Spells.Interrupt(player, CastResult.Interrupted, now);
+        _gm.OnLeavingWorld(player);
+        from.RemoveEntity(player);
+
+        var x = Math.Clamp(transfer.Position.X, to.HeightMap.OriginX, to.HeightMap.MaxX);
+        var z = Math.Clamp(transfer.Position.Z, to.HeightMap.OriginZ, to.HeightMap.MaxZ);
+        player.Movement = MovementState.Idle(new Vec3(x, to.GroundHeight(x, z), z), transfer.Yaw);
+        player.Validator = new MovementValidator(to.HeightMap);
+        player.TargetGuid = EntityGuid.Empty;
+        SendWorld(session, player, to, now);
+        if (pet is not null) to.Companions.Restore(player, pet, now);
+        player.NextSaveAtMs = 0;
+        Log.Information("{Player} travelled from map {From} to map {To}", player, from.MapId, to.MapId);
     }
 
     /// <summary>
@@ -657,7 +757,7 @@ public sealed class GameServer : IDisposable
         }
     }
 
-    /// <summary>Spell, faction, class, experience, item and quest data for the client (see <see cref="GameData"/>).</summary>
+    /// <summary>Spell, faction, class, experience, item, quest and biome data for the client (see <see cref="GameData"/>).</summary>
     private static byte[] BuildGameData(ContentDatabase content)
     {
         var learnLevels = new Dictionary<uint, int>();
@@ -676,7 +776,7 @@ public sealed class GameServer : IDisposable
                 Icon = s.Icon,
                 School = s.School,
                 Target = s.Target,
-                Flags = s.AllFlags,
+                Flags = s.AllFlags | (s.Effects.Any(e => e.Type == SpellEffectType.SummonCompanion) ? SpellFlags.SummonsCompanion : SpellFlags.None),
                 MinRange = s.RangeMin,
                 MaxRange = s.RangeMax,
                 CastTimeMs = s.CastTimeMs,
@@ -687,6 +787,10 @@ public sealed class GameServer : IDisposable
                 AuraDurationMs = s.Aura?.DurationMs ?? 0,
                 ProjectileSpeed = s.ProjectileSpeed,
                 LearnLevel = (byte)Math.Min(learnLevels.GetValueOrDefault(s.Id, 0), 255),
+                // A wind-up that hits everyone around the caster can be dodged: the client rings the area while it is cast.
+                TelegraphRadius = s.CastTimeMs > 0
+                    ? s.Effects.Where(e => e.Targets == EffectTargets.EnemiesNearCaster).Select(e => e.Radius).DefaultIfEmpty(0f).Max()
+                    : 0f,
             });
         }
         msg.Factions.AddRange(content.FactionTable.All.OrderBy(f => f.Id));
@@ -752,6 +856,27 @@ public sealed class GameServer : IDisposable
             info.RewardItems.AddRange(q.Rewards.Items.Select(r => new QuestItemReward { Item = r.Item, Count = (ushort)r.Count }));
             info.RewardChoices.AddRange(q.Rewards.Choices.Select(r => new QuestItemReward { Item = r.Item, Count = (ushort)r.Count }));
             msg.Quests.Add(info);
+        }
+
+        foreach (var b in content.Biomes)
+        {
+            var info = new BiomeInfo
+            {
+                Id = b.Id,
+                Name = b.Name,
+                Description = b.Description,
+                MinLevel = (byte)b.MinLevel,
+                MaxLevel = (byte)b.MaxLevel,
+                Live = b.IsLive,
+                Next = b.Next ?? "",
+            };
+            info.MapIds.AddRange(b.Maps.Select(m => (ushort)m));
+            info.Hubs.AddRange(b.Hubs.Select(h => new BiomeHubInfo { Name = h.Name, MapId = (ushort)h.Map, X = h.X, Z = h.Z }));
+            info.Links.AddRange(b.Links.Select(l => new TravelLinkInfo
+            {
+                Id = l.Id, Name = l.Name, MapId = (ushort)l.Map, X = l.X, Z = l.Z, Radius = l.Radius, ToBiome = l.ToBiome, Open = l.ToMap != 0,
+            }));
+            msg.Biomes.Add(info);
         }
 
         var writer = new PacketWriter(4096);

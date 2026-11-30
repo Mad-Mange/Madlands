@@ -142,6 +142,13 @@ public abstract class Unit : Entity
         set { if (Values.OffHandDisplay != value) { Values.OffHandDisplay = value; Dirty |= UnitFieldMask.OffHandDisplay; } }
     }
 
+    /// <summary>The player a companion belongs to (empty for everything else).</summary>
+    public EntityGuid OwnerGuid
+    {
+        get => Values.Owner;
+        set { if (Values.Owner != value) { Values.Owner = value; Dirty |= UnitFieldMask.Owner; } }
+    }
+
     /// <summary>Sets one visible armor slot (<see cref="VisibleGear"/> order).</summary>
     public void SetGear(int index, uint display)
     {
@@ -164,6 +171,8 @@ public abstract class Unit : Entity
     public bool IsInCombat => HasFlag(UnitFlags.InCombat);
     /// <summary>Cannot act at all.</summary>
     public bool IsStunned => HasFlag(UnitFlags.Stunned);
+    /// <summary>Feared: runs away and cannot act.</summary>
+    public bool IsFleeing => HasFlag(UnitFlags.Fleeing);
     /// <summary>Cannot move (stunned, rooted or dead).</summary>
     public bool IsImmobile => HasFlag(UnitFlags.Stunned | UnitFlags.Rooted | UnitFlags.Dead);
     public float SpeedMultiplier => SpeedPercent / 100f;
@@ -197,5 +206,7 @@ public abstract class Unit : Entity
         SpeedPercent = (ushort)Math.Clamp(speed, 10, 300);
         SetFlag(UnitFlags.Stunned, mods.Stunned);
         SetFlag(UnitFlags.Rooted, mods.Rooted);
+        // Players move themselves (their clients), so only creatures can be made to run.
+        SetFlag(UnitFlags.Fleeing, mods.Feared && !IsPlayer);
     }
 }

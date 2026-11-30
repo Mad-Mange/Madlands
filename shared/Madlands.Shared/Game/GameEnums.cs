@@ -34,6 +34,8 @@ namespace Madlands.Shared.Game
         Friend = 2,
         /// <summary>No target: the effects pick their own (e.g. enemies around the caster).</summary>
         None = 3,
+        /// <summary>The caster's own living companion (Health Funnel).</summary>
+        Pet = 4,
     }
 
     [Flags]
@@ -52,6 +54,8 @@ namespace Madlands.Shared.Game
         Hidden = 1 << 4,
         /// <summary>Cannot be cast while in combat (eating, drinking).</summary>
         NotInCombat = 1 << 5,
+        /// <summary>Summons a companion (set by the server from the spell's effects, not written in content).</summary>
+        SummonsCompanion = 1 << 6,
     }
 
     /// <summary>Why a cast did not happen (or ended early). Shown to the player as an error text.</summary>
@@ -76,6 +80,8 @@ namespace Madlands.Shared.Game
         TargetDead = 16,
         Cancelled = 17,
         InCombat = 18,
+        /// <summary>The spell needs the caster's companion, and there is none (or it is dead).</summary>
+        NoPet = 19,
     }
 
     public enum Reaction : byte
@@ -98,6 +104,8 @@ namespace Madlands.Shared.Game
         AutoAttacking = 1 << 5,
         /// <summary>Takes no damage (evading creature, GM god mode).</summary>
         Immune = 1 << 6,
+        /// <summary>Feared: runs away and cannot act.</summary>
+        Fleeing = 1 << 7,
     }
 
     /// <summary>How a combat event turned out. Damage and heals share one message.</summary>

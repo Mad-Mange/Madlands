@@ -184,6 +184,64 @@
                 "minimum": 0
               }
             }
+          },
+          "companion": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "A creature players summon as a companion (docs/Warlock): no loot, vendor or aggroRadius of its own; it takes its owner's level and faction.",
+            "required": [
+              "role"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "rangedDps",
+                  "tank",
+                  "meleeDps",
+                  "heavyDps"
+                ]
+              },
+              "followDistance": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 2.5
+              },
+              "attackRange": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 40,
+                "description": "Distance it keeps from its target; 0 = melee."
+              },
+              "aggroRadius": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 40,
+                "default": 15,
+                "description": "Aggressive companions attack hostile creatures this close."
+              },
+              "abilities": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "spell"
+                  ],
+                  "properties": {
+                    "spell": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "autocast": {
+                      "type": "boolean",
+                      "default": true
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

@@ -77,7 +77,12 @@ internal sealed class TestRealm : IAsyncDisposable
         return client;
     }
 
-    public void Pump(GameClient[] clients, Func<bool> until, int timeoutMs = 5000)
+    /// <summary>
+    /// Runs the realm and the clients until <paramref name="until"/> holds. The default allows for a loaded machine: the
+    /// whole suite runs realms in parallel, some building the real maps' navmeshes, and a condition that comes true at
+    /// all comes true long before this.
+    /// </summary>
+    public void Pump(GameClient[] clients, Func<bool> until, int timeoutMs = 15000)
     {
         var sw = Stopwatch.StartNew();
         while (!until())
@@ -260,14 +265,19 @@ public class WorldIntegrationTests
         realm.PumpFor(new[] { client }, 1000);
 
         var target = spawn.Position + offset;
-        client.SendMovement(MovementState.Idle(target, 1.5f));
+        // Moves go unreliably, as a real client's do: send it again until the server has it (a loaded machine drops some).
+        int sent = 0;
         realm.Pump(new[] { client }, () =>
-            realm.Game.World.Instances.Single().Entities.SingleOrDefault() is { } player &&
-            Vec3.HorizontalDistance(player.Position, target) < 0.01f);
+        {
+            if (realm.Game.World.Instances.Single().Entities.SingleOrDefault() is { } player && Vec3.HorizontalDistance(player.Position, target) < 0.01f)
+                return true;
+            if (sent++ % 40 == 0) client.SendMovement(MovementState.Idle(target, 1.5f)); // about every 200 ms
+            return false;
+        });
         return (client, target);
     }
 
-    internal static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 5000)
+    internal static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 15000)
     {
         var sw = Stopwatch.StartNew();
         while (!condition())

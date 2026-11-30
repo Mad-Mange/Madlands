@@ -55,6 +55,8 @@
 
 # Terrain data is binary despite its .asset extension.
 client/Assets/Madlands/Terrain/*_TerrainData.asset filter=lfs diff=lfs merge=lfs -text
+# Zone builders (ZoneKit) keep each map's terrain in its own folder: Terrain/World_NNNN/.
+client/Assets/Madlands/Terrain/**/*_TerrainData.asset filter=lfs diff=lfs merge=lfs -text
 
 # README/doc images: plain git (not LFS) so GitHub renders them without using LFS bandwidth.
 docs/images/** -filter -diff -merge -text

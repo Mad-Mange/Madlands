@@ -52,6 +52,8 @@ namespace Madlands.Client
                                      && settings.Equip.Length == 0 && settings.BarItems.Length == 0 && settings.PressBar.Length == 0 && settings.FaceYaw == null)) return;
             if (!network.InWorld)
             {
+                // Loading another map (a travel link, docs/Biomes) is not leaving the world: the script goes on after it.
+                if (Client.State == ClientState.InWorld) return;
                 _enteredAt = -1f;
                 _windowsOpened = _talked = _faced = false;
                 _equipped = _pressed = 0;
@@ -187,6 +189,8 @@ namespace Madlands.Client
             {
                 uint id = known[(_spellCursor + i) % known.Count];
                 if (!Client.Data.TryGetSpell(id, out var spell) || spell.IsAutoAttack || spell.Has(SpellFlags.Hidden)) continue;
+                // Summoning again in a fight would only replace the companion (and its orders) with a fresh one.
+                if (spell.Has(SpellFlags.SummonsCompanion) && Client.Pet.HasPet) continue;
                 var spellTarget = spell.Target == SpellTarget.Enemy ? target : Client.LocalGuid;
                 if (Client.CheckCast(id, spellTarget) != CastResult.Success) continue;
                 hud.UseSpell(id);

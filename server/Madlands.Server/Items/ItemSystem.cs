@@ -141,9 +141,9 @@ public sealed class ItemSystem
 
     private void UseHomeStone(Player player, byte castId, long now)
     {
-        // Cross-map transfers are not implemented yet; do not consume the cooldown if the home is elsewhere.
-        ushort homeMap = player.HomeMapId == 0 ? (ushort)player.Race.StartMap : player.HomeMapId;
-        if (homeMap != _map.MapId)
+        // A home on another map that no longer exists: keep the cooldown.
+        ushort homeMap = HomeMap(player);
+        if (_map.World.GetInstance(homeMap, WorldManager.OpenWorldInstance) is null)
         {
             Fail(player, ActionError.CantDoThatNow);
             return;
@@ -160,10 +160,16 @@ public sealed class ItemSystem
         player.NextSaveAtMs = 0;
         // Also enforce this for GM god mode, which normally suppresses spell cooldowns.
         SendHomeCooldown(player, now);
-        var destination = player.HomeMapId == 0 ? _map.Map.SpawnPosition : player.HomePosition;
-        var yaw = player.HomeMapId == 0 ? _map.Map.SpawnYaw : player.HomeYaw;
-        _map.Teleport(player, destination, yaw, now);
+        // No inn chosen yet: the start map's spawn point (the village where every character begins).
+        ushort homeMap = HomeMap(player);
+        var start = Content.Maps.GetValueOrDefault(homeMap) ?? _map.Map;
+        var destination = player.HomeMapId == 0 ? start.SpawnPosition : player.HomePosition;
+        var yaw = player.HomeMapId == 0 ? start.SpawnYaw : player.HomeYaw;
+        if (homeMap == _map.MapId) _map.Teleport(player, destination, yaw, now);
+        else player.PendingTransfer = new MapTransfer(homeMap, destination, yaw); // another map: at the end of the tick
     }
+
+    private static ushort HomeMap(Player player) => player.HomeMapId == 0 ? (ushort)player.Race.StartMap : player.HomeMapId;
 
     // ------------------------------------------------------------------ vendors
 

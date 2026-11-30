@@ -5,26 +5,30 @@ using Madlands.Shared.Game;
 namespace Madlands.Client
 {
     /// <summary>
-    /// A terrain-following warning for Cinder Quake. The ring is the horizontal projection of the
-    /// server's 12m area in content/spells.json; height and line of sight still affect actual hits.
-    /// Its parent owns its lifetime, and WorldView hides it as soon as the cast ends or is interrupted.
+    /// A terrain-following warning for a cast that will hit everyone around the caster (Cinder Quake, Bridge Stomp, Rot
+    /// Nova: <see cref="SpellInfo.TelegraphRadius"/>). The ring is the horizontal projection of the server's area in
+    /// content/spells.json; height and line of sight still affect actual hits. Its parent owns its lifetime, and
+    /// WorldView hides it as soon as the cast ends or is interrupted.
     /// </summary>
     public sealed class DangerTelegraph : MonoBehaviour
     {
-        private const float Radius = TelegraphHints.CinderQuakeRadius;
         private const int Segments = 64, Rings = 8;
+        private float _radius = TelegraphHints.CinderQuakeRadius;
         private Mesh _fill, _rim;
         private Transform _owner;
         private Vector3 _lastCenter = new Vector3(float.PositiveInfinity, 0f, 0f);
         private Renderer _fillRenderer;
         private float _progress;
 
-        public static DangerTelegraph Create(Transform owner)
+        public static DangerTelegraph Create(Transform owner) => Create(owner, TelegraphHints.CinderQuakeRadius);
+
+        public static DangerTelegraph Create(Transform owner, float radius)
         {
             var go = new GameObject("CinderQuakeWarning");
             go.transform.SetParent(owner, false);
             var warning = go.AddComponent<DangerTelegraph>();
             warning._owner = owner;
+            warning._radius = Mathf.Max(1f, radius);
             warning._fill = new Mesh { name = "CinderQuakeFill" };
             warning._rim = new Mesh { name = "CinderQuakeRim" };
             warning._fillRenderer = warning.Part("Fill", warning._fill, new Color(1f, 0.22f, 0.04f, 0.15f));
@@ -61,8 +65,8 @@ namespace Madlands.Client
             transform.rotation = Quaternion.identity;
             if ((center - _lastCenter).sqrMagnitude > 0.16f)
             {
-                Build(_fill, center, 0f, Radius, Rings);
-                Build(_rim, center, Radius - 0.24f, Radius, 1);
+                Build(_fill, center, 0f, _radius, Rings);
+                Build(_rim, center, _radius - 0.24f, _radius, 1);
                 _lastCenter = center;
             }
         }

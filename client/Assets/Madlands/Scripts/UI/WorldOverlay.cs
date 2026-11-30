@@ -17,6 +17,10 @@ namespace Madlands.Client
         private const float NameplateRange = 45f;
         private const float TextSeconds = 1.4f;
         private const float TextRisePixels = 70f;
+        /// <summary>About the height of one line of floating combat text (24 px bold, a crit's 36 px reaches a little higher).</summary>
+        private const float TextHeight = 32f;
+        /// <summary>How far beside your own character your own numbers start (pixels): clear of a nameplate's name above you.</summary>
+        private const float SelfLaneMin = 90f;
 
         private sealed class Nameplate
         {
@@ -28,10 +32,15 @@ namespace Madlands.Client
             public Label Name;
             public Label Title;
             public NpcRole Role;
+            /// <summary>The companion's owner shown in the title; empty for everything else.</summary>
+            public EntityGuid Owner;
             public VisualElement Fill;
             public VisualElement Cast;
             public VisualElement CastFill;
             public bool Seen;
+            /// <summary>This frame's place on the panel (before stacking) and its distance from the camera.</summary>
+            public float X, Top, Distance;
+            public bool Targeted;
         }
 
         private sealed class FloatingText
@@ -46,8 +55,10 @@ namespace Madlands.Client
         private readonly VisualElement _nameplateLayer;
         private readonly VisualElement _textLayer;
         private readonly Dictionary<EntityGuid, Nameplate> _nameplates = new Dictionary<EntityGuid, Nameplate>();
+        private readonly List<Nameplate> _visible = new List<Nameplate>();
         private readonly List<EntityGuid> _stale = new List<EntityGuid>();
         private readonly List<FloatingText> _texts = new List<FloatingText>();
+        private EntityGuid _local;
 
         /// <summary>A nameplate was clicked: the unit, and whether it was the right button.</summary>
         public event System.Action<EntityGuid, bool> Clicked;
@@ -74,16 +85,58 @@ namespace Madlands.Client
             label.AddToClassList("fct");
             if (cssClass != null) foreach (var c in cssClass.Split(' ')) label.AddToClassList(c);
             _textLayer.Add(label);
-            _texts.Add(new FloatingText { Label = label, Anchor = anchor, Start = Time.time, OffsetX = Random.Range(-40f, 40f) });
+            // Numbers on yourself go in lanes beside your character: straight up they would cross the nameplate of the foe
+            // in front of you, which stands right above your head on the screen.
+            float offset = anchor == _local && !_local.IsEmpty
+                ? (Random.value < 0.5f ? -1f : 1f) * Random.Range(SelfLaneMin, SelfLaneMin + 40f)
+                : Random.Range(-40f, 40f);
+            _texts.Add(new FloatingText { Label = label, Anchor = anchor, Start = Time.time, OffsetX = offset });
         }
 
         // ------------------------------------------------------------------ per frame
 
         public void Update(GameClient client, WorldView world, Camera cam, IPanel panel)
         {
+            _local = client.LocalGuid;
             if (cam == null || panel == null) return;
             UpdateNameplates(client, world, cam, panel);
             UpdateTexts(world, cam, panel);
+        }
+
+        private static string OwnerName(GameClient client, EntityGuid owner) =>
+            owner == client.LocalGuid ? client.LocalName : client.World.TryGet(owner, out var entity) ? entity.Name : "?";
+
+        /// <summary>
+        /// Keeps nameplates from covering each other when units stand nearly in line (a pack in the forest): the target
+        /// and then the nearest keep their places, and each farther plate that would overlap one already placed moves up
+        /// above it.
+        /// </summary>
+        private void Stack()
+        {
+            _visible.Sort((a, b) => a.Targeted != b.Targeted ? (a.Targeted ? -1 : 1) : a.Distance.CompareTo(b.Distance));
+            for (int i = 0; i < _visible.Count; i++)
+            {
+                var plate = _visible[i];
+                float width = Mathf.Max(60f, plate.Name.layout.width) + 8f;
+                float height = Mathf.Max(24f, plate.Root.layout.height);
+                for (int pass = 0; pass < 6; pass++)
+                {
+                    bool moved = false;
+                    for (int j = 0; j < i; j++)
+                    {
+                        var other = _visible[j];
+                        float otherWidth = Mathf.Max(60f, other.Name.layout.width) + 8f;
+                        if (Mathf.Abs(plate.X - other.X) * 2f >= width + otherWidth) continue;
+                        if (plate.Top >= other.Top + Mathf.Max(24f, other.Root.layout.height) || plate.Top + height <= other.Top) continue;
+                        plate.Top = other.Top - height - 2f;
+                        moved = true;
+                    }
+                    if (!moved) break;
+                }
+                plate.Root.style.left = plate.X;
+                plate.Root.style.top = plate.Top;
+            }
+            _visible.Clear();
         }
 
         private void UpdateNameplates(GameClient client, WorldView world, Camera cam, IPanel panel)
@@ -130,7 +183,14 @@ namespace Madlands.Client
                 bool showIcon = status == QuestGiverStatus.None && role != NpcRole.None && !values.IsDead;
                 // The bind service is independent of quest status and the vendor's role icon.
                 bool showHome = reaction == Reaction.Friendly && !values.IsDead && (values.NpcFlags & NpcFlags.Innkeeper) != 0;
-                bool showTitle = role != NpcRole.None;
+                // A companion's title names its owner ("<Morwen's companion>").
+                if (values.Owner != plate.Owner)
+                {
+                    plate.Owner = values.Owner;
+                    if (!values.Owner.IsEmpty) plate.Title.text = Loc.T("nameplate.companion", OwnerName(client, values.Owner));
+                    else if (role == NpcRole.None) plate.Title.text = "";
+                }
+                bool showTitle = role != NpcRole.None || !values.Owner.IsEmpty;
                 plate.Icon.style.display = showIcon ? DisplayStyle.Flex : DisplayStyle.None;
                 plate.HomeIcon.style.display = showHome ? DisplayStyle.Flex : DisplayStyle.None;
                 plate.Symbols.style.display = status != QuestGiverStatus.None || showIcon || showHome ? DisplayStyle.Flex : DisplayStyle.None;
@@ -143,10 +203,14 @@ namespace Madlands.Client
                 if (cast != null) plate.CastFill.style.width = Length.Percent(cast.Progress(now) * 100f);
 
                 var p = RuntimePanelUtils.CameraTransformWorldToPanel(panel, head, cam);
-                plate.Root.style.left = p.x;
-                plate.Root.style.top = p.y - 33f - (showTitle ? 17f : 0f) - (status != QuestGiverStatus.None ? 42f : showIcon || showHome ? 34f : 0f);
+                plate.X = p.x;
+                plate.Top = p.y - 33f - (showTitle ? 17f : 0f) - (status != QuestGiverStatus.None ? 42f : showIcon || showHome ? 34f : 0f);
+                plate.Distance = (head - camPos).sqrMagnitude;
+                plate.Targeted = entity.Guid == client.Target;
                 plate.Root.style.display = DisplayStyle.Flex;
+                _visible.Add(plate);
             }
+            Stack();
 
             _stale.Clear();
             foreach (var (guid, plate) in _nameplates)
@@ -237,7 +301,12 @@ namespace Madlands.Client
                 var p = RuntimePanelUtils.CameraTransformWorldToPanel(panel, t.LastWorld, cam);
                 t.Label.style.display = DisplayStyle.Flex;
                 t.Label.style.left = p.x + t.OffsetX;
-                t.Label.style.top = p.y - 50f - age * TextRisePixels;
+                // Over the unit's nameplate when it shows one (a foe's name and bar sit right over its head), so the
+                // numbers rise above the name instead of through it.
+                float start = p.y - 50f;
+                if (_nameplates.TryGetValue(t.Anchor, out var plate) && plate.Seen && plate.Root.resolvedStyle.display != DisplayStyle.None)
+                    start = Mathf.Min(start, plate.Top - TextHeight);
+                t.Label.style.top = start - age * TextRisePixels;
                 t.Label.style.opacity = age < 0.6f ? 1f : 1f - (age - 0.6f) / 0.4f;
             }
         }

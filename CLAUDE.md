@@ -21,7 +21,7 @@ Roadmap and phase status: `docs/roadmap.md`. Architecture and the lock-in decisi
 | `tools/AICritic` | AI Builder/Critic (Python, `README.md`): Codex reviews builds (`/critic`, `/critic-audit`), playtests the game through the Playtest Controller (`/critic-explore`), and reviews fix loops built by Claude (`/critic-loop`). Runs land in `tools/AICritic/runs/` (gitignored). |
 | `art/` | Low-poly art as Python scripts for Blender (ADR 0012, `art/README.md`): `blender/build.py` exports FBX into `client/Assets/Madlands/Art/`; characters are sculpted from blended shapes (`blender/sculpt.py`) in three LODs, `blender/lookbook.py` renders them in outfits; `blender/motions.py` takes motion-captured clips from Quaternius (ADR 0015); `audio/` synthesizes the sounds and imports the Suno music (ADR 0016) as OGG into `Audio/`. |
 | `client/` | Unity project. Our code: `client/Assets/Madlands/{Scripts,Editor,UI}`. Scenes: `FrontEnd` (boot, UI, camera, networking) + `World_NNNN` map scenes loaded additively by mapId. In-game windows (bags, character, loot, vendor, quests) are plain C# classes owned by `HudController`, styled by `UI/Windows.uss`. |
-| `docs/zones/` | Zone design: map, story, NPCs, creatures and quest chains (`hollowmere.md`). |
+| `docs/zones/` | Zone design: map, story, NPCs, creatures and quest chains (`hollowmere.md`, `rotwood.md`). |
 | `content/` | Game data: races, classes, factions, spells, creatures, levels, items, loot, quests, world objects (gathered things and chests) (JSON + `schemas/`), `maps/<id>/` (height.bin, collision.bin, spawns.json, objects.json, map.json: written by Unity, Madlands > Export Map). |
 
 ## Commands (PowerShell; dotnet may need PATH refresh in old shells)
@@ -52,6 +52,7 @@ $unity = "C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe"
 #   Madlands.Client.Editor.BuildTools.BuildWindowsFromCommandLine  -> builds/client/Madlands.exe
 #   Madlands.Client.Editor.BuildTools.CaptureWorldScreenshot       -> builds/screenshots/editor_*.png
 #   Madlands.Client.Editor.HollowmereBuilder.BuildFromCommandLine  -> regenerates World_0001 (Hollowmere) + exports map
+#   Madlands.Client.Editor.RotwoodBuilder.BuildFromCommandLine     -> regenerates World_0002 (Rotwood Marsh) + exports map 2
 #   Madlands.Client.Editor.FrontEndBuilder.BuildFromCommandLine    -> regenerates FrontEnd scene + PanelSettings
 #   Madlands.Client.Editor.MapExporter.ExportFromCommandLine       -> content/maps/0001/{height.bin,map.json}
 #   Madlands.Client.Editor.ArtImporter.ReportFromCommandLine       -> logs every model: size, avatar, materials, clips
@@ -67,7 +68,7 @@ builds/client/Madlands.exe -screen-fullscreen 0 -screenshot builds/screenshots/l
 # after entering the world, -autofight targets the nearest enemy and uses the action bar.
 builds/client/Madlands.exe -screen-fullscreen 0 -autoconnect -name Magetest -class shardmage -exec ".level 3;.tele -60 -62" -autofight -screenshot builds/screenshots/fight.png -screenshotdelay 10 -quitafter 20
 # Spell effects are quick: -screenshotburst 40 takes 40 pictures a quarter second apart (fight_1.png .. fight_40.png).
-# Items and quests: -open bags,character,questlog,spellbook,map opens windows, -talkto "Old Tamsin" (+ -quest 1) opens an NPC dialog,
+# Items and quests: -open bags,character,questlog,spellbook,map,world opens windows (world: the map zoomed out to the whole world), -talkto "Old Tamsin" (+ -quest 1) opens an NPC dialog,
 # -loot opens loot of corpses in reach, -gather gathers objects in reach (mushrooms) or opens a chest, -tooltip <item id> shows a bag item's
 # tooltip, -equip 1020,1210 equips from the bags, -baritems "7=4003,13=4008" puts items onto action buttons 1-24 and
 # -pressbar 13,7 presses buttons (a second apart). -face 180 turns the character to a compass direction (framing).
@@ -93,7 +94,7 @@ not evaluable or a required step failed). Reports: `tools/AICritic/runs/<run-id>
 ```powershell
 /critic                                   # review the last commit (or --snapshot --paths <files> for uncommitted work)
 /critic-audit                             # review the game as it is
-/critic-explore combat                    # Codex plays: world, combat, ui, navigation, smoke or all (camera, gm_tools: scripted)
+/critic-explore combat                    # Codex plays: world, combat, ui, navigation, smoke, warlock or all (camera, gm_tools: scripted)
 /critic-explore all --max-actions 8       # every scenario, at most 8 AI actions each
 /critic-explore ui --mode scripted        # the scenario's fixed script, no explorer calls
 /critic-loop "Make enemy nameplates readable in groups" --from-run <run-id>   # you fix, Codex reviews, <= 3 rounds
@@ -114,6 +115,8 @@ python -m unittest discover -s tools/AICritic/tests     # the tool's own tests (
   Movement goes through `KeyBindings.SimulatedHeld/SimulatedPressed` (also `#if MADLANDS_PLAYTEST`), the rest
   through the client's own methods like `AutoPlay`. A new action needs a case in the controller, an entry in
   `ACTIONS`/`ACTION_HELP` in `tools/AICritic/orchestrator/playtest.py` (validation) and ideally a scenario step.
+- `walk_to` walks a straight line: take a route's waypoints from the server's navmesh (path corners) and pass gates
+  through their middle, or the walker sticks on a palisade post the navmesh corner hugs.
 - Scenarios are `tools/AICritic/scenarios/*.toml` (goal, class, GM setup lines, start location, script);
   named places are in `locations.toml`. Codex can only pick allowlisted actions; GM commands come only from
   scenario files. Scripts may also use `gm_command` (a developer-menu command by id, e.g.
@@ -136,6 +139,44 @@ call. A new command needs: an entry in `GmCommands`, a handler in `GmCommandServ
 registered with `GameClient.Gm.RegisterLocal` for overlays), a row in `DeveloperMenu.cs`, a test in
 `GmCommandIntegrationTests`, and a line in `docs/GMMenu/README.md`. Don't fake unsupported features: show
 them as unavailable, with the reason.
+
+## Warlock and companions (docs/Warlock)
+
+Class 4 (Warlock) and a companion system for any class: a creature with a `companion` section in `creatures.json`,
+summoned by a `summonCompanion` spell, one per player. Its behaviour is `server/Madlands.Server/Companions/Companion.cs`
+(run instead of `CreatureAI`), orders and state go through `CompanionSystem` (`PetCommand` in, `PetState` to the owner),
+and the client shows `UI/PetBar.cs` (its frame under the player frame, its bar above the action bar). A companion takes its owner's level and faction, credits its
+kills to the owner and leaves with them; it is saved with its owner and comes back at login (`CompanionSystem.Save`/`Restore`). React to who is fighting (a creature's AI target), not to
+threat lists: every hit puts both sides on each other's list. Players cannot be feared (they move themselves).
+Playtests order companions with `pet_command`; the AICritic scenario is `warlock`.
+
+## Biomes and travel between maps (docs/Biomes)
+
+Ten regions from level 1 to 100 in `content/biomes.json`: Greenwood Valley (Hollowmere, map 1) and Rotwood Marsh
+(map 2) are live, the other eight planned (greyed out on the world map, never enterable). The level cap is 20.
+Travel links (a circle on one map leading to a spot on another) move players between map instances: the server sends a
+new `Welcome` and re-sends the player's state (`GameServer.Transfer`/`SendWorld`), the client swaps the map scene. The
+home stone and `.tele <map> <x> <z>` cross maps too; companions come along. Biomes are discovered once per character
+(stable ids, `discovered_biomes`). A new zone is generated by a builder using `Editor/ZoneKit.cs` (see
+`RotwoodBuilder`); HollowmereBuilder keeps its own code so the starter zone never changes by accident. Map-specific
+test data: Hollowmere's coordinates are only valid on map 1, Rotwood's on map 2; AICritic locations may name a map
+(`[x, z, map]`), and the scenario `rotwood` plays the route and a whole quest (the playtest action `quest`).
+The zone map marks the roads out (gold: to the next region, also on the minimap's rim); a right-click on it shows the
+whole world (`Resources/WorldMap/`: the painted map and where each region's name sits on it, `-open world`).
+Zone atmosphere comes from its builder: `GroundMist` sheets on the water and warm point lights in hubs (`ZoneKit`).
+Terrain data lives in `Terrain/World_NNNN/` and goes through LFS (`.gitattributes`): a new binary asset path needs
+its LFS rule, or the snapshot and the commit get a mangled text copy.
+
+## Movable HUD frames (interface editor)
+
+Esc menu > Edit interface (`-open layout` for screenshots) lets the player drag every HUD frame anywhere and scroll to
+resize it (50-150%). `UI/HudLayoutEditor.cs` draws the handles and applies the placements as inline styles; the model
+(`ClientCore/HudLayout.cs`: per frame id an anchor per axis, the distance to it and a scale; tests in `ClientCoreTests`)
+is saved in `Preferences.HudLayout`, per machine. A new HUD frame needs a `Register` call in
+`HudController.BuildLayoutEditor` with a stable id (the saved key: never rename one), and must be hidden with the `hidden`
+class, not an inline `display`, so the editor can show it while editing. `-hudlayout "<text>"` applies an arrangement
+for one run without saving it (`petbar=c,0,e,200,0.7;chat=e,20,c,0,0.8`: anchor s/c/e and distance for x, then y, then
+the scale).
 
 ## Gotchas learned the hard way
 

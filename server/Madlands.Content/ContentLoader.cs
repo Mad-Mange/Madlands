@@ -35,6 +35,9 @@ public static class ContentLoader
         // Objects (gathered things, chests) are optional: not every world has them.
         var objectsPath = Path.Combine(contentRoot, "objects.json");
         var objects = File.Exists(objectsPath) ? LoadFile<ObjectFile>(objectsPath, errors)?.Objects ?? new() : new List<GameObjectDefinition>();
+        // Biomes (docs/Biomes) are optional too: without them every map stands alone and there is no travel between maps.
+        var biomesPath = Path.Combine(contentRoot, "biomes.json");
+        var biomes = File.Exists(biomesPath) ? LoadFile<BiomeFile>(biomesPath, errors)?.Biomes ?? new() : new List<BiomeDefinition>();
 
         var content = new Validator(errors);
         content.Validate(maps, races, classes, factions, spells, creatures, levels);
@@ -42,8 +45,9 @@ public static class ContentLoader
         content.ValidateLoot(loot, items, creatures);
         content.ValidateObjects(objects, items, loot, maps);
         content.ValidateQuests(quests, creatures, items, classes, maps, levels, loot, objects);
+        content.ValidateBiomes(biomes, maps, races, levels);
         if (errors.Count > 0) throw new ContentException(errors);
-        return new ContentDatabase(maps, races, classes, factions, spells, creatures, levels, items, loot, quests, objects);
+        return new ContentDatabase(maps, races, classes, factions, spells, creatures, levels, items, loot, quests, objects, biomes);
     }
 
     private sealed class RaceFile { public List<RaceDefinition> Races { get; set; } = new(); }
@@ -57,6 +61,7 @@ public static class ContentLoader
     private sealed class QuestFile { public List<QuestDefinition> Quests { get; set; } = new(); }
     private sealed class ObjectFile { public List<GameObjectDefinition> Objects { get; set; } = new(); }
     private sealed class ObjectSpawnFile { public List<ObjectSpawnDefinition> Objects { get; set; } = new(); }
+    private sealed class BiomeFile { public List<BiomeDefinition> Biomes { get; set; } = new(); }
 
     private static T? LoadFile<T>(string path, List<string> errors) where T : class
     {
@@ -252,7 +257,25 @@ public static class ContentLoader
                     if (cs.Chance <= 0 || cs.Chance > 1) Error($"{where}: spell {cs.Spell} chance must be in (0, 1]");
                     if (cs.HealthBelow is < 0 or > 100) Error($"{where}: spell {cs.Spell} healthBelow must be in 0..100");
                 }
+                if (c.Companion is { } pet)
+                {
+                    if (pet.FollowDistance is < 1 or > 10) Error($"{where}: companion followDistance must be in 1..10");
+                    if (pet.AttackRange is < 0 or > 40) Error($"{where}: companion attackRange must be in 0..40");
+                    if (pet.AggroRadius is < 0 or > 40) Error($"{where}: companion aggroRadius must be in 0..40");
+                    if (pet.Abilities.Count > Shared.Net.PetState.MaxAbilities) Error($"{where}: a companion has at most {Shared.Net.PetState.MaxAbilities} abilities");
+                    if (c.Spells.Count > 0) Error($"{where}: a companion's abilities go in its companion section, not in spells");
+                    if (c.Loot != 0 || c.Vendor.Count > 0 || c.AggroRadius > 0) Error($"{where}: a companion has no loot, no vendor items and no aggroRadius of its own");
+                    foreach (var a in pet.Abilities)
+                    {
+                        if (!spellsById.TryGetValue(a.Spell, out var spell)) Error($"{where}: companion ability {a.Spell} does not exist");
+                        else if (spell.PowerType == PowerType.Mana && spell.Cost > 0 && c.Mana <= 0) Error($"{where} uses mana ability {a.Spell} but has no mana");
+                    }
+                }
             }
+            foreach (var s in spells)
+                foreach (var e in s.Effects.Where(e => e.Type == SpellEffectType.SummonCompanion))
+                    if (!creatures.Any(c => c.Id == e.Creature && c.Companion is not null))
+                        Error($"spells.json: spell {s.Id} '{s.Name}' summons creature {e.Creature}, which is not a companion");
 
             foreach (var map in maps)
                 foreach (var spawn in map.Spawns.Where(s => !creatureIds.Contains(s.Creature)))
@@ -494,6 +517,7 @@ public static class ContentLoader
                 Error($"{where}: cast time 0..60000, cooldown >= 0 and gcd 0..2000 ms");
             if (s.Cost < 0 || (s.PowerType == PowerType.None && s.Cost != 0)) Error($"{where}: a cost needs a powerType and must not be negative");
             if (s.ProjectileSpeed < 0) Error($"{where}: projectileSpeed must not be negative");
+            if (s.Has(SpellFlags.SummonsCompanion)) Error($"{where}: summonsCompanion is set by the server from the effects, not in content");
             if (s.Has(SpellFlags.AutoAttack))
             {
                 if (s.Effects.Count > 0 || s.Target != SpellTarget.Enemy) Error($"{where}: an autoAttack spell targets an enemy and has no effects");
@@ -523,6 +547,13 @@ public static class ContentLoader
                     case SpellEffectType.ApplyAura:
                         if (s.Aura is null) Error($"{where}: applyAura needs an aura section");
                         break;
+                    case SpellEffectType.SummonCompanion:
+                        if (s.Target != SpellTarget.Self || e.Targets != EffectTargets.Target) Error($"{where}: summonCompanion is a self spell");
+                        break;
+                    case SpellEffectType.HealthToPower:
+                        if (s.Target != SpellTarget.Self || e.Power == PowerType.None || e.Min <= 0 || e.Max < e.Min || e.PerLevel < 0)
+                            Error($"{where}: healthToPower is a self spell with a power and 0 < min <= max");
+                        break;
                 }
             }
 
@@ -531,19 +562,143 @@ public static class ContentLoader
                 if (aura.DurationMs <= 0) Error($"{where}: aura durationMs must be positive");
                 if (aura.MaxStacks < 1 || aura.MaxStacks > 255) Error($"{where}: aura maxStacks must be in 1..255");
                 if (aura.Effects.Count == 0) Error($"{where}: aura has no effects");
-                bool periodic = aura.Effects.Any(e => e.Type is AuraEffectType.PeriodicDamage or AuraEffectType.PeriodicHeal or AuraEffectType.PeriodicEnergize);
+                bool periodic = aura.Effects.Any(e => e.Type is AuraEffectType.PeriodicDamage or AuraEffectType.PeriodicHeal or AuraEffectType.PeriodicEnergize
+                    or AuraEffectType.PeriodicDrain or AuraEffectType.PeriodicFunnel);
                 if (periodic && (aura.TickMs < 250 || aura.TickMs > aura.DurationMs)) Error($"{where}: periodic auras need 250 <= tickMs <= durationMs");
                 foreach (var e in aura.Effects)
                 {
                     if (e.Type == AuraEffectType.ModStat && e.Stat is null) Error($"{where}: modStat needs a stat");
                     if (e.Type == AuraEffectType.ModSpeed && (e.Amount <= -100 || e.Amount > 200)) Error($"{where}: modSpeed amount must be in (-100, 200]");
-                    if (e.Type is AuraEffectType.PeriodicDamage or AuraEffectType.PeriodicHeal or AuraEffectType.Absorb or AuraEffectType.PeriodicEnergize && e.Amount <= 0)
+                    if (e.Type is AuraEffectType.PeriodicDamage or AuraEffectType.PeriodicHeal or AuraEffectType.Absorb or AuraEffectType.PeriodicEnergize
+                        or AuraEffectType.PeriodicDrain or AuraEffectType.PeriodicFunnel && e.Amount <= 0)
                         Error($"{where}: {e.Type} needs a positive amount");
                     if (e.Type == AuraEffectType.PeriodicEnergize && e.Power == PowerType.None) Error($"{where}: periodicEnergize needs a power");
+                    if (e.Type == AuraEffectType.PeriodicFunnel && s.Target != SpellTarget.Pet) Error($"{where}: periodicFunnel is cast on the companion (target pet)");
+                    if (e.Type is AuraEffectType.Fear or AuraEffectType.PeriodicDrain && (s.Target != SpellTarget.Enemy || !s.Has(SpellFlags.HarmfulAura)))
+                        Error($"{where}: {e.Type} is a harmful aura on an enemy");
                 }
                 if (!s.Effects.Any(e => e.Type == SpellEffectType.ApplyAura)) Error($"{where}: has an aura but no applyAura effect");
             }
         }
+
+        /// <summary>Highest level any biome may recommend (the planned cap, docs/Biomes).</summary>
+        public const int PlannedLevelCap = 100;
+        /// <summary>An arrival spot must be at least this far outside every link circle on its map (no ping-pong).</summary>
+        public const float ArrivalClearance = 3f;
+
+        /// <summary>
+        /// biomes.json: unique ids, sane level ranges (live ones inside the current cap), every map in exactly one live
+        /// biome, links between existing maps with both ends on their height maps and arrivals clear of other links, and
+        /// the live biomes connected both ways to the biome where characters start.
+        /// </summary>
+        public void ValidateBiomes(List<BiomeDefinition> biomes, List<LoadedMap> maps, List<RaceDefinition> races, LevelTable levels)
+        {
+            if (biomes.Count == 0) return;
+            const string file = "biomes.json";
+            var mapById = maps.ToDictionary(m => (int)m.Id);
+            var ids = new HashSet<string>();
+            var linkIds = new HashSet<string>();
+            var owner = new Dictionary<int, string>();
+            foreach (var b in biomes)
+            {
+                string where = $"{file}: biome '{b.Id}'";
+                if (!ValidBiomeId(b.Id)) Error($"{file}: biome id '{b.Id}' must be 1-32 lowercase letters, digits or underscores");
+                if (!ids.Add(b.Id)) Error($"{where} is listed twice");
+                if (string.IsNullOrWhiteSpace(b.Name) || Bytes(b.Name) > 60) Error($"{where}: name must be 1-60 bytes");
+                if (Bytes(b.Description) > 300) Error($"{where}: description is longer than 300 bytes");
+                if (b.MinLevel < 1 || b.MaxLevel > PlannedLevelCap || b.MinLevel > b.MaxLevel)
+                    Error($"{where}: levels {b.MinLevel}-{b.MaxLevel} must lie within 1-{PlannedLevelCap}, lowest first");
+                if (b.DiscoveryXp < 0) Error($"{where}: discoveryXp must not be negative");
+                if (b.IsLive)
+                {
+                    if (b.MaxLevel > levels.MaxLevel) Error($"{where} is live but recommends up to level {b.MaxLevel}, past the level cap {levels.MaxLevel} (levels.json)");
+                    if (b.Maps.Count == 0) Error($"{where} is live but has no maps");
+                    foreach (int map in b.Maps)
+                    {
+                        if (!mapById.ContainsKey(map)) Error($"{where}: map {map} does not exist");
+                        else if (owner.TryGetValue(map, out var other)) Error($"{where}: map {map} already belongs to biome '{other}'");
+                        else owner[map] = b.Id;
+                    }
+                }
+                else if (b.Maps.Count > 0 || b.Links.Count > 0 || b.Hubs.Count > 0)
+                    Error($"{where} is planned: it may not list maps, hubs or links until it goes live");
+                foreach (var hub in b.Hubs)
+                    if (string.IsNullOrWhiteSpace(hub.Name) || !b.Maps.Contains(hub.Map) || !OnMap(mapById, hub.Map, hub.X, hub.Z))
+                        Error($"{where}: hub '{hub.Name}' needs a name and a spot on one of the biome's maps");
+            }
+            foreach (var map in maps)
+                if (!owner.ContainsKey(map.Id)) Error($"{file}: map {map.Id} ({map.Definition.Name}) belongs to no live biome");
+
+            var byId = biomes.GroupBy(b => b.Id).ToDictionary(g => g.Key, g => g.First());
+            var allLinks = biomes.SelectMany(b => b.Links).ToList();
+            foreach (var b in biomes)
+            {
+                if (b.Next is { } next && !byId.ContainsKey(next)) Error($"{file}: biome '{b.Id}' leads on to unknown biome '{next}'");
+                foreach (var link in b.Links)
+                {
+                    string where = $"{file}: link '{link.Id}' of biome '{b.Id}'";
+                    if (!ValidBiomeId(link.Id)) Error($"{file}: link id '{link.Id}' must be 1-32 lowercase letters, digits or underscores");
+                    if (!linkIds.Add(link.Id)) Error($"{where}: the id is used twice");
+                    if (string.IsNullOrWhiteSpace(link.Name) || Bytes(link.Name) > 60) Error($"{where}: name must be 1-60 bytes");
+                    if (!b.Maps.Contains(link.Map) || !OnMap(mapById, link.Map, link.X, link.Z)) Error($"{where}: starts off the biome's maps");
+                    if (link.Radius < 1f || link.Radius > 30f) Error($"{where}: radius must be 1-30 m");
+                    if (!byId.TryGetValue(link.ToBiome, out var to))
+                    {
+                        Error($"{where}: leads to unknown biome '{link.ToBiome}'");
+                        continue;
+                    }
+                    if (to == b) Error($"{where}: leads back into its own biome");
+                    if (!to.IsLive)
+                    {
+                        if (link.ToMap != 0) Error($"{where}: leads to planned biome '{to.Id}' (a closed road), so it may not name a map");
+                        continue;
+                    }
+                    if (!to.Maps.Contains(link.ToMap) || !OnMap(mapById, link.ToMap, link.ToX, link.ToZ))
+                    {
+                        Error($"{where}: arrives off biome '{to.Id}'s maps");
+                        continue;
+                    }
+                    foreach (var other in allLinks.Where(o => o.Map == link.ToMap))
+                    {
+                        float dx = other.X - link.ToX, dz = other.Z - link.ToZ;
+                        if (dx * dx + dz * dz < (other.Radius + ArrivalClearance) * (other.Radius + ArrivalClearance))
+                            Error($"{where}: arrives inside link '{other.Id}' (keep {ArrivalClearance} m clear of its circle)");
+                    }
+                }
+            }
+
+            // Every live biome can be reached from where characters start, and left back toward it.
+            var live = biomes.Where(b => b.IsLive && ids.Contains(b.Id)).ToList();
+            var start = races.Select(r => owner.GetValueOrDefault(r.StartMap)).FirstOrDefault(id => id is not null);
+            if (start is null || live.Count == 0) return;
+            var open = live.SelectMany(b => b.Links.Where(l => byId.TryGetValue(l.ToBiome, out var t) && t.IsLive).Select(l => (From: b.Id, To: l.ToBiome))).ToList();
+            var forward = Reach(start, open);
+            var back = Reach(start, open.Select(e => (e.To, e.From)).ToList());
+            foreach (var b in live)
+            {
+                if (!forward.Contains(b.Id)) Error($"{file}: live biome '{b.Id}' cannot be reached from '{start}', where characters start");
+                else if (!back.Contains(b.Id)) Error($"{file}: live biome '{b.Id}' has no way back to '{start}'");
+            }
+        }
+
+        private static HashSet<string> Reach(string start, List<(string From, string To)> edges)
+        {
+            var seen = new HashSet<string> { start };
+            var queue = new Queue<string>(seen);
+            while (queue.Count > 0)
+            {
+                var at = queue.Dequeue();
+                foreach (var (from, to) in edges)
+                    if (from == at && seen.Add(to)) queue.Enqueue(to);
+            }
+            return seen;
+        }
+
+        private static bool OnMap(Dictionary<int, LoadedMap> maps, int map, float x, float z) =>
+            maps.TryGetValue(map, out var m) && m.HeightMap.Contains(x, z);
+
+        internal static bool ValidBiomeId(string id) =>
+            !string.IsNullOrEmpty(id) && id.Length <= 32 && id.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '_');
 
         private static int Bytes(string text) => System.Text.Encoding.UTF8.GetByteCount(text);
 

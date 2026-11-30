@@ -12,12 +12,30 @@ namespace Madlands.ClientCore
         private readonly Dictionary<uint, ItemInfo> _items = new Dictionary<uint, ItemInfo>();
         private readonly Dictionary<uint, QuestInfo> _quests = new Dictionary<uint, QuestInfo>();
         private readonly List<int> _xpToNext = new List<int>();
+        private readonly List<BiomeInfo> _biomes = new List<BiomeInfo>();
 
         public FactionTable Factions { get; private set; } = new FactionTable();
         public IEnumerable<SpellInfo> Spells => _spells.Values;
         public IEnumerable<ItemInfo> Items => _items.Values;
         public IEnumerable<QuestInfo> Quests => _quests.Values;
         public int MaxLevel => _xpToNext.Count + 1;
+        /// <summary>The world's regions in their order (docs/Biomes); empty if the server has none.</summary>
+        public IReadOnlyList<BiomeInfo> Biomes => _biomes;
+
+        /// <summary>The biome a map belongs to (null if none).</summary>
+        public BiomeInfo BiomeOfMap(ushort mapId)
+        {
+            foreach (var b in _biomes)
+                if (b.HasMap(mapId)) return b;
+            return null;
+        }
+
+        public BiomeInfo GetBiome(string id)
+        {
+            foreach (var b in _biomes)
+                if (b.Id == id) return b;
+            return null;
+        }
 
         public bool TryGetSpell(uint id, out SpellInfo spell) => _spells.TryGetValue(id, out spell);
 
@@ -51,6 +69,8 @@ namespace Madlands.ClientCore
             foreach (var i in data.Items) _items[i.Id] = i;
             _quests.Clear();
             foreach (var q in data.Quests) _quests[q.Id] = q;
+            _biomes.Clear();
+            _biomes.AddRange(data.Biomes);
         }
     }
 }

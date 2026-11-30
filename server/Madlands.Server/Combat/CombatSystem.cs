@@ -220,15 +220,39 @@ public sealed class CombatSystem
 
         if (victim is Creature creature && attacker is not null && attacker != victim)
         {
-            if (creature.Tapper.IsEmpty && attacker is Player) creature.Tapper = attacker.Guid;
+            // A companion's damage taps the creature for its owner (experience, quest credit and loot).
+            if (creature.Tapper.IsEmpty && CreditedPlayer(attacker) is { } tapper) creature.Tapper = tapper.Guid;
             AddThreat(creature, attacker, amount + absorbed, now);
         }
+        if (dealt > 0 && (flags & CombatFlags.Periodic) == 0) _map.Auras.BreakOnDamage(victim, now);
 
         bool killed = victim.Health <= 0;
         if (killed) flags |= CombatFlags.KillingBlow;
         SendEvent(source, attacker, victim, spellId, school, dealt, absorbed, flags);
         if (killed) Kill(victim, attacker, now);
         return dealt;
+    }
+
+    /// <summary>The player who gets the credit for what <paramref name="unit"/> does: itself, or a companion's owner.</summary>
+    public Player? CreditedPlayer(Unit unit) => unit switch
+    {
+        Player p => p,
+        Creature { Companion: { } companion } => companion.Owner,
+        _ => null,
+    };
+
+    /// <summary>
+    /// A unit pays health for something (Life Tap, Health Funnel): never its last point, never in combat by itself.
+    /// Returns the health actually taken.
+    /// </summary>
+    public int LoseHealth(Unit unit, int amount, uint spellId, SpellSchool school, long now)
+    {
+        if (unit.IsDead || unit.Map != _map || amount <= 0) return 0;
+        int taken = Math.Min(amount, unit.Health - 1);
+        if (taken <= 0) return 0;
+        unit.Health -= taken;
+        SendEvent(unit.Guid, unit, unit, spellId, school, taken, 0, CombatFlags.None);
+        return taken;
     }
 
     /// <summary>Restores health. Healing someone a creature is fighting draws half the heal as threat, split between those creatures.</summary>
@@ -258,6 +282,9 @@ public sealed class CombatSystem
 
     public void AddThreat(Creature creature, Unit attacker, float amount, long now)
     {
+        // A training dummy never fights back, so it threatens nobody: hitting it keeps you in combat only while you hit it
+        // (on its threat list you would stay in combat for good, unable to eat or use the Home Stone).
+        if (creature.IsDummy) return;
         if (creature.IsDead || creature.HasFlag(UnitFlags.Evading) || attacker.IsDead || attacker.Map != _map) return;
         if (!_map.CanAttack(creature, attacker)) return;
         creature.Threat.Add(attacker, amount);
@@ -265,9 +292,11 @@ public sealed class CombatSystem
         creature.Ai.OnAttacked(attacker, now);
     }
 
-    /// <summary>Both sides are now fighting (eating and drinking stop).</summary>
+    /// <summary>Both sides are now fighting (eating and drinking stop). A fighting companion keeps its owner in combat.</summary>
     public void EnterCombat(Unit a, Unit b, long now)
     {
+        if (a is Creature { Companion: { } petA } && petA.Owner != b) EnterCombatAsOwner(petA.Owner, now);
+        if (b is Creature { Companion: { } petB } && petB.Owner != a) EnterCombatAsOwner(petB.Owner, now);
         _map.Auras.BreakOnCombat(a, now);
         _map.Auras.BreakOnCombat(b, now);
         a.CombatUntilMs = Math.Max(a.CombatUntilMs, now + CombatTimeoutMs);
@@ -276,6 +305,14 @@ public sealed class CombatSystem
         b.SetFlag(UnitFlags.InCombat, true);
         if (b is Creature cb) AddThreat(cb, a, 0f, now);
         if (a is Creature ca) AddThreat(ca, b, 0f, now);
+    }
+
+    private void EnterCombatAsOwner(Player owner, long now)
+    {
+        if (owner.IsDead || owner.Map != _map) return;
+        _map.Auras.BreakOnCombat(owner, now);
+        owner.CombatUntilMs = Math.Max(owner.CombatUntilMs, now + CombatTimeoutMs);
+        owner.SetFlag(UnitFlags.InCombat, true);
     }
 
     private void UpdateCombatState(Unit unit, long now)
@@ -328,9 +365,11 @@ public sealed class CombatSystem
                 ClearThreat(creature);
                 creature.Mover.Stop(now);
                 creature.Ai.OnDeath(now);
+                if (creature.Companion is not null) _map.Companions.OnCompanionDied(creature, now);
                 break;
             case Player player:
                 DropFromThreatLists(player);
+                _map.Companions.OnOwnerDied(player, now);
                 break;
         }
     }
@@ -474,6 +513,7 @@ public sealed class CombatSystem
             if (player.PowerType == PowerType.Mana) player.Power = player.MaxPower;
         }
         if (player.UpdateKnownSpells()) _map.Spells.SendSpellbook(player);
+        _map.Companions.OnOwnerLevelChanged(player, now);
         if (up) _map.SendSystemMessage(player, $"You have reached level {level}!");
         _map.Quests.RefreshStatuses(player);
     }

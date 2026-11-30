@@ -1,0 +1,166 @@
+# Rotwood Marsh (docs/zones/rotwood.md), the first biome beyond Hollowmere (docs/Biomes): the road over the East Pass,
+# the causeway on foot to Reedwatch, a whole quest (take it, do it, turn it in) and the first foes of the marsh.
+name = "rotwood"
+description = "Travel from Hollowmere over the East Pass into Rotwood Marsh, walk the causeway to Reedwatch, do Herbalist Brin's first quest and fight leeches and bog spiders."
+goal = """Play a level 11 Warrior. You start in Hollowmere at the east end of Reedfen, by the road into the mountains: walk east
+(face 90) through the gate with the teal light into Rotwood Marsh (the game loads the other map and says where you are),
+then follow the raised causeway east on foot to Reedwatch, the hub on its island. Talk to Herbalist Brin, take her quest
+"Something in the Water" (quest do=accept), walk to the three contaminated pools (stillpool, witchlight, greenrush: the
+observation's quest list shows the progress), and walk back to turn the quest in to her (quest do=turn_in). Then walk
+out to the Leech Pools and fight a Rotwood Leech, rest, and fight a Bog Spider in a clearing of Spider Hollow. Judge whether the journey between the maps is clear (you know where you are and how dangerous it is), whether
+the marsh reads as a flooded forest with a safe road through it, whether the quest is easy to follow and pays out,
+whether foes are visible and readable in the fog and water, and whether the hub is clearly a safe place with people to
+talk to. The leech is a new model; the spiders and the coven reuse older models with new colors."""
+class = "warrior"
+# Arriving from Hollowmere means arriving with its gear: the weapon from Gloomjaw's hoard (equipped by the script).
+setup = [".level 11", ".additem 1280"]
+start = "east_pass"
+max_actions = 38
+
+[[script]]
+action = "equip"
+name = "Gloomjaw's Tooth"
+[[script]]
+action = "face"
+yaw = 90
+[[script]]
+action = "move"
+direction = "forward"
+seconds = 5
+[[script]]
+action = "wait"
+seconds = 5
+# The causeway from the West Pass into Reedwatch's west gate, then to Herbalist Brin.
+[[script]]
+action = "walk_to"
+x = -290
+z = -28
+[[script]]
+action = "walk_to"
+x = -240
+z = -40
+[[script]]
+action = "walk_to"
+x = -186
+z = -42
+[[script]]
+action = "walk_to"
+x = -173
+z = -55
+[[script]]
+action = "interact"
+name = "Herbalist Brin"
+[[script]]
+action = "quest"
+do = "accept"
+[[script]]
+action = "close_windows"
+# The pools on foot (corners of the server's navmesh path, each leg a straight walk): out of the south gate (through its middle) to Stillpool,
+# across the open water to Witchlight, back west north of Reedwatch to Greenrush, and in at the west gate.
+[[script]]
+action = "walk_to"
+x = -160
+z = -62
+[[script]]
+action = "walk_to"
+x = -160
+z = -92
+[[script]]
+action = "walk_to"
+x = -96
+z = -96
+seconds = 30
+[[script]]
+action = "walk_to"
+x = -62
+z = -112
+seconds = 30
+[[script]]
+action = "walk_to"
+x = 28
+z = -22
+seconds = 30
+[[script]]
+action = "walk_to"
+x = -96
+z = 0
+seconds = 30
+[[script]]
+action = "walk_to"
+x = -148
+z = 15
+seconds = 30
+[[script]]
+action = "walk_to"
+x = -211
+z = 58
+seconds = 30
+[[script]]
+action = "walk_to"
+x = -236
+z = 62
+[[script]]
+action = "walk_to"
+x = -230
+z = 38
+[[script]]
+action = "walk_to"
+x = -212
+z = -41
+seconds = 30
+[[script]]
+action = "walk_to"
+x = -186
+z = -42
+[[script]]
+action = "walk_to"
+x = -173
+z = -55
+[[script]]
+action = "interact"
+name = "Herbalist Brin"
+[[script]]
+action = "quest"
+do = "turn_in"
+[[script]]
+action = "close_windows"
+# Out of the south gate (straight through its middle) to the Leech Pools.
+[[script]]
+action = "walk_to"
+x = -160
+z = -62
+[[script]]
+action = "walk_to"
+x = -160
+z = -92
+[[script]]
+action = "walk_to"
+x = -134
+z = -134
+seconds = 30
+[[script]]
+action = "walk_to"
+x = -122
+z = -168
+[[script]]
+action = "target"
+name = "Rotwood Leech"
+[[script]]
+action = "attack"
+seconds = 12
+# Catch your breath out of combat before the next fight, as a player would.
+[[script]]
+action = "wait"
+seconds = 10
+[[script]]
+action = "wait"
+seconds = 10
+[[script]]
+action = "goto"
+location = "spider_hollow"
+[[script]]
+action = "target"
+name = "Bog Spider"
+[[script]]
+action = "attack"
+seconds = 12

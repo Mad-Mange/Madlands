@@ -25,9 +25,11 @@ namespace Madlands.Shared.Game
         OffHandDisplay = 1 << 13,
         /// <summary>All of <see cref="UnitValues.Gear"/> (it changes rarely, so it travels as one field).</summary>
         Gear = 1 << 14,
+        /// <summary>The player a companion belongs to.</summary>
+        Owner = 1 << 15,
 
         All = Level | Health | MaxHealth | PowerType | Power | MaxPower | Faction | Flags | Target | SpeedPercent | ClassId |
-              NpcFlags | MainHandDisplay | OffHandDisplay | Gear,
+              NpcFlags | MainHandDisplay | OffHandDisplay | Gear | Owner,
     }
 
     /// <summary>The armor slots other players can see, in the order of <see cref="UnitValues.Gear"/>.</summary>
@@ -72,6 +74,8 @@ namespace Madlands.Shared.Game
         public uint OffHandDisplay;
         /// <summary>Display ids of the worn armor others can see (<see cref="VisibleGear.Slots"/>; 0 = nothing).</summary>
         public readonly uint[] Gear = new uint[VisibleGear.Count];
+        /// <summary>The owning player of a companion; empty for everything else.</summary>
+        public EntityGuid Owner;
 
         public bool IsDead => (Flags & UnitFlags.Dead) != 0;
         public bool Has(UnitFlags flag) => (Flags & flag) != 0;
@@ -96,6 +100,7 @@ namespace Madlands.Shared.Game
             MainHandDisplay = other.MainHandDisplay;
             OffHandDisplay = other.OffHandDisplay;
             Array.Copy(other.Gear, Gear, VisibleGear.Count);
+            Owner = other.Owner;
         }
 
         /// <summary>Copies only the fields in <paramref name="mask"/> (applying a delta).</summary>
@@ -120,6 +125,7 @@ namespace Madlands.Shared.Game
             if ((mask & UnitFieldMask.MainHandDisplay) != 0) MainHandDisplay = other.MainHandDisplay;
             if ((mask & UnitFieldMask.OffHandDisplay) != 0) OffHandDisplay = other.OffHandDisplay;
             if ((mask & UnitFieldMask.Gear) != 0) Array.Copy(other.Gear, Gear, VisibleGear.Count);
+            if ((mask & UnitFieldMask.Owner) != 0) Owner = other.Owner;
         }
 
         public void Write(PacketWriter w, UnitFieldMask mask)
@@ -144,6 +150,7 @@ namespace Madlands.Shared.Game
             if ((mask & UnitFieldMask.OffHandDisplay) != 0) w.WriteUInt(OffHandDisplay);
             if ((mask & UnitFieldMask.Gear) != 0)
                 for (int i = 0; i < VisibleGear.Count; i++) w.WriteVarULong(Gear[i]);
+            if ((mask & UnitFieldMask.Owner) != 0) w.WriteGuid(Owner);
         }
 
         public void Read(ref PacketReader r, UnitFieldMask mask)
@@ -176,13 +183,14 @@ namespace Madlands.Shared.Game
                     Gear[i] = (uint)display;
                 }
             }
+            if ((mask & UnitFieldMask.Owner) != 0) Owner = r.ReadGuid();
         }
 
         public bool ValueEquals(UnitValues o) =>
             Level == o.Level && Health == o.Health && MaxHealth == o.MaxHealth && PowerType == o.PowerType &&
             Power == o.Power && MaxPower == o.MaxPower && Faction == o.Faction && Flags == o.Flags &&
             Target == o.Target && SpeedPercent == o.SpeedPercent && ClassId == o.ClassId && NpcFlags == o.NpcFlags && NpcRole == o.NpcRole &&
-            MainHandDisplay == o.MainHandDisplay && OffHandDisplay == o.OffHandDisplay && GearEquals(o);
+            MainHandDisplay == o.MainHandDisplay && OffHandDisplay == o.OffHandDisplay && GearEquals(o) && Owner == o.Owner;
 
         private bool GearEquals(UnitValues o)
         {

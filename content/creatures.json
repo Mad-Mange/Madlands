@@ -154,6 +154,30 @@
         { "spell": 912, "chance": 0.45, "cooldownMs": 10000 },
         { "spell": 913, "chance": 0.35, "cooldownMs": 8000 }
       ]
-    }
+    },
+
+    {
+      "id": 40, "name": "Ember Imp", "displayId": 131, "minLevel": 1, "maxLevel": 1, "faction": 1, "ai": "caster",
+      "health": 0.7, "damage": 0.4, "armor": 0.5, "runSpeed": 7, "respawnSeconds": 60, "corpseSeconds": 3, "xp": 0,
+      "callForHelpRadius": 0,
+      "companion": {
+        "role": "rangedDps", "followDistance": 2.5, "attackRange": 24, "aggroRadius": 15,
+        "abilities": [ { "spell": 920, "autocast": true } ]
+      }
+    },
+    {"id": 50, "name": "Rotwood Leech", "displayId": 140, "minLevel": 10, "maxLevel": 12, "faction": 2, "aggroRadius": 11, "health": 1.05, "runSpeed": 5.5, "respawnSeconds": 45, "loot": 19, "spells": [{"spell": 930, "chance": 0.3, "cooldownMs": 12000}]},
+    {"id": 51, "name": "Bog Spider", "displayId": 141, "minLevel": 11, "maxLevel": 13, "faction": 2, "aggroRadius": 13, "runSpeed": 7, "respawnSeconds": 45, "loot": 20, "spells": [{"spell": 932, "chance": 0.5, "cooldownMs": 14000}, {"spell": 931, "chance": 0.35, "cooldownMs": 9000}]},
+    {"id": 52, "name": "Bogbound Dead", "displayId": 142, "minLevel": 12, "maxLevel": 14, "faction": 2, "aggroRadius": 13, "health": 1.15, "runSpeed": 6, "respawnSeconds": 50, "loot": 21, "equipment": {"mainHand": 1001}, "spells": [{"spell": 908, "chance": 0.3, "cooldownMs": 10000}]},
+    {"id": 53, "name": "Coven Acolyte", "displayId": 143, "minLevel": 13, "maxLevel": 14, "faction": 2, "ai": "caster", "aggroRadius": 16, "health": 0.85, "damage": 0.6, "mana": 1, "respawnSeconds": 55, "loot": 22, "equipment": {"mainHand": 1002}, "spells": [{"spell": 933, "chance": 1, "cooldownMs": 0}]},
+    {"id": 54, "name": "Sister Morrow", "displayId": 144, "minLevel": 14, "maxLevel": 14, "faction": 2, "ai": "caster", "aggroRadius": 17, "health": 4, "damage": 1.2, "armor": 1.3, "mana": 2, "respawnSeconds": 300, "xp": 3, "loot": 23, "equipment": {"mainHand": 1002}, "spells": [{"spell": 934, "chance": 1, "cooldownMs": 15000}, {"spell": 933, "chance": 1, "cooldownMs": 0}]},
+    {"id": 55, "name": "Gutrot the Bridgewarden", "displayId": 145, "minLevel": 14, "maxLevel": 14, "faction": 2, "aggroRadius": 14, "health": 7, "damage": 1.9, "armor": 1.8, "attackSpeedMs": 2800, "runSpeed": 6, "respawnSeconds": 600, "corpseSeconds": 120, "xp": 5, "callForHelpRadius": 0, "loot": 24, "spells": [{"spell": 935, "chance": 1, "cooldownMs": 16000}, {"spell": 902, "chance": 0.4, "cooldownMs": 8000}]},
+    {"id": 56, "name": "Old Bloatback", "displayId": 146, "minLevel": 13, "maxLevel": 13, "faction": 2, "aggroRadius": 12, "health": 3.5, "damage": 1.4, "armor": 1.2, "runSpeed": 5, "respawnSeconds": 1200, "corpseSeconds": 120, "xp": 3, "loot": 25, "spells": [{"spell": 930, "chance": 0.6, "cooldownMs": 7000}]},
+    {"id": 57, "name": "Mother Rotmaw", "displayId": 147, "minLevel": 16, "maxLevel": 16, "faction": 2, "ai": "caster", "aggroRadius": 18, "health": 24, "damage": 1.8, "armor": 2, "mana": 3, "attackSpeedMs": 2600, "runSpeed": 5.5, "respawnSeconds": 900, "corpseSeconds": 180, "xp": 8, "callForHelpRadius": 0, "loot": 26, "equipment": {"mainHand": 1002}, "spells": [{"spell": 936, "chance": 1, "cooldownMs": 20000}, {"spell": 938, "chance": 0.5, "cooldownMs": 12000}, {"spell": 937, "chance": 0.4, "cooldownMs": 8000}, {"spell": 933, "chance": 1, "cooldownMs": 0}]},
+    {"id": 60, "name": "Warden Ysolde Marsh", "displayId": 150, "minLevel": 18, "maxLevel": 18, "faction": 1, "health": 6, "damage": 1.5, "respawnSeconds": 30, "xp": 0, "callForHelpRadius": 0, "gossip": "Keep to the boardwalks and the causeway. The water here is shallow, but what lives in it is not."},
+    {"id": 61, "name": "Herbalist Brin", "displayId": 151, "minLevel": 15, "maxLevel": 15, "faction": 1, "health": 5, "damage": 1, "respawnSeconds": 30, "xp": 0, "callForHelpRadius": 0, "gossip": "Don't touch the green pools. Don't drink anything you didn't boil. Don't let anything that wriggles stay on you longer than it takes to scream."},
+    {"id": 62, "name": "Dorrit Pike", "displayId": 152, "minLevel": 15, "maxLevel": 15, "faction": 1, "health": 5, "damage": 1, "respawnSeconds": 30, "xp": 0, "callForHelpRadius": 0, "gossip": "Welcome to the Dry Boot. Driest floor in the marsh, which isn't saying much.", "vendor": [4001, 4002, 4006, 4007, 4005], "role": "innkeeper"},
+    {"id": 63, "name": "Trader Mossel", "displayId": 153, "minLevel": 15, "maxLevel": 15, "faction": 1, "health": 6, "damage": 1.5, "respawnSeconds": 30, "xp": 0, "callForHelpRadius": 0, "vendor": [4001, 4002, 4005, 4003, 4004, 4007, 4008, 4009, 4010, 4011, 5001], "role": "generalGoods"},
+    {"id": 64, "name": "Captain Hale Varro", "displayId": 154, "minLevel": 18, "maxLevel": 18, "faction": 1, "health": 6, "damage": 1.5, "respawnSeconds": 30, "xp": 0, "callForHelpRadius": 0, "gossip": "Mirecross holds because nobody told it not to. Speak quickly, I have a bridge to worry about."},
+    {"id": 65, "name": "Causeway Warden Ostra", "displayId": 155, "minLevel": 18, "maxLevel": 18, "faction": 1, "health": 6, "damage": 1.5, "respawnSeconds": 30, "xp": 0, "callForHelpRadius": 0, "gossip": "The causeway east runs to the dry hills of Amberfall. It runs, that is, until the second bridge, which is somewhere in the river now."}
   ]
 }

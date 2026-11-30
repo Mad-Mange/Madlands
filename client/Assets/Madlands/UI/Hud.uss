@@ -272,10 +272,11 @@
 
 /* ---------------------------------------------------------------- action bar */
 
+/* Centered on its own width (not the screen's), so the interface editor can move it like any frame. */
 .bottom-bar {
     position: absolute;
-    left: 0;
-    right: 0;
+    left: 50%;
+    translate: -50% 0;
     bottom: 14px;
     align-items: center;
 }
@@ -829,4 +830,300 @@
 
 .stamina-bar.low .bar-fill {
     background-color: rgb(200, 90, 40);
+}
+
+/* ---------------------------------------------------------------- companion (docs/Warlock; PetBar.cs) */
+
+/* The companion's frame, under the player frame. */
+.pet-frame {
+    position: absolute;
+    left: 30px;
+    top: 112px;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 6px 4px 4px;
+    background-color: rgb(13, 20, 24);
+    border-width: 1px;
+    border-color: rgb(58, 150, 136);
+    border-radius: 6px;
+}
+
+.pet-portrait {
+    width: 34px;
+    height: 34px;
+    margin-right: 6px;
+    border-radius: 17px;
+    border-width: 2px;
+    border-color: rgb(92, 238, 210);
+    background-color: rgb(20, 40, 44);
+    align-items: center;
+    justify-content: center;
+}
+
+.pet-portrait.combat {
+    border-color: rgb(214, 60, 50);
+}
+
+.pet-portrait .pet-portrait-icon {
+    border-radius: 15px;
+}
+
+.pet-level {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    min-width: 16px;
+    padding: 0 2px;
+    font-size: 10px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 230, 160);
+    background-color: rgb(10, 14, 18);
+    border-width: 1px;
+    border-color: rgb(92, 238, 210);
+    border-radius: 6px;
+}
+
+.pet-info {
+    width: 150px;
+}
+
+.pet-name {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: rgb(170, 255, 236);
+    padding: 0;
+    margin: 0;
+}
+
+.pet-info .bar {
+    height: 10px;
+    margin-top: 2px;
+}
+
+.pet-info .bar-text {
+    font-size: 8px;
+}
+
+/* The companion's buttons, above the action bar's left end (the action bar is 780 px wide). */
+.pet-bar {
+    position: absolute;
+    left: 50%;
+    margin-left: -390px;
+    bottom: 180px;
+    flex-direction: row;
+    align-items: center;
+    padding: 3px 4px;
+    background-color: rgb(13, 20, 24);
+    border-width: 1px;
+    border-color: rgb(58, 150, 136);
+    border-radius: 6px;
+}
+
+.pet-abilities {
+    flex-direction: row;
+}
+
+.pet-button {
+    margin: 0 1px;
+}
+
+.pet-glyph-frame,
+.pet-ability-icon {
+    width: 30px;
+    height: 30px;
+    border-width: 1px;
+    border-color: rgb(52, 92, 88);
+    border-radius: 4px;
+    background-color: rgb(22, 34, 38);
+}
+
+.pet-glyph {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 4px;
+    bottom: 4px;
+}
+
+.pet-button:hover .pet-glyph-frame,
+.pet-button:hover .pet-ability-icon {
+    border-color: rgb(140, 255, 230);
+    background-color: rgb(30, 52, 56);
+}
+
+.pet-button.selected .pet-glyph-frame {
+    border-color: rgb(92, 238, 210);
+    background-color: rgb(26, 76, 70);
+}
+
+/* Autocast on: a gold rim, as on classic pet bars. */
+.pet-ability.autocast .pet-ability-icon {
+    border-width: 2px;
+    border-color: rgb(255, 205, 90);
+}
+
+.pet-ability.cooldown .icon {
+    opacity: 0.4;
+}
+
+.pet-cooldown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
+
+.pet-key {
+    position: absolute;
+    top: 0;
+    right: 2px;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(220, 220, 220);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
+
+.pet-separator {
+    width: 1px;
+    height: 24px;
+    margin: 0 4px;
+    background-color: rgb(52, 92, 88);
+}
+
+/* ---------------------------------------------------------------- interface editor (HudLayoutEditor.cs) */
+
+/* While editing, frames that are hidden right now (the target, the companion, the cast bar) show where they go. */
+.hud-editing .hud-frame.hidden {
+    display: flex;
+}
+
+/* An empty quest tracker still has a size to grab. */
+.hud-editing .quest-tracker {
+    min-height: 60px;
+}
+
+.layout-grid {
+    background-color: rgba(0, 0, 0, 0.18);
+}
+
+.layout-handle {
+    position: absolute;
+    background-color: rgba(92, 238, 210, 0.16);
+    border-width: 2px;
+    border-color: rgb(92, 238, 210);
+    border-radius: 4px;
+    align-items: center;
+    justify-content: center;
+}
+
+.layout-handle:hover {
+    background-color: rgba(92, 238, 210, 0.28);
+}
+
+.layout-handle.selected {
+    background-color: rgba(255, 205, 90, 0.24);
+    border-color: rgb(255, 205, 90);
+}
+
+.layout-handle-label {
+    padding: 1px 6px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    background-color: rgb(10, 14, 18);
+    border-radius: 3px;
+    white-space: nowrap;
+}
+
+.layout-panel {
+    position: absolute;
+    top: 120px;
+    width: 560px;
+    padding: 8px 14px 6px 14px;
+    background-color: rgb(14, 18, 28);
+    border-width: 1px;
+    border-color: rgb(233, 196, 106);
+    border-radius: 6px;
+}
+
+.layout-title {
+    font-size: 20px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: rgb(233, 196, 106);
+}
+
+.layout-hint,
+.layout-selected-hint {
+    margin-top: 4px;
+    font-size: 14px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(210, 214, 226);
+}
+
+.layout-selected-hint {
+    margin-top: 10px;
+    height: 34px;
+    color: rgb(160, 166, 184);
+}
+
+.layout-selected {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+    height: 34px;
+}
+
+.layout-selected-name {
+    min-width: 150px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    color: rgb(255, 205, 90);
+    margin-right: 10px;
+}
+
+.layout-step {
+    width: 30px;
+    height: 30px;
+    margin: 0 2px;
+    font-size: 18px;
+    color: rgb(232, 232, 238);
+    background-color: rgb(50, 57, 77);
+    border-width: 1px;
+    border-color: rgb(88, 96, 122);
+    border-radius: 4px;
+}
+
+.layout-step:hover {
+    background-color: rgb(66, 75, 100);
+}
+
+.layout-selected-scale {
+    width: 56px;
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    color: rgb(240, 240, 245);
+}
+
+.button.layout-reset {
+    height: 30px;
+    min-width: 90px;
+    margin-left: 10px;
+    font-size: 14px;
+}
+
+.layout-buttons {
+    margin-top: 6px;
 }

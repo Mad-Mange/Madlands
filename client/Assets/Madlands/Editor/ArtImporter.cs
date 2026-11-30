@@ -43,11 +43,28 @@ namespace Madlands.Client.Editor
         public override uint GetVersion() => 15;
 
         /// <summary>A texture of a textured model, by kind: basecolor, normal, ms (metallic in R, smoothness in A).</summary>
+        /// <summary>The world map picture and its region positions (loaded by MapUi from Resources).</summary>
+        private const string WorldMapRoot = "Assets/Madlands/Resources/WorldMap/";
+
         private static string TexturePath(string material, string kind) => ArtRoot + "Textures/" + material + "_" + kind + ".png";
 
         /// <summary>Icons/ are interface pictures (art/blender/icons.py): kept sharp and transparent when drawn small.</summary>
         private void OnPreprocessTexture()
         {
+            // The painted world map (Resources/WorldMap, docs/Biomes): drawn at full size in the map window, never squeezed
+            // into a power of two.
+            if (assetPath.StartsWith(WorldMapRoot, System.StringComparison.Ordinal))
+            {
+                var picture = (TextureImporter)assetImporter;
+                picture.textureType = TextureImporterType.Default;
+                picture.npotScale = TextureImporterNPOTScale.None;
+                picture.mipmapEnabled = true;
+                picture.wrapMode = TextureWrapMode.Clamp;
+                picture.filterMode = FilterMode.Trilinear;
+                picture.maxTextureSize = 2048;
+                picture.textureCompression = TextureImporterCompression.Uncompressed;
+                return;
+            }
             if (assetPath.StartsWith(ArtRoot + "Textures/", System.StringComparison.Ordinal))
             {
                 var textured = (TextureImporter)assetImporter;

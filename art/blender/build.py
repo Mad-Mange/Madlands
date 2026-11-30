@@ -47,6 +47,7 @@ ASSETS = {
     "Crocodile": ("Creatures", lambda: beasts.build_quad("Crocodile"), True),
     "Spider": ("Creatures", beasts.build_spider, True),
     "Shardling": ("Creatures", beasts.build_shardling, True),
+    "Leech": ("Creatures", beasts.build_leech, True),
 }
 # Tripo models: humanoids are characters, four-legged ones creatures with their own clips.
 ASSETS.update({name: ("Creatures", tripo.builder(name), True) if "quad" in model else ("Characters", tripo.builder(name), False)

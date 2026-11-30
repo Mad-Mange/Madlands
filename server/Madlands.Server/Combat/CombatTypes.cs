@@ -47,7 +47,8 @@ public sealed class Aura
         get
         {
             foreach (var e in Definition.Effects)
-                if (e.Type is AuraEffectType.ModStat or AuraEffectType.ModSpeed or AuraEffectType.ModDamageDone or AuraEffectType.Stun or AuraEffectType.Root)
+                if (e.Type is AuraEffectType.ModStat or AuraEffectType.ModSpeed or AuraEffectType.ModDamageDone or AuraEffectType.Stun or AuraEffectType.Root
+                    or AuraEffectType.Fear)
                     return true;
             return false;
         }

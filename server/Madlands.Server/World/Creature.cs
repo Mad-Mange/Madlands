@@ -1,6 +1,7 @@
 using Madlands.Content;
 using Madlands.Server.AI;
 using Madlands.Server.Combat;
+using Madlands.Server.Companions;
 using Madlands.Server.Items;
 using Madlands.Shared;
 using Madlands.Shared.Game;
@@ -54,6 +55,8 @@ public sealed class Creature : Unit, ILootSource
     public Player? Looter { get; set; }
 
     public bool IsDummy => Template.Ai == CreatureAi.Dummy;
+    /// <summary>Set while it is a player's companion (docs/Warlock); its behaviour then comes from there.</summary>
+    public Companion? Companion { get; set; }
 
     public override void RecalculateStats()
     {

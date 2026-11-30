@@ -18,6 +18,8 @@ namespace Madlands.Client
         {
             foreach (var terrain in Terrain.activeTerrains)
             {
+                // A terrain whose data failed to load (a broken asset) has nothing to say about the ground.
+                if (terrain.terrainData == null) continue;
                 var origin = terrain.GetPosition();
                 var size = terrain.terrainData.size;
                 if (position.x < origin.x || position.z < origin.z || position.x > origin.x + size.x || position.z > origin.z + size.z)

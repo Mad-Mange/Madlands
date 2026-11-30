@@ -414,6 +414,7 @@ namespace Madlands.Client
         public const uint WarriorDisplay = 3;
         public const uint ShardmageDisplay = 4;
         public const uint KorrinWardenDisplay = 5;
+        public const uint WarlockDisplay = 6;
         public const uint FrogDisplay = 101;
         public const uint WolfDisplay = 102;
         public const uint BanditDisplay = 103;
@@ -440,6 +441,22 @@ namespace Madlands.Client
         public const uint BearDisplay = 128;
         public const uint ShardlingDisplay = 129;
         public const uint SlagbornDisplay = 130;
+        public const uint EmberImpDisplay = 131;
+        // Rotwood Marsh (docs/zones/rotwood.md): its foes and people.
+        public const uint LeechDisplay = 140;
+        public const uint BogSpiderDisplay = 141;
+        public const uint BogboundDisplay = 142;
+        public const uint CovenAcolyteDisplay = 143;
+        public const uint SisterMorrowDisplay = 144;
+        public const uint SwampTrollDisplay = 145;
+        public const uint BloatbackDisplay = 146;
+        public const uint RotmawDisplay = 147;
+        public const uint MarshWardenDisplay = 150;
+        public const uint MarshHerbalistDisplay = 151;
+        public const uint MarshInnkeeperDisplay = 152;
+        public const uint MarshTraderDisplay = 153;
+        public const uint MirecrossCaptainDisplay = 154;
+        public const uint CausewayWardenDisplay = 155;
 
         /// <summary>The model file whose clips every humanoid race plays (retargeted by Unity).</summary>
         public const string HumanoidClips = "HumanoidAnimations";
@@ -490,6 +507,14 @@ namespace Madlands.Client
                     return ArmsOut(Humanoid(parent, "Shardmage", out model), model, 9f);
                 case KorrinWardenDisplay:
                     return ArmsOut(Humanoid(parent, "KorrinWarden", out model), model, 16f);
+                case WarlockDisplay:
+                {
+                    // Placeholder until the Voidweaver model is imported (docs/Warlock): the shardmage's model with a
+                    // teal void light over the left hand.
+                    shape = ArmsOut(Humanoid(parent, "Shardmage", out model), model, 9f);
+                    if (model != null) model.Attach("LeftHand", Effects.Spawn("FxOrb", null, Vector3.zero, 0.12f, Hex("#2fe0c8")), model.RestPosition("LeftHand") + new Vector3(0f, 0.08f, 0.05f));
+                    return shape;
+                }
                 // The bandits of Shardscar and Mirewatch's folk: painted models (art/blender/tripo.py, rigged in AccuRIG).
                 case BanditDisplay:
                     // Red rags, a dark hood and a stolen shard on a cord.
@@ -578,6 +603,15 @@ namespace Madlands.Client
                     Dress(model, chest: "#6a4a3a", arms: "#d49a78", legs: "#4a3a2a", hair: "#c86a30");
                     Wear(model, "#5a3a22", "Apron");
                     return shape;
+                case EmberImpDisplay:
+                {
+                    // Placeholder until the Ember Imp model is imported (docs/Warlock): a small mireling with an ember
+                    // burning over its head.
+                    shape = ArmsOut(Humanoid(parent, "ReedfenMireling", out model), model, 4f);
+                    if (model == null) return shape;
+                    model.Attach("Head", Effects.Spawn("FxOrb", null, Vector3.zero, 0.14f, Hex("#ff7a2e")), model.RestPosition("Head") + new Vector3(0f, 0.35f, 0f));
+                    return Scaled(shape, model, 0.55f);
+                }
                 case MirelingDisplay:
                 case MirelingOracleDisplay:
                 {
@@ -631,6 +665,113 @@ namespace Madlands.Client
                     model.WeaponScale = 1.5f;
                     return Scaled(shape, model, 1.3f);
                 }
+                // ---------------------------------------------------------- Rotwood Marsh
+                case LeechDisplay:
+                    // Big enough to read above the shallows they lie in.
+                    return Scaled(Creature(parent, displayId, "Leech", 0.6f, walkSpeed: 0.9f, runSpeed: 2.6f, out model), model, 1.5f);
+                case BloatbackDisplay:
+                {
+                    // The rare: an old, swollen leech, brown with a yellow stripe, twice the size of the others.
+                    shape = Scaled(Creature(parent, displayId, "Leech", 0.6f, walkSpeed: 0.9f, runSpeed: 2.6f, out model), model, 2.1f);
+                    if (model == null) return shape;
+                    model.Tint("LeechSkin", Hex("#3d3122"));
+                    model.Tint("LeechStripe", Hex("#d8b048"));
+                    return shape;
+                }
+                case BogSpiderDisplay:
+                {
+                    // The forest spider grown in the marsh: moss-green chitin, sickly yellow markings, green eyes.
+                    shape = Scaled(Creature(parent, displayId, "Spider", 0.8f, walkSpeed: 1.2f, runSpeed: 3.5f, out model), model, 1.45f);
+                    if (model == null) return shape;
+                    model.Tint("Chitin", Hex("#2f3a24"));
+                    model.Tint("ChitinLight", Hex("#58693a"));
+                    model.Tint("Marking", Hex("#a8b040"));
+                    model.Tint("EyesGlow", Hex("#b8ff5a"));
+                    return shape;
+                }
+                case BogboundDisplay:
+                    // The marsh's drowned: moss-green skin, weed-hung rags, green eyes.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#2f3a24", arms: "#7a8a5a", legs: "#2a3020", hair: "#3a4a2a", skin: "#7a8a5a", hands: "#7a8a5a", feet: "#2a2a1e");
+                    Wear(model, "#4a5a2a", "Rags");
+                    foreach (var x in new[] { -0.044f, 0.044f })
+                    {
+                        var eye = Effects.Spawn("FxOrb", null, Vector3.zero, 1f, Hex("#a8ff7a"));
+                        eye.localScale = new Vector3(0.038f, 0.022f, 0.014f);
+                        model.Attach("Head", eye, new Vector3(x, 1.706f, 0.121f));
+                    }
+                    return shape;
+                case CovenAcolyteDisplay:
+                case SisterMorrowDisplay:
+                case RotmawDisplay:
+                {
+                    // The coven: hooded robes and a ball of green rot over the hand; Sister Morrow in black and violet, Mother
+                    // Rotmaw half again as tall, with rot burning in both hands.
+                    shape = ArmsOut(Humanoid(parent, "BrightvaleHuman", out model), model, 8f);
+                    if (model == null) return shape;
+                    bool sister = displayId == SisterMorrowDisplay, mother = displayId == RotmawDisplay;
+                    string robe = mother ? "#1f2a1a" : sister ? "#2a2030" : "#2f3a28";
+                    Dress(model, chest: robe, arms: robe, legs: robe, hair: mother ? "#c8c8b8" : "#2a2420", skin: mother ? "#9aa88a" : "#c8b8a0");
+                    Wear(model, robe, "RobeSkirt", "RobeCuffs", "Hood");
+                    var hands = mother ? new[] { "LeftHand", "RightHand" } : new[] { "LeftHand" };
+                    foreach (var hand in hands)
+                        model.Attach(hand, Effects.Spawn("FxOrb", null, Vector3.zero, mother ? 0.16f : 0.11f, Hex("#7fff4a")),
+                            model.RestPosition(hand) + new Vector3(0f, 0.08f, 0.05f));
+                    return mother ? Scaled(shape, model, 1.45f) : sister ? Scaled(shape, model, 1.06f) : shape;
+                }
+                case SwampTrollDisplay:
+                    // Gutrot: a hulking troll of the marsh, green-skinned and hung with weed, a head and a half taller than you.
+                    shape = ArmsOut(Humanoid(parent, "BrightvaleHuman", out model), model, 16f);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#4a5a2a", arms: "#5f7a3a", legs: "#3a3422", hair: "#2a3a1a", skin: "#5f7a3a", hands: "#5f7a3a", feet: "#4a5a2a");
+                    Wear(model, "#3a4a22", "Rags");
+                    shape.Radius = 0.7f;
+                    return Scaled(shape, model, 1.6f);
+                case MarshWardenDisplay:
+                    // Warden Ysolde Marsh: marsh greens, a cloak and hood against the damp.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#4a5a3a", arms: "#4a5a3a", legs: "#3a3428", hair: "#8a5a30");
+                    Wear(model, "#33452a", "Cloak", "Hood");
+                    return shape;
+                case MarshHerbalistDisplay:
+                    // Herbalist Brin: a Korrin in a stained green coat and an apron full of jars.
+                    shape = Humanoid(parent, "Korrin", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#5a6a3a", arms: "#5a6a3a", legs: "#4a3a2a", hair: "#a8a090");
+                    Wear(model, "#a88a62", "Apron");
+                    return shape;
+                case MarshInnkeeperDisplay:
+                    // Dorrit Pike of the Dry Boot: a brown dress and a white apron.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#5a4a2a", arms: "#5a4a2a", legs: "#4a3a22", hair: "#3a2a1e");
+                    Wear(model, "#5a4a2a", "RobeSkirt");
+                    Wear(model, "#e8e2d0", "Apron");
+                    return shape;
+                case MarshTraderDisplay:
+                    // Trader Mossel: a Korrin in oilskins.
+                    shape = Humanoid(parent, "Korrin", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#6a5a3a", arms: "#6a5a3a", legs: "#4a4438", hair: "#5a4a3a");
+                    Wear(model, "#c9a640", "OilskinHat");
+                    Wear(model, "#a88a62", "Apron");
+                    return shape;
+                case MirecrossCaptainDisplay:
+                    // Captain Hale Varro: mail under a blue cloak, a soldier's hood.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#5c616b", arms: "#5c616b", legs: "#3a3a3a", hair: "#2a2420");
+                    Wear(model, "#2f4a6a", "Cloak");
+                    return shape;
+                case CausewayWardenDisplay:
+                    // Causeway Warden Ostra: a Korrin in mail with a green cloak.
+                    shape = Humanoid(parent, "Korrin", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#5c616b", arms: "#5c616b", legs: "#4a3a2a", hair: "#c8c0b0");
+                    Wear(model, "#3a4a2a", "Cloak");
+                    return shape;
                 default:
                     return Placeholder(parent, displayId);
             }

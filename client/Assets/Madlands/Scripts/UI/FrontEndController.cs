@@ -128,6 +128,11 @@ namespace Madlands.Client
             _root.Add(settingsLayer);
             _settings = new SettingsUi(settingsLayer);
             r.Q<Button>("menu-settings-button").clicked += _settings.Open;
+            r.Q<Button>("menu-layout-button").clicked += () =>
+            {
+                SetMenuOpen(false);
+                hud?.LayoutEditor?.Begin();
+            };
             r.Q<Button>("login-settings-button").clicked += _settings.Open;
             r.Q<Button>("menu-logout-button").clicked += () => { SetMenuOpen(false); network.LeaveWorld(); };
             r.Q<Button>("menu-quit-button").clicked += Application.Quit;
@@ -138,6 +143,7 @@ namespace Madlands.Client
 
             network.EnteredWorld += OnEnteredWorld;
             network.LeftWorld += OnLeftWorld;
+            network.LeftMap += OnLeftMap;
         }
 
         private void OnDisable()
@@ -147,6 +153,7 @@ namespace Madlands.Client
             ClosePreview();
             network.EnteredWorld -= OnEnteredWorld;
             network.LeftWorld -= OnLeftWorld;
+            network.LeftMap -= OnLeftMap;
         }
 
         private void Start()
@@ -470,14 +477,52 @@ namespace Madlands.Client
 
         // ------------------------------------------------------------------ world transitions
 
+        /// <summary>
+        /// True while the loading screen of a map change is up, including the first frames of the new map it still covers
+        /// (the playtest controller counts that time as loading, not as the game's frame rate).
+        /// </summary>
+        public static bool ChangingMaps { get; private set; }
+
+        /// <summary>The loading screen stays up at most this long after the new map is in place, waiting for it to settle.</summary>
+        private const float SettleSeconds = 3f;
+        /// <summary>A frame this fast means the new map has built what it builds on its first frames (water, ground cover).</summary>
+        private const float SettledFrameSeconds = 0.05f;
+
+        /// <summary>On the road to another map (docs/Biomes): a loading screen naming the region until it has loaded.</summary>
+        private void OnLeftMap()
+        {
+            var biome = network.Client.CurrentBiome;
+            ChangingMaps = true;
+            SetBusy(biome != null ? Loc.T("travel.loading", biome.Name) : Loc.T("common.wait"));
+        }
+
         private void OnEnteredWorld()
         {
-            SetBusy(null);
             Show(null);
+            if (ChangingMaps) StartCoroutine(HideLoadingWhenSettled());
+            else SetBusy(null);
+        }
+
+        /// <summary>
+        /// The new map's first frames are slow (its creatures' models, the water and the ground cover are built as they
+        /// first show): keep them behind the loading screen until frames come quickly again.
+        /// </summary>
+        private System.Collections.IEnumerator HideLoadingWhenSettled()
+        {
+            float until = Time.unscaledTime + SettleSeconds;
+            int quick = 0;
+            while (quick < 3 && Time.unscaledTime < until && network.InWorld)
+            {
+                yield return null;
+                quick = Time.unscaledDeltaTime < SettledFrameSeconds ? quick + 1 : 0;
+            }
+            ChangingMaps = false;
+            if (network.InWorld) SetBusy(null);
         }
 
         private void OnLeftWorld(string reason, RejectReason? rejectReason)
         {
+            ChangingMaps = false;
             SetMenuOpen(false);
             SetBusy(null);
             if (_account == null || rejectReason == RejectReason.InvalidSession)

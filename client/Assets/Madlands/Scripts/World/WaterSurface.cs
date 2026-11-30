@@ -38,6 +38,11 @@ namespace Madlands.Client
         private void AddTerrain(Terrain terrain, float level, List<Vector3> vertices, List<Color> colors, List<int> triangles)
         {
             var data = terrain.terrainData;
+            if (data == null)
+            {
+                Debug.LogError("[WaterSurface] " + terrain.name + " has no terrain data: no water on it.");
+                return;
+            }
             int n = data.heightmapResolution;
             var heights = data.GetHeights(0, 0, n, n);
             var origin = terrain.GetPosition() - transform.position;

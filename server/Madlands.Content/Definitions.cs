@@ -175,6 +175,10 @@ public enum SpellEffectType
     Energize,
     /// <summary>Return the caster to their chosen inn (the Home Stone's self effect).</summary>
     ReturnHome,
+    /// <summary>Calls the companion <see cref="SpellEffectDefinition.Creature"/> to the caster (a player), replacing any other.</summary>
+    SummonCompanion,
+    /// <summary>Turns min..max (+perLevel) of the caster's health into as much of the effect's power; never the last point (Life Tap).</summary>
+    HealthToPower,
 }
 
 public enum EffectTargets
@@ -204,8 +208,10 @@ public sealed class SpellEffectDefinition
     /// <summary>WeaponDamage: flat bonus.</summary>
     public float Bonus { get; set; }
     public float BonusPerLevel { get; set; }
-    /// <summary>Energize: which power.</summary>
+    /// <summary>Energize and healthToPower: which power.</summary>
     public PowerType Power { get; set; } = PowerType.None;
+    /// <summary>SummonCompanion: the creature (one with a companion section).</summary>
+    public int Creature { get; set; }
 }
 
 public enum AuraEffectType
@@ -225,6 +231,12 @@ public enum AuraEffectType
     Absorb,
     /// <summary>Amount (+perLevel) of a power every tick (drinking restores mana).</summary>
     PeriodicEnergize,
+    /// <summary>Amount (+perLevel) damage of the spell's school every tick; the caster is healed by what was dealt (Drain Life).</summary>
+    PeriodicDrain,
+    /// <summary>Every tick moves amount (+perLevel) health from the caster to the holder, never the caster's last point (Health Funnel).</summary>
+    PeriodicFunnel,
+    /// <summary>The holder (a creature) runs away from the caster and cannot act.</summary>
+    Fear,
 }
 
 public sealed class AuraEffectDefinition
@@ -246,6 +258,8 @@ public sealed class AuraDefinition
     public int MaxStacks { get; set; } = 1;
     /// <summary>Removed when the unit enters combat (eating and drinking).</summary>
     public bool BreakOnCombat { get; set; }
+    /// <summary>Removed when the holder takes direct damage (periodic ticks do not count): fear.</summary>
+    public bool BreakOnDamage { get; set; }
     public List<AuraEffectDefinition> Effects { get; set; } = new();
 }
 
@@ -333,6 +347,37 @@ public sealed class CreatureDefinition
     public NpcRole Role { get; set; }
     /// <summary>Items it holds (only their looks matter): a weapon and a shield or held item.</summary>
     public CreatureEquipment Equipment { get; set; } = new();
+    /// <summary>Set for creatures that players summon as companions (docs/Warlock); null for everything else.</summary>
+    public CompanionDefinition? Companion { get; set; }
+}
+
+public enum CompanionRole
+{
+    RangedDps,
+    Tank,
+    MeleeDps,
+    HeavyDps,
+}
+
+/// <summary>How a summoned creature behaves for its owner. Its stats, looks and attacks stay in the creature itself.</summary>
+public sealed class CompanionDefinition
+{
+    public CompanionRole Role { get; set; }
+    /// <summary>How far behind its owner it walks.</summary>
+    public float FollowDistance { get; set; } = 2.5f;
+    /// <summary>Distance it keeps from its target; 0 = melee.</summary>
+    public float AttackRange { get; set; }
+    /// <summary>Aggressive companions attack hostile creatures this close.</summary>
+    public float AggroRadius { get; set; } = 15f;
+    /// <summary>Abilities on its pet bar, used automatically while their autocast is on.</summary>
+    public List<CompanionAbility> Abilities { get; set; } = new();
+}
+
+public sealed class CompanionAbility
+{
+    public uint Spell { get; set; }
+    /// <summary>Used automatically from the start (the owner can toggle it).</summary>
+    public bool Autocast { get; set; } = true;
 }
 
 public sealed class CreatureEquipment
@@ -570,4 +615,72 @@ public sealed class RestRules
     public float ElsewhereFactor { get; set; } = 0.25f;
     /// <summary>The pool never grows past this.</summary>
     public float MaxPercent { get; set; } = 150f;
+}
+
+// ------------------------------------------------------------------ biomes (docs/Biomes)
+
+public enum BiomeStatus
+{
+    /// <summary>Metadata only: shown on the world map, greyed out; nothing of it can be entered.</summary>
+    Planned,
+    /// <summary>Playable: its maps are loaded and its travel links work.</summary>
+    Live,
+}
+
+/// <summary>
+/// content/biomes.json: one of the world's regions (docs/Biomes). A live biome is made of maps; travel links lead from a
+/// circle on one of its maps to a spot on another biome's map. Level ranges are recommendations: creature levels stay
+/// as authored and nothing is gated.
+/// </summary>
+public sealed class BiomeDefinition
+{
+    /// <summary>Stable id (lowercase letters, digits, underscores): stored on characters, never renamed.</summary>
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    /// <summary>One line for the world map.</summary>
+    public string Description { get; set; } = "";
+    public int MinLevel { get; set; }
+    public int MaxLevel { get; set; }
+    public BiomeStatus Status { get; set; }
+    /// <summary>The maps it is made of (live biomes only).</summary>
+    public List<int> Maps { get; set; } = new();
+    public List<BiomeHub> Hubs { get; set; } = new();
+    public List<TravelLinkDefinition> Links { get; set; } = new();
+    /// <summary>The next biome along the main progression path (null for the last).</summary>
+    public string? Next { get; set; }
+    /// <summary>Experience for setting foot in it the first time (once per character).</summary>
+    public int DiscoveryXp { get; set; }
+
+    public bool IsLive => Status == BiomeStatus.Live;
+}
+
+public sealed class BiomeHub
+{
+    public string Name { get; set; } = "";
+    public int Map { get; set; }
+    public float X { get; set; }
+    public float Z { get; set; }
+}
+
+/// <summary>
+/// A way out of a biome: walking into the circle (<see cref="X"/>, <see cref="Z"/>, <see cref="Radius"/>) on
+/// <see cref="Map"/> takes the character to (<see cref="ToX"/>, <see cref="ToZ"/>) on <see cref="ToMap"/>. A link into a
+/// planned biome is a closed road: it only tells the player so.
+/// </summary>
+public sealed class TravelLinkDefinition
+{
+    /// <summary>Stable id, unique over all biomes.</summary>
+    public string Id { get; set; } = "";
+    /// <summary>What the road is called ("The Rotwood Causeway").</summary>
+    public string Name { get; set; } = "";
+    public int Map { get; set; }
+    public float X { get; set; }
+    public float Z { get; set; }
+    public float Radius { get; set; } = 6f;
+    /// <summary>The biome it leads to.</summary>
+    public string ToBiome { get; set; } = "";
+    public int ToMap { get; set; }
+    public float ToX { get; set; }
+    public float ToZ { get; set; }
+    public float ToYawDegrees { get; set; }
 }

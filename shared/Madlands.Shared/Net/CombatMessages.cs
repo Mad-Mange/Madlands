@@ -108,6 +108,8 @@ namespace Madlands.Shared.Net
         public readonly List<int> XpToNextLevel = new List<int>();
         public readonly List<ItemInfo> Items = new List<ItemInfo>();
         public readonly List<QuestInfo> Quests = new List<QuestInfo>();
+        /// <summary>The world's regions in their order (docs/Biomes); empty when the content has none.</summary>
+        public readonly List<BiomeInfo> Biomes = new List<BiomeInfo>();
 
         public Opcode Opcode => Opcode.GameData;
 
@@ -125,6 +127,8 @@ namespace Madlands.Shared.Net
             foreach (var i in Items) i.Write(w);
             w.WriteUShort((ushort)Quests.Count);
             foreach (var q in Quests) q.Write(w);
+            w.WriteUShort((ushort)Biomes.Count);
+            foreach (var b in Biomes) b.Write(w);
         }
 
         public void Read(ref PacketReader r)
@@ -135,6 +139,7 @@ namespace Madlands.Shared.Net
             XpToNextLevel.Clear();
             Items.Clear();
             Quests.Clear();
+            Biomes.Clear();
             int n = ReadCount(ref r);
             for (int i = 0; i < n; i++) Spells.Add(SpellInfo.Read(ref r));
             n = ReadCount(ref r);
@@ -147,6 +152,9 @@ namespace Madlands.Shared.Net
             for (int i = 0; i < n; i++) Items.Add(ItemInfo.Read(ref r));
             n = ReadCount(ref r);
             for (int i = 0; i < n; i++) Quests.Add(QuestInfo.Read(ref r));
+            n = ReadCount(ref r);
+            if (n > BiomeInfo.MaxEntries) throw new PacketException("GameData has " + n + " biomes.");
+            for (int i = 0; i < n; i++) Biomes.Add(BiomeInfo.Read(ref r));
         }
 
         private static int ReadCount(ref PacketReader r)

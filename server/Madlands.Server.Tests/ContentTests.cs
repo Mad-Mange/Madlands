@@ -67,6 +67,90 @@ public class ContentLoaderTests
         }
     }
 
+    /// <summary>Adds map 2 to the minimal content and two live biomes joined both ways, plus a planned one.</summary>
+    private static void WriteBiomes(DirectoryInfo root, string? biomes = null)
+    {
+        var map = Directory.CreateDirectory(Path.Combine(root.FullName, "maps", "0002"));
+        File.WriteAllText(Path.Combine(map.FullName, "map.json"), """{ "id": 2, "name": "Marsh", "spawn": { "x": 5, "z": 5 } }""");
+        HeightMap.CreateFlat(0, 0, 1, 41, 41, 3f).Save(Path.Combine(map.FullName, "height.bin"));
+        File.WriteAllText(Path.Combine(root.FullName, "levels.json"), """{ "maxLevel": 20, "xpToNextLevel": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] }""");
+        File.WriteAllText(Path.Combine(root.FullName, "biomes.json"), biomes ?? """
+            { "biomes": [
+              { "id": "valley", "name": "Valley", "minLevel": 1, "maxLevel": 10, "status": "live", "maps": [1], "next": "marsh",
+                "hubs": [ { "name": "Village", "map": 1, "x": 5, "z": 5 } ],
+                "links": [ { "id": "valley_east", "name": "East Road", "map": 1, "x": 9, "z": 5, "radius": 1, "toBiome": "marsh", "toMap": 2, "toX": 5, "toZ": 20 } ] },
+              { "id": "marsh", "name": "Marsh", "minLevel": 10, "maxLevel": 20, "status": "live", "maps": [2], "next": "peaks", "discoveryXp": 250,
+                "links": [ { "id": "marsh_west", "name": "West Road", "map": 2, "x": 1, "z": 20, "radius": 1, "toBiome": "valley", "toMap": 1, "toX": 4, "toZ": 5 },
+                           { "id": "marsh_north", "name": "North Road", "map": 2, "x": 20, "z": 39, "radius": 1, "toBiome": "peaks" } ] },
+              { "id": "peaks", "name": "Peaks", "minLevel": 90, "maxLevel": 100, "status": "planned" }
+            ] }
+            """);
+    }
+
+    [Fact]
+    public void Loads_biomes_and_their_travel_links()
+    {
+        var root = WriteMinimalContent();
+        try
+        {
+            WriteBiomes(root);
+            var db = ContentLoader.Load(root.FullName);
+            Assert.Equal(new[] { "valley", "marsh", "peaks" }, db.Biomes.Select(b => b.Id));
+            Assert.Equal("marsh", db.BiomeOfMap(2)!.Id);
+            Assert.Null(db.BiomeOfMap(3));
+            var east = Assert.Single(db.LinksOnMap(1));
+            Assert.Equal((2, 5f, 20f), (east.ToMap, east.ToX, east.ToZ));
+            Assert.Equal(2, db.LinksOnMap(2).Count);
+            Assert.False(db.FindBiome("peaks")!.IsLive);
+            Assert.Equal(250, db.FindBiome("marsh")!.DiscoveryXp);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Reports_biome_errors()
+    {
+        var root = WriteMinimalContent();
+        try
+        {
+            WriteBiomes(root, """
+                { "biomes": [
+                  { "id": "valley", "name": "Valley", "minLevel": 1, "maxLevel": 10, "status": "live", "maps": [1], "next": "nowhere",
+                    "links": [ { "id": "valley_east", "name": "East Road", "map": 1, "x": 9, "z": 5, "radius": 1, "toBiome": "marsh", "toMap": 2, "toX": 1.5, "toZ": 20 },
+                               { "id": "valley_east", "name": "Twin", "map": 1, "x": 50, "z": 5, "toBiome": "ghost" } ] },
+                  { "id": "marsh", "name": "Marsh", "minLevel": 10, "maxLevel": 25, "status": "live", "maps": [2, 1, 7],
+                    "links": [ { "id": "marsh_north", "name": "North Road", "map": 2, "x": 1, "z": 20, "radius": 1, "toBiome": "peaks", "toMap": 2 } ] },
+                  { "id": "Bad Id", "name": "", "minLevel": 50, "maxLevel": 40, "status": "planned", "maps": [3] },
+                  { "id": "peaks", "name": "Peaks", "minLevel": 90, "maxLevel": 101, "status": "planned" },
+                  { "id": "peaks", "name": "Again", "minLevel": 1, "maxLevel": 1, "status": "planned" }
+                ] }
+                """);
+            var ex = Assert.Throws<ContentException>(() => ContentLoader.Load(root.FullName));
+            Assert.Contains(ex.Errors, e => e.Contains("biome id 'Bad Id'"));
+            Assert.Contains(ex.Errors, e => e.Contains("'peaks' is listed twice"));
+            Assert.Contains(ex.Errors, e => e.Contains("levels 50-40"));
+            Assert.Contains(ex.Errors, e => e.Contains("levels 90-101"));
+            Assert.Contains(ex.Errors, e => e.Contains("past the level cap 20"));
+            Assert.Contains(ex.Errors, e => e.Contains("map 1 already belongs to biome 'valley'"));
+            Assert.Contains(ex.Errors, e => e.Contains("map 7 does not exist"));
+            Assert.Contains(ex.Errors, e => e.Contains("is planned: it may not list maps"));
+            Assert.Contains(ex.Errors, e => e.Contains("leads on to unknown biome 'nowhere'"));
+            Assert.Contains(ex.Errors, e => e.Contains("'valley_east' of biome 'valley': the id is used twice"));
+            Assert.Contains(ex.Errors, e => e.Contains("leads to unknown biome 'ghost'"));
+            Assert.Contains(ex.Errors, e => e.Contains("starts off the biome's maps"));
+            Assert.Contains(ex.Errors, e => e.Contains("arrives inside link 'marsh_north'"));
+            Assert.Contains(ex.Errors, e => e.Contains("a closed road), so it may not name a map"));
+            Assert.Contains(ex.Errors, e => e.Contains("live biome 'marsh' has no way back to 'valley'"));
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public void Reports_all_errors_at_once()
     {
@@ -206,9 +290,14 @@ public class ContentLoaderTests
         var db = ContentLoader.Load(root!);
         Assert.True(db.Maps.ContainsKey(1));
         Assert.NotEmpty(db.Races);
+        // Ten regions from level 1 to 100 (docs/Biomes); Hollowmere is Greenwood Valley, and every map has its biome.
+        Assert.Equal(10, db.Biomes.Count);
+        Assert.Equal((1, 100), (db.Biomes.Min(b => b.MinLevel), db.Biomes.Max(b => b.MaxLevel)));
+        Assert.Equal("greenwood_valley", db.BiomeOfMap(1)!.Id);
+        Assert.All(db.Maps.Keys, id => Assert.NotNull(db.BiomeOfMap(id)));
         // Every race has its own character model.
         Assert.Equal(db.Races.Count, db.Races.Values.Select(r => r.DisplayId).Distinct().Count());
-        Assert.Equal(3, db.Classes.Count);
+        Assert.Equal(4, db.Classes.Count);
         // Every class shows its own model, apart from every race's.
         Assert.DoesNotContain(db.Classes.Values, c => c.DisplayId == 0);
         Assert.Equal(db.Classes.Count, db.Classes.Values.Select(c => c.DisplayId).Distinct().Count());

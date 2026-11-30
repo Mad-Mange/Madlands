@@ -9,6 +9,8 @@ public sealed class ContentDatabase
 
     private readonly Dictionary<int, List<QuestDefinition>> _questsByGiver = new();
     private readonly Dictionary<int, List<QuestDefinition>> _questsByEnder = new();
+    private readonly Dictionary<ushort, BiomeDefinition> _biomeOfMap = new();
+    private readonly Dictionary<ushort, List<TravelLinkDefinition>> _linksOnMap = new();
 
     public ContentDatabase(
         IEnumerable<LoadedMap> maps,
@@ -21,7 +23,8 @@ public sealed class ContentDatabase
         IEnumerable<ItemDefinition>? items = null,
         IEnumerable<LootTableDefinition>? lootTables = null,
         IEnumerable<QuestDefinition>? quests = null,
-        IEnumerable<GameObjectDefinition>? objects = null)
+        IEnumerable<GameObjectDefinition>? objects = null,
+        IEnumerable<BiomeDefinition>? biomes = null)
     {
         Maps = maps.ToDictionary(m => m.Id);
         Races = (races ?? DefaultRaces()).ToDictionary(r => (byte)r.Id);
@@ -34,6 +37,16 @@ public sealed class ContentDatabase
         LootTables = (lootTables ?? Array.Empty<LootTableDefinition>()).ToDictionary(l => l.Id);
         Quests = (quests ?? Array.Empty<QuestDefinition>()).ToDictionary(q => q.Id);
         Objects = (objects ?? Array.Empty<GameObjectDefinition>()).ToDictionary(o => o.Id);
+        Biomes = (biomes ?? Array.Empty<BiomeDefinition>()).ToList();
+        foreach (var biome in Biomes)
+        {
+            foreach (int map in biome.Maps) _biomeOfMap[(ushort)map] = biome;
+            foreach (var link in biome.Links)
+            {
+                if (!_linksOnMap.TryGetValue((ushort)link.Map, out var list)) _linksOnMap[(ushort)link.Map] = list = new List<TravelLinkDefinition>();
+                list.Add(link);
+            }
+        }
         FactionTable = new FactionTable(Factions.Values.Select(f => new FactionInfo
         {
             Id = (ushort)f.Id,
@@ -50,6 +63,17 @@ public sealed class ContentDatabase
     }
 
     public IReadOnlyDictionary<ushort, LoadedMap> Maps { get; }
+    /// <summary>The world's regions in their order (docs/Biomes); empty for content without biomes.json.</summary>
+    public IReadOnlyList<BiomeDefinition> Biomes { get; }
+
+    /// <summary>The live biome a map belongs to (null if none: content without biomes).</summary>
+    public BiomeDefinition? BiomeOfMap(ushort mapId) => _biomeOfMap.GetValueOrDefault(mapId);
+
+    public BiomeDefinition? FindBiome(string id) => Biomes.FirstOrDefault(b => b.Id == id);
+
+    /// <summary>The travel links that start on a map.</summary>
+    public IReadOnlyList<TravelLinkDefinition> LinksOnMap(ushort mapId) =>
+        _linksOnMap.TryGetValue(mapId, out var list) ? list : Array.Empty<TravelLinkDefinition>();
     public IReadOnlyDictionary<byte, RaceDefinition> Races { get; }
     public IReadOnlyDictionary<byte, ClassDefinition> Classes { get; }
     public IReadOnlyDictionary<ushort, FactionDefinition> Factions { get; }
@@ -81,9 +105,10 @@ public sealed class ContentDatabase
     }
 
     /// <summary>Same content with other maps (tests run the repository's spells and creatures on small flat maps).</summary>
-    public ContentDatabase WithMaps(IEnumerable<LoadedMap> maps) =>
+    /// <summary>The same content on other maps (tests), with the given biomes or none.</summary>
+    public ContentDatabase WithMaps(IEnumerable<LoadedMap> maps, IEnumerable<BiomeDefinition>? biomes = null) =>
         new(maps, Races.Values, Classes.Values, Factions.Values, Spells.Values, Creatures.Values, Levels, Items.Values, LootTables.Values, Quests.Values,
-            Objects.Values);
+            Objects.Values, biomes);
 
     private static void Add(Dictionary<int, List<QuestDefinition>> index, int creature, QuestDefinition quest)
     {

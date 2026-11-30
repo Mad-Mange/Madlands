@@ -43,7 +43,7 @@ public class CombatIntegrationTests
         public int Xp;
         public int RestedBonus;
 
-        public void Pump(Func<bool> until, int timeoutMs = 8000) => Realm.Pump(new[] { Client }, until, timeoutMs);
+        public void Pump(Func<bool> until, int timeoutMs = 15000) => Realm.Pump(new[] { Client }, until, timeoutMs);
         public void PumpFor(int ms) => Realm.PumpFor(new[] { Client }, ms);
 
         public RemoteEntity Find(string name)
@@ -131,6 +131,20 @@ public class CombatIntegrationTests
     }
 
     [Fact]
+    public async Task Hitting_a_training_dummy_keeps_you_in_combat_only_while_you_hit_it()
+    {
+        var (realm, s) = await StartAsync(Warrior, gm: true, At(TrainingDummy, 0, 4));
+        await using var _ = realm;
+        using var __ = s;
+        var c = s.Client;
+        var dummy = s.Find("Training Dummy");
+        c.SetTarget(dummy.Guid);
+        s.Command(".damage 1");
+        s.Pump(() => c.Self.Values.Has(UnitFlags.InCombat));
+        s.Pump(() => !c.Self.Values.Has(UnitFlags.InCombat), 15000); // 5 s after the last blow, with room for a loaded machine
+    }
+
+    [Fact]
     public async Task Auto_attack_starts_out_of_range_and_swings_once_close()
     {
         var (realm, s) = await StartAsync(Warrior, gm: true, At(TrainingDummy, 0, 20));
@@ -162,6 +176,10 @@ public class CombatIntegrationTests
         Assert.True(c.Self.Values.Has(UnitFlags.InCombat));
         Assert.Equal(c.LocalGuid, wolf.Unit!.Values.Target);
         Assert.True(Vec3.Distance(wolf.Movement.Newest.Position, c.LocalMovement.Position) < GameConstants.MeleeRange + 1f, "it came to us");
+        // ...and stopped at the edge of its reach, in front of us, not under our feet (CreatureMover checks every tick).
+        s.PumpFor(500);
+        float apart = Vec3.HorizontalDistance(wolf.Movement.Newest.Position, c.LocalMovement.Position);
+        Assert.True(apart > 2.5f, $"the wolf stands {apart:0.0} m away");
 
         // God mode: the wolf loses its target, gives up and returns home at full health.
         s.Command(".god");

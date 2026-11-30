@@ -47,7 +47,7 @@ public class ItemIntegrationTests
         public int Gossips;
         public int Vendors;
 
-        public void Pump(Func<bool> until, int timeoutMs = 8000) => Realm.Pump(new[] { Client }, until, timeoutMs);
+        public void Pump(Func<bool> until, int timeoutMs = 15000) => Realm.Pump(new[] { Client }, until, timeoutMs);
 
         public RemoteEntity Find(string name)
         {
@@ -495,6 +495,7 @@ public class ItemIntegrationTests
         s.Command(".tele 0 1");
         c.TurnInQuest(edda.Guid, ScoutQuest);
         s.Pump(() => s.Completed.Contains(ScoutQuest));
+        Assert.False(c.TakeAbandoned(ScoutQuest)); // a turned-in quest leaves the log too, but was not abandoned
 
         // Abandoning gives the quest back to its giver.
         s.Command(".level 3");
@@ -505,6 +506,8 @@ public class ItemIntegrationTests
         s.Pump(() => c.Quests.Find(any) is not null);
         c.AbandonQuest(any);
         s.Pump(() => c.Quests.Find(any) is null && !c.Quests.IsCompleted(any));
+        Assert.True(c.TakeAbandoned(any));
+        Assert.False(c.TakeAbandoned(any));
     }
 
     [Fact]

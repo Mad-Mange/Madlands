@@ -684,6 +684,290 @@
       "completion": "Oh, these are lovely. Look at them shine. Here, take a few tonics from my shelf for your trouble; they're made from the last batch.",
       "objectives": [ { "type": "collect", "item": 3009, "count": 8 } ],
       "rewards": { "xp": 650, "money": 60, "items": [ { "item": 4010, "count": 2 } ] }
+    },
+    {
+      "id": 31,
+      "title": "The Road to Reedwatch",
+      "level": 10,
+      "minLevel": 9,
+      "giver": 10,
+      "ender": 60,
+      "details": "A rider came in from the east pass last night, more mud than man. Reedwatch, the marsh settlement beyond the mountains, is in trouble, and they are asking for anyone who can hold a blade.\n\nYou have done more for Hollowmere than I can repay. If you are ready for worse, take the road east past Reedfen to the pass at the foot of the mountains, and follow the causeway to Reedwatch. Ask for Warden Ysolde Marsh.",
+      "summary": "Take the East Pass beyond Reedfen into Rotwood Marsh and report to Warden Ysolde Marsh in Reedwatch.",
+      "progress": "You came over the pass? Then you came the long way, but the right way.",
+      "completion": "Edda sent you? Good. She does not send people she expects to bury.\n\nWelcome to Reedwatch. Keep to the causeway and the boardwalks, boil your water, and if something latches on to you, do not pull it off by the tail.",
+      "objectives": [],
+      "rewards": {
+        "xp": 800,
+        "money": 50
+      }
+    },
+    {
+      "id": 32,
+      "title": "Something in the Water",
+      "level": 10,
+      "minLevel": 10,
+      "giver": 61,
+      "ender": 61,
+      "details": "The pools have turned. Warm when they should be cold, green when they should be brown, and the fish float belly up before the leeches can get them.\n\nI need to see it with my own eyes, but these old knees do not do marsh any more. Visit three of the worst: the Stillpool south-east of here, Greenrush to the north, and the one the soldiers call Witchlight, out along the causeway east. Look, smell, and come back and tell me.",
+      "summary": "Examine the Stillpool, Greenrush and Witchlight pools, then return to Herbalist Brin in Reedwatch.",
+      "progress": "Well? What did they smell like?",
+      "completion": "Glowing caps and green crystal at all three. That is not rot, that is a working. Someone is feeding the marsh something.\n\nTake this satchel. You will be carrying a great deal of unpleasant things for me before this is done.",
+      "objectives": [
+        {
+          "type": "explore",
+          "map": 2,
+          "x": -62,
+          "z": -112,
+          "radius": 16,
+          "text": "Examine the Stillpool"
+        },
+        {
+          "type": "explore",
+          "map": 2,
+          "x": -236,
+          "z": 62,
+          "radius": 16,
+          "text": "Examine Greenrush"
+        },
+        {
+          "type": "explore",
+          "map": 2,
+          "x": 28,
+          "z": -22,
+          "radius": 16,
+          "text": "Examine the Witchlight pool"
+        }
+      ],
+      "rewards": {
+        "xp": 1300,
+        "money": 60,
+        "items": [
+          {
+            "item": 1311
+          }
+        ]
+      }
+    },
+    {
+      "id": 33,
+      "title": "Leeches in the Pools",
+      "level": 11,
+      "minLevel": 10,
+      "giver": 60,
+      "ender": 60,
+      "requires": [
+        31
+      ],
+      "details": "The leeches of the south pools have grown fat on whatever is in the water. They used to be the length of a finger. Now they are the length of a leg, and they have started coming up the causeway at night.\n\nThin them out. Ten should teach the rest some manners.",
+      "summary": "Slay 10 Rotwood Leeches in the Leech Pools south of Reedwatch, then return to Warden Ysolde Marsh.",
+      "progress": "Still a few on the causeway last night. Still too many.",
+      "completion": "That will buy us some quiet nights. Here, the quartermaster had these put aside for whoever came back from the pools with both legs.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 50,
+          "count": 10
+        }
+      ],
+      "rewards": {
+        "xp": 1500,
+        "money": 80,
+        "choices": [
+          {
+            "item": 1310
+          },
+          {
+            "item": 1312
+          }
+        ]
+      }
+    },
+    {
+      "id": 34,
+      "title": "Silk and Venom",
+      "level": 12,
+      "minLevel": 11,
+      "giver": 61,
+      "ender": 61,
+      "requires": [
+        32
+      ],
+      "details": "If someone is poisoning the marsh, the spiders of the hollow will have it in their venom first. They drink from the same pools, and they keep what they drink.\n\nBring me six venom sacs from the bog spiders north of Reedwatch. Carefully. If one bursts, wash your hands before you touch your face. Or anything else.",
+      "summary": "Collect 6 Bog Spider Venom Sacs in Spider Hollow for Herbalist Brin.",
+      "progress": "Any burst? No? Good.",
+      "completion": "Rot, and something else. Something deliberate. There is a sigil-taste to it, if that makes sense, and it does not.\n\nThe coven. It has to be. Take something for your trouble.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3011,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 1700,
+        "money": 90,
+        "choices": [
+          {
+            "item": 1313
+          },
+          {
+            "item": 1314
+          }
+        ]
+      }
+    },
+    {
+      "id": 35,
+      "title": "The Drowned Grove",
+      "level": 13,
+      "minLevel": 12,
+      "giver": 60,
+      "ender": 60,
+      "requires": [
+        33
+      ],
+      "details": "East of the Witchlight pool there is a grove where an old chapel sank. The dead there used to lie still. Now they walk the water at night and stand on the causeway, staring toward Reedwatch.\n\nSomething is calling them. Put eight of them back down, and look for whatever is doing the calling.",
+      "summary": "Slay 8 Bogbound Dead in the Drowned Grove, then return to Warden Ysolde Marsh.",
+      "progress": "They stood on the causeway again last night.",
+      "completion": "Eight down, and you say they all faced the north-east when they rose. Toward the coven shallows.\n\nThat is what I was afraid of.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 52,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 1900,
+        "money": 100,
+        "choices": [
+          {
+            "item": 1314
+          },
+          {
+            "item": 1315
+          }
+        ]
+      }
+    },
+    {
+      "id": 36,
+      "title": "The Coven's Mark",
+      "level": 14,
+      "minLevel": 13,
+      "giver": 60,
+      "ender": 64,
+      "requires": [
+        34,
+        35
+      ],
+      "details": "The poison, the dead, the leeches: all of it points to the coven shallows north-east of the troll bridge. Their lieutenant, Sister Morrow, leads the rites at the water's edge.\n\nBring her sigil to Captain Hale Varro at Mirecross, past the bridge. With proof, he will commit his soldiers. Without it, he will not move from his island.",
+      "summary": "Take the Coven Sigil from Sister Morrow in the Coven Shallows and bring it to Captain Hale Varro in Mirecross.",
+      "progress": "Brin says you have been to the shallows. Well?",
+      "completion": "So it is real. A coven, sitting on our doorstep, pouring rot into the water.\n\nMirecross stands with you. My soldiers will hold the causeway; you will have to go where they cannot.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3012,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 2300,
+        "money": 140
+      }
+    },
+    {
+      "id": 37,
+      "title": "Gutrot's Toll",
+      "level": 14,
+      "minLevel": 13,
+      "giver": 64,
+      "ender": 64,
+      "requires": [
+        36
+      ],
+      "details": "The troll on the bridge. Gutrot, he calls himself, when he is in the mood to call himself anything. He demands a toll of everyone who crosses, and lately he has started collecting it in meat.\n\nHe is too much for one blade. Find others, and clear my bridge.",
+      "summary": "Gather allies and slay Gutrot the Bridgewarden at the bridge west of Mirecross, then return to Captain Hale Varro.",
+      "progress": "Is he still on my bridge?",
+      "completion": "The bridge is ours again. The carters will want to buy you drinks for a month. Let them.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 55,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 2400,
+        "money": 160,
+        "items": [
+          {
+            "item": 1315
+          }
+        ]
+      }
+    },
+    {
+      "id": 38,
+      "title": "Mother Rotmaw",
+      "level": 16,
+      "minLevel": 15,
+      "giver": 64,
+      "ender": 64,
+      "requires": [
+        36
+      ],
+      "details": "The sigil names their mother. Mother Rotmaw, who went into the water at the Sunken Coven a hundred years ago and did not die. She is the source of all of it.\n\nShe waits at the coven's doorway in the far north-east. When she gathers the marsh to her, get away from her or it will take you apart. Bring friends. Bring all of them.",
+      "summary": "Gather allies and slay Mother Rotmaw at the Sunken Coven in the north-east, then return to Captain Hale Varro in Mirecross.",
+      "progress": "Is the water clearing?",
+      "completion": "The pools are going cold again. Brin is dancing, which is something nobody should see.\n\nYou did what my whole garrison could not. Take your pick of what we have.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 57,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 3200,
+        "money": 400,
+        "choices": [
+          {
+            "item": 1320
+          },
+          {
+            "item": 1321
+          },
+          {
+            "item": 1322
+          },
+          {
+            "item": 1323
+          }
+        ]
+      }
+    },
+    {
+      "id": 39,
+      "title": "Beyond the Causeway",
+      "level": 16,
+      "minLevel": 15,
+      "giver": 64,
+      "ender": 65,
+      "requires": [
+        38
+      ],
+      "details": "With the coven broken, the causeway east is the only road out of the marsh that does not end in a bog. It runs toward the dry hills of Amberfall, where the miners and the highlanders are.\n\nWarden Ostra keeps the east pass. Go and see what she has to say about the road.",
+      "summary": "Speak with Causeway Warden Ostra at the East Pass.",
+      "progress": "You are the one who broke the coven? Come, sit by the fire.",
+      "completion": "Amberfall. The road is there, but the second bridge is in the river, and the highland folk have stopped answering our riders.\n\nWhen the road is open, you will be the first to hear of it. I promise you that.",
+      "objectives": [],
+      "rewards": {
+        "xp": 900,
+        "money": 60
+      }
     }
   ]
 }

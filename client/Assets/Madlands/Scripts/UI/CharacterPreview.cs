@@ -21,6 +21,7 @@ namespace Madlands.Client
             1 => EntityVisuals.WarriorDisplay,
             2 => EntityVisuals.ShardmageDisplay,
             3 => EntityVisuals.KorrinWardenDisplay,
+            4 => EntityVisuals.WarlockDisplay,
             _ => 0,
         };
 

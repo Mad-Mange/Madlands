@@ -86,6 +86,15 @@
         { "chance": 0.35, "items": [4008, 4009, 4010, 4011] },
         { "chance": 0.22, "items": [1220, 1221, 1223, 1224, 1226, 1228] }
       ]
-    }
+    },
+    { "id": 19, "name": "Rotwood Leech", "money": { "min": 25, "max": 55 }, "items": [ { "item": 2015, "chance": 0.55 }, { "item": 4007, "chance": 0.06 } ], "groups": [ { "chance": 0.06, "items": [1310, 1312, 1313] } ] },
+    { "id": 20, "name": "Bog Spider", "money": { "min": 25, "max": 60 }, "items": [ { "item": 2016, "chance": 0.45 }, { "item": 3011, "chance": 0.6 } ], "groups": [ { "chance": 0.06, "items": [1312, 1313, 1314] } ] },
+    { "id": 21, "name": "Bogbound Dead", "money": { "min": 30, "max": 70 }, "items": [ { "item": 2017, "chance": 0.4 }, { "item": 4003, "chance": 0.08 } ], "groups": [ { "chance": 0.07, "items": [1313, 1314, 1315] } ] },
+    { "id": 22, "name": "Coven Acolyte", "money": { "min": 35, "max": 75 }, "items": [ { "item": 2018, "chance": 0.45 }, { "item": 4004, "chance": 0.1 } ], "groups": [ { "chance": 0.07, "items": [1313, 1314, 1315] } ] },
+    { "id": 23, "name": "Sister Morrow", "money": { "min": 90, "max": 160 }, "items": [ { "item": 3012, "chance": 1.0 } ], "groups": [ { "chance": 1.0, "items": [1313, 1314, 1315] } ] },
+    { "id": 24, "name": "Gutrot the Bridgewarden", "money": { "min": 150, "max": 260 }, "items": [ { "item": 4005, "chance": 0.6, "min": 1, "max": 3 } ], "groups": [ { "chance": 1.0, "items": [1316, 1317] } ] },
+    { "id": 25, "name": "Old Bloatback", "money": { "min": 80, "max": 140 }, "items": [ { "item": 2015, "chance": 1.0, "min": 2, "max": 4 } ], "groups": [ { "chance": 1.0, "items": [1324, 1311] } ] },
+    { "id": 26, "name": "Mother Rotmaw", "money": { "min": 400, "max": 700 }, "items": [ { "item": 2018, "chance": 1.0, "min": 1, "max": 3 } ], "groups": [ { "chance": 1.0, "items": [1320, 1321, 1322, 1323] } ] },
+    { "id": 27, "name": "Mossy Chest", "money": { "min": 30, "max": 80 }, "items": [ { "item": 4005, "chance": 0.4, "min": 1, "max": 2 }, { "item": 4007, "chance": 0.4, "min": 1, "max": 2 }, { "item": 4003, "chance": 0.35 }, { "item": 4004, "chance": 0.3 }, { "item": 2017, "chance": 0.25 } ], "groups": [ { "chance": 0.15, "items": [4008, 4010, 4011] }, { "chance": 0.08, "items": [1310, 1312, 1313, 1314, 1315] } ] }
   ]
 }

@@ -12,13 +12,19 @@ namespace Madlands.Client
     /// The minimap (top right, north up, mouse wheel zooms) and the world map (M). Both draw the map
     /// image Export Map rendered from above (<see cref="MapInfo.worldMap"/>), the player's arrow,
     /// other players, NPCs with their quest marks, yellow circles where the active quests'
-    /// objectives are done (labeled on the world map), and a big "?" where finished quests are turned
-    /// in, however far away (on the minimap's rim, pointing the way, when it is out of sight).
+    /// objectives are done (labeled on the world map), a big "?" where finished quests are turned
+    /// in, however far away (on the minimap's rim, pointing the way, when it is out of sight), and the
+    /// roads out to other regions (docs/Biomes), the one to the next region in gold (also on the minimap's
+    /// rim). A right-click on the world map (or scrolling out) shows the whole world: the painted map of the
+    /// Madlands with every region's state; a left-click (or scrolling in) goes back.
     /// </summary>
     public sealed class MapUi
     {
         private const float MinimapPixels = 200f;
         private const float WorldMapPixels = 800f;
+        /// <summary>The whole world's picture: as wide as the zone map and the region list together (4:3).</summary>
+        private const float OverviewWidth = 1080f;
+        private const float OverviewHeight = 810f;
         private static readonly float[] Zooms = { 50f, 80f, 120f, 180f, 260f };
 
         private sealed class Marker
@@ -26,6 +32,37 @@ namespace Madlands.Client
             public VisualElement Root;
             public Label Text;
         }
+
+        /// <summary>A road out of this map to another region (docs/Biomes) and its marker on the minimap.</summary>
+        private sealed class Exit
+        {
+            public TravelLinkInfo Link;
+            /// <summary>The road on to this region's next one.</summary>
+            public bool Next;
+            public VisualElement Mini;
+            public VisualElement MiniArrow;
+            /// <summary>The way the road leaves the map (degrees, clockwise from north).</summary>
+            public float Outward;
+        }
+
+        /// <summary>Where each region's name is painted on the world picture (Resources/WorldMap/WorldMapLayout.json).</summary>
+        [System.Serializable]
+        private sealed class WorldLayout
+        {
+            public List<RegionSpot> regions = new List<RegionSpot>();
+        }
+
+        /// <summary>A region's place on the picture: x, y are fractions of its width and height from the top left.</summary>
+        [System.Serializable]
+        private sealed class RegionSpot
+        {
+            public string biome;
+            public float x;
+            public float y;
+        }
+
+        private static Texture2D _worldPicture;
+        private static Dictionary<string, Vector2> _regionSpots;
 
         /// <summary>A circle where an active quest objective is done (meters), and its map label.</summary>
         private struct QuestPlace
@@ -35,6 +72,7 @@ namespace Madlands.Client
             public string Text;
         }
 
+        private readonly VisualElement _regions;
         private readonly GameClient _client;
         private readonly VisualElement _minimap;
         private readonly VisualElement _miniImage;
@@ -73,6 +111,12 @@ namespace Madlands.Client
         private int _placesForLevel = -1;
         private int _placesVersion;
         private int _worldAreasForPlaces = -1;
+        private readonly VisualElement _row;
+        private readonly VisualElement _overview;
+        private readonly VisualElement _overviewBadges;
+        private bool _zoomedOut;
+        private readonly VisualElement _miniExits;
+        private readonly List<Exit> _exits = new List<Exit>();
 
         public MapUi(VisualElement layer, GameClient client)
         {
@@ -89,10 +133,13 @@ namespace Madlands.Client
             _miniMarkers.AddToClassList("layer");
             _miniTurnIns = new VisualElement { pickingMode = PickingMode.Ignore };
             _miniTurnIns.AddToClassList("layer");
+            _miniExits = new VisualElement { pickingMode = PickingMode.Ignore };
+            _miniExits.AddToClassList("layer");
             _miniArrow = Arrow(_minimap);
             _minimap.Add(_miniImage);
             _minimap.Add(_miniAreaLayer);
             _minimap.Add(_miniMarkers);
+            _minimap.Add(_miniExits);
             _minimap.Add(_miniTurnIns);
             _minimap.Add(_miniArrow);
             _minimap.RegisterCallback<WheelEvent>(e =>
@@ -134,7 +181,53 @@ namespace Madlands.Client
             _pickMarker.AddToClassList("hidden");
             _worldView.Add(_pickMarker);
             _worldView.RegisterCallback<ClickEvent>(OnWorldClick);
-            _window.Body.Add(_worldView);
+            // Right-click or scroll out: the whole world.
+            _worldView.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (e.button != 1 || _pick != null) return;
+                ZoomOut();
+                e.StopPropagation();
+            });
+            _worldView.RegisterCallback<WheelEvent>(e =>
+            {
+                if (e.delta.y <= 0f || _pick != null) return;
+                ZoomOut();
+                e.StopPropagation();
+            });
+            // The map beside the list of the world's regions (docs/Biomes).
+            _row = new VisualElement { pickingMode = PickingMode.Ignore };
+            _row.AddToClassList("worldmap-row");
+            _row.Add(_worldView);
+            _regions = new VisualElement { pickingMode = PickingMode.Ignore };
+            _regions.AddToClassList("worldmap-regions");
+            _row.Add(_regions);
+            _window.Body.Add(_row);
+            // The whole world in its place, until a left-click or scrolling in brings the zone back.
+            _overview = new VisualElement { pickingMode = PickingMode.Position };
+            _overview.AddToClassList("worldmap-overview");
+            _overview.AddToClassList("hidden");
+            _overviewBadges = new VisualElement { pickingMode = PickingMode.Ignore };
+            _overviewBadges.AddToClassList("layer");
+            _overview.Add(_overviewBadges);
+            _overview.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (e.button != 0) return;
+                ZoomIn();
+                e.StopPropagation();
+            });
+            _overview.RegisterCallback<WheelEvent>(e =>
+            {
+                if (e.delta.y >= 0f) return;
+                ZoomIn();
+                e.StopPropagation();
+            });
+            _window.Body.Add(_overview);
+            client.DiscoveriesChanged += _ =>
+            {
+                if (!_window.IsOpen) return;
+                RefreshRegions();
+                if (_zoomedOut) RefreshOverview();
+            };
             _hint = GameWindow.Text(_window.Body, Loc.T("map.hint"), "window-hint");
 
             client.QuestLogChanged += () => _questLogVersion++;
@@ -159,13 +252,173 @@ namespace Madlands.Client
             _window.Title = map.mapName;
             _placesForQuestLogVersion = -1;
             _area = null;
+            ZoomIn();
+            RebuildExits();
         }
 
         public void ToggleWorldMap()
         {
             if (_map == null || _map.worldMap == null) return;
+            if (!_window.IsOpen) ZoomIn(); // opens on the zone you are in
             _window.Toggle();
             _worldAreasForPlaces = -1;
+            if (_window.IsOpen) RefreshRegions();
+        }
+
+        public bool ZoomedOut => _zoomedOut;
+
+        /// <summary>The whole world (a right-click on the zone map): the painted map of the Madlands, every region's state.</summary>
+        public void ZoomOut()
+        {
+            if (_zoomedOut || !LoadWorldPicture()) return;
+            _zoomedOut = true;
+            _row.AddToClassList("hidden");
+            _overview.RemoveFromClassList("hidden");
+            _overview.style.backgroundImage = new StyleBackground(_worldPicture);
+            _window.Title = Loc.T("map.worldTitle");
+            _hint.text = OverviewHint;
+            RefreshOverview();
+        }
+
+        /// <summary>Back to the zone you are in.</summary>
+        public void ZoomIn()
+        {
+            if (!_zoomedOut) return;
+            _zoomedOut = false;
+            _overview.AddToClassList("hidden");
+            _row.RemoveFromClassList("hidden");
+            if (_map != null) _window.Title = _map.mapName;
+            _hint.text = Loc.T(_pick != null ? "map.pickHint" : "map.hint");
+        }
+
+        private string OverviewHint => Loc.T("map.overviewHint", _map != null ? _map.mapName : "");
+
+        /// <summary>The world picture and where its regions are painted, loaded once (false if the client has none).</summary>
+        private static bool LoadWorldPicture()
+        {
+            if (_regionSpots != null) return _worldPicture != null;
+            _regionSpots = new Dictionary<string, Vector2>();
+            _worldPicture = Resources.Load<Texture2D>("WorldMap/WorldMap");
+            var json = Resources.Load<TextAsset>("WorldMap/WorldMapLayout");
+            if (json != null)
+                foreach (var spot in JsonUtility.FromJson<WorldLayout>(json.text).regions)
+                    if (!string.IsNullOrEmpty(spot.biome)) _regionSpots[spot.biome] = new Vector2(spot.x, spot.y);
+            if (_worldPicture == null) Debug.LogWarning("[MapUi] No world map picture in Resources/WorldMap.");
+            return _worldPicture != null;
+        }
+
+        private string RegionState(BiomeInfo biome, BiomeInfo here) =>
+            biome == here ? "here" : !biome.Live ? "planned" : _client.DiscoveredBiomes.Contains(biome.Id) ? "known" : "unknown";
+
+        /// <summary>
+        /// A badge under every region's painted name: where you are (with your arrow), discovered, not discovered yet, or not
+        /// open yet. Pointing at one tells what the region is.
+        /// </summary>
+        private void RefreshOverview()
+        {
+            _overviewBadges.Clear();
+            var here = _client.CurrentBiome;
+            foreach (var biome in _client.Data.Biomes)
+            {
+                if (!_regionSpots.TryGetValue(biome.Id, out var spot))
+                {
+                    Debug.LogWarning("[MapUi] Region '" + biome.Id + "' has no place on the world picture (WorldMapLayout.json).");
+                    continue;
+                }
+                string state = RegionState(biome, here);
+                var badge = new VisualElement { pickingMode = PickingMode.Position };
+                badge.AddToClassList("overview-badge");
+                badge.AddToClassList("region-" + state);
+                if (state == "here") badge.Add(Arrow(badge));
+                GameWindow.Text(badge, Loc.T("map.overview." + state), "overview-state").pickingMode = PickingMode.Ignore;
+                badge.style.left = spot.x * OverviewWidth;
+                badge.style.top = spot.y * OverviewHeight + 2f;
+                var about = Loc.T("map.regionAbout", biome.Name, biome.MinLevel, biome.MaxLevel, biome.Description);
+                badge.RegisterCallback<PointerEnterEvent>(_ => _hint.text = about);
+                badge.RegisterCallback<PointerLeaveEvent>(_ => _hint.text = OverviewHint);
+                _overviewBadges.Add(badge);
+            }
+        }
+
+        // ------------------------------------------------------------------ roads out to other regions
+
+        /// <summary>The roads that leave this map (from the server's biome data), with their minimap markers.</summary>
+        private void RebuildExits()
+        {
+            _exits.Clear();
+            _miniExits.Clear();
+            if (_map == null) return;
+            ushort mapId = (ushort)_map.mapId;
+            var here = _client.Data.BiomeOfMap(mapId);
+            float cx = _map.worldMapMin.x + _map.worldMapSize * 0.5f, cz = _map.worldMapMin.y + _map.worldMapSize * 0.5f;
+            foreach (var biome in _client.Data.Biomes)
+            {
+                foreach (var link in biome.Links)
+                {
+                    if (link.MapId != mapId) continue;
+                    var exit = new Exit
+                    {
+                        Link = link,
+                        Next = here != null && link.ToBiome == here.Next,
+                        Outward = Mathf.Atan2(link.X - cx, link.Z - cz) * Mathf.Rad2Deg,
+                    };
+                    exit.Mini = ExitMarker(exit, out exit.MiniArrow);
+                    _miniExits.Add(exit.Mini);
+                    _exits.Add(exit);
+                }
+            }
+        }
+
+        /// <summary>A round sign with an arrow pointing the way the road leaves: gold to the next region, teal to others, grey while closed.</summary>
+        private VisualElement ExitMarker(Exit exit, out VisualElement arrow)
+        {
+            var mark = new VisualElement { pickingMode = PickingMode.Ignore };
+            mark.AddToClassList("map-exit");
+            mark.AddToClassList(exit.Link.Open ? "open" : "closed");
+            if (exit.Next) mark.AddToClassList("next");
+            arrow = new VisualElement { pickingMode = PickingMode.Ignore };
+            arrow.AddToClassList("map-exit-arrow");
+            arrow.style.backgroundImage = new StyleBackground(_arrowTexture);
+            arrow.style.rotate = new Rotate(new Angle(exit.Outward, AngleUnit.Degree));
+            mark.Add(arrow);
+            return mark;
+        }
+
+        /// <summary>"The East Pass / To Rotwood Marsh (10-20)", headed "Next region" on the road onward.</summary>
+        private string ExitText(Exit exit)
+        {
+            var to = _client.Data.GetBiome(exit.Link.ToBiome);
+            string name = to != null ? to.Name : exit.Link.ToBiome;
+            string text = exit.Link.Name + "\n" + Loc.T(exit.Link.Open ? "map.exitTo" : "map.exitClosed", name, to?.MinLevel ?? 0, to?.MaxLevel ?? 0);
+            return exit.Next ? Loc.T("map.exitNext") + "\n" + text : text;
+        }
+
+        /// <summary>
+        /// Every region in the order of the journey: where you are, the ones you have been to, the ones still to find, and
+        /// the planned ones that cannot be entered yet, each with its recommended levels.
+        /// </summary>
+        private void RefreshRegions()
+        {
+            _regions.Clear();
+            var biomes = _client.Data.Biomes;
+            _regions.EnableInClassList("hidden", biomes.Count == 0);
+            if (biomes.Count == 0) return;
+            GameWindow.Text(_regions, Loc.T("map.regions"), "worldmap-regions-title");
+            var here = _client.CurrentBiome;
+            foreach (var b in biomes)
+            {
+                var entry = new VisualElement { pickingMode = PickingMode.Ignore };
+                entry.AddToClassList("region-entry");
+                string state = RegionState(b, here);
+                entry.AddToClassList("region-" + state);
+                var top = new VisualElement { pickingMode = PickingMode.Ignore };
+                top.AddToClassList("region-top");
+                GameWindow.Text(top, b.Name, "region-name");
+                GameWindow.Text(top, Loc.T("map.regionLevels", b.MinLevel, b.MaxLevel), "region-levels");
+                entry.Add(top);
+                GameWindow.Text(entry, Loc.T("map.region." + state), "region-state");
+                _regions.Add(entry);
+            }
         }
 
         public void Close() => _window.Close();
@@ -179,6 +432,7 @@ namespace Madlands.Client
             if (_map == null || _map.worldMap == null || _map.worldMapSize <= 0f) return false;
             _pick = picked;
             if (!_window.IsOpen) ToggleWorldMap();
+            ZoomIn();
             _hint.text = Loc.T("map.pickHint");
             _hint.AddToClassList("map-pick-hint");
             return true;
@@ -198,7 +452,7 @@ namespace Madlands.Client
 
         private void OnWorldClick(ClickEvent e)
         {
-            if (_pick == null || _map == null) return;
+            if (_pick == null || _map == null || _zoomedOut) return;
             var local = _worldImage.WorldToLocal(e.position);
             float ppm = ImagePixels / _map.worldMapSize;
             float x = _map.worldMapMin.x + local.x / ppm;
@@ -213,9 +467,18 @@ namespace Madlands.Client
         public bool TryWorldMapPoint(float x, float z, out Vector2 panelPoint)
         {
             panelPoint = default;
-            if (!_window.IsOpen || _map == null || _map.worldMapSize <= 0f) return false;
+            if (!_window.IsOpen || _zoomedOut || _map == null || _map.worldMapSize <= 0f) return false;
             float ppm = ImagePixels / _map.worldMapSize;
             panelPoint = _worldImage.LocalToWorld(new Vector2((x - _map.worldMapMin.x) * ppm, ImagePixels - (z - _map.worldMapMin.y) * ppm));
+            return true;
+        }
+
+        /// <summary>A point of the whole world's picture (u, v: fractions from its top left) in panel coordinates (automation).</summary>
+        public bool TryOverviewPoint(float u, float v, out Vector2 panelPoint)
+        {
+            panelPoint = default;
+            if (!_window.IsOpen || !_zoomedOut) return false;
+            panelPoint = _overview.LocalToWorld(new Vector2(u * OverviewWidth, v * OverviewHeight));
             return true;
         }
 
@@ -305,6 +568,25 @@ namespace Madlands.Client
                 Place(marker.Root, half + offset.x, half - offset.y);
             }
             Hide(_miniTurnInPool, _turnIns.Count);
+
+            // Roads out of the map in sight; the one to the next region also from afar, on the rim, pointing the way.
+            float exitRim = half - 12f;
+            foreach (var exit in _exits)
+            {
+                var offset = new Vector2(exit.Link.X - me.X, exit.Link.Z - me.Z) * ppm;
+                bool inside = offset.magnitude <= exitRim;
+                if (!inside && !exit.Next)
+                {
+                    exit.Mini.style.display = DisplayStyle.None;
+                    continue;
+                }
+                exit.Mini.style.display = DisplayStyle.Flex;
+                exit.Mini.EnableInClassList("edge", !inside);
+                float angle = inside ? exit.Outward : Mathf.Atan2(offset.x, offset.y) * Mathf.Rad2Deg;
+                exit.MiniArrow.style.rotate = new Rotate(new Angle(angle, AngleUnit.Degree));
+                if (!inside) offset = offset.normalized * exitRim;
+                Place(exit.Mini, half + offset.x, half - offset.y);
+            }
         }
 
         /// <summary>An NPC's own "?" is left out where the turn-in mark already stands.</summary>
@@ -371,6 +653,22 @@ namespace Madlands.Client
                 label.AddToClassList("turnin");
                 label.style.left = center.x - 100f;
                 label.style.top = center.y + 18f;
+                _worldAreas.Add(label);
+            }
+            // The roads out, labeled with where they go; kept inside the map at its edges.
+            foreach (var exit in _exits)
+            {
+                var center = ToView(exit.Link.X, exit.Link.Z);
+                var mark = ExitMarker(exit, out _);
+                Place(mark, center.x, center.y);
+                _worldAreas.Add(mark);
+                var label = new Label(ExitText(exit)) { pickingMode = PickingMode.Ignore };
+                label.AddToClassList("map-area-label");
+                label.AddToClassList("map-exit-label");
+                if (exit.Next) label.AddToClassList("next");
+                if (!exit.Link.Open) label.AddToClassList("closed");
+                label.style.left = Mathf.Clamp(center.x - 100f, 2f, WorldMapPixels - 202f);
+                label.style.top = center.y > WorldMapPixels - 90f ? center.y - 82f : center.y + 20f;
                 _worldAreas.Add(label);
             }
         }

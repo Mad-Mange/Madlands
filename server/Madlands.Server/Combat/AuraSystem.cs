@@ -68,7 +68,8 @@ public sealed class AuraSystem
         }
 
         if (aura.AffectsStats) target.RecalculateStats();
-        if (target.IsStunned) _map.Spells.Interrupt(target, CastResult.Stunned, now);
+        if (target.IsStunned || target.IsFleeing) _map.Spells.Interrupt(target, CastResult.Stunned, now);
+        if (target.IsFleeing) _map.Combat.StopAutoAttack(target);
         if (target.IsImmobile && target is Creature c) c.Mover.Stop(now);
         _map.SendAuraUpdate(target, aura, removed: false, now);
 
@@ -108,6 +109,16 @@ public sealed class AuraSystem
         if (!unit.Auras.Remove(aura)) return;
         if (aura.AffectsStats) unit.RecalculateStats();
         _map.SendAuraUpdate(unit, aura, removed: true, now);
+    }
+
+    /// <summary>Removes the auras that end when the unit takes direct damage (fear).</summary>
+    public void BreakOnDamage(Unit unit, long now)
+    {
+        if (unit.Auras.Count == 0) return;
+        _breakScratch.Clear();
+        foreach (var aura in unit.Auras)
+            if (aura.Definition.BreakOnDamage) _breakScratch.Add(aura);
+        foreach (var aura in _breakScratch) Remove(unit, aura, now);
     }
 
     /// <summary>Removes the auras that end when the unit enters combat (eating, drinking).</summary>
@@ -165,6 +176,21 @@ public sealed class AuraSystem
                 case AuraEffectType.PeriodicEnergize:
                     if (unit.PowerType == effects[i].Power) unit.Power += amount;
                     break;
+                case AuraEffectType.PeriodicDrain:
+                {
+                    if (caster is not null) amount = Math.Max(1, (int)MathF.Round(amount * caster.Stats.DamageDoneMultiplier));
+                    int dealt = _map.Combat.DealDamage(caster, aura.Caster, unit, amount, aura.Spell.School, aura.Spell.Id, CombatFlags.Periodic, now);
+                    if (caster is { IsAlive: true } && dealt > 0)
+                        _map.Combat.Heal(caster, caster, dealt, aura.Spell.Id, aura.Spell.School, CombatFlags.Periodic, now);
+                    break;
+                }
+                case AuraEffectType.PeriodicFunnel:
+                {
+                    if (caster is null || caster.IsDead || caster.Map != _map) break;
+                    int taken = _map.Combat.LoseHealth(caster, amount, aura.Spell.Id, aura.Spell.School, now);
+                    if (taken > 0) _map.Combat.Heal(caster, unit, taken, aura.Spell.Id, aura.Spell.School, CombatFlags.Periodic, now);
+                    break;
+                }
             }
             if (unit.IsDead) return;
         }

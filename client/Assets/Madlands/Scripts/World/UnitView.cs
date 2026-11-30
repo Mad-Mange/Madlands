@@ -37,6 +37,7 @@ namespace Madlands.Client
         private UnitAnimator _animator;
         private CastGlow _castGlow;
         private DangerTelegraph _danger;
+        private float _dangerRadius;
         private Transform _mainHand;
         private Transform _offHand;
         private Transform _sparkle;
@@ -348,15 +349,21 @@ namespace Madlands.Client
         }
 
         /// <summary>Marks the current Cinder Quake cast; the server remains authoritative for hits.</summary>
-        public void SetCinderQuake(bool casting, float progress)
+        /// <summary>A warning ring of <paramref name="radius"/> meters while a dodgeable area cast winds up (0: none).</summary>
+        public void SetTelegraph(float radius, float progress)
         {
-            if (!casting)
+            if (radius <= 0f || _dangerRadius != radius)
             {
                 if (_danger != null) Destroy(_danger.gameObject);
                 _danger = null;
-                return;
+                _dangerRadius = 0f;
+                if (radius <= 0f) return;
             }
-            if (_danger == null) _danger = DangerTelegraph.Create(transform);
+            if (_danger == null)
+            {
+                _danger = DangerTelegraph.Create(transform, radius);
+                _dangerRadius = radius;
+            }
             _danger.SetProgress(progress);
         }
 

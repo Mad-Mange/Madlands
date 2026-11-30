@@ -1,6 +1,7 @@
 using Madlands.ClientCore;
 using Madlands.Server.Persistence;
 using Madlands.Shared;
+using Madlands.Shared.Game;
 using Madlands.Shared.Net;
 using Npgsql;
 
@@ -80,7 +81,7 @@ internal static class AccountAdminChecks
 
     private static CharacterRecord Template(long accountId, string name) => new(0, accountId, name, 1, 1, 1, 1, 0, 0, 0, 0);
 
-    /// <summary>A save writes position, combat state, money, items and quests; the next save replaces them all.</summary>
+    /// <summary>A save writes position, combat state, money, items, quests, buffs and the companion; the next save replaces them all.</summary>
     public static async Task SaveCharacterState(IGameDatabase db)
     {
         long account = (await db.CreateAccountAsync("saver", "h"))!.Value;
@@ -92,8 +93,11 @@ internal static class AccountAdminChecks
         var quests = new[] { new QuestRecord(3, false, new[] { 5 }), new QuestRecord(7, false, new[] { 2, 0, 1 }), new QuestRecord(1, true, Array.Empty<int>()) };
         Assert.Null(c.LastSavedUtc);
         var auras = new[] { new AuraRecord(305, 6, 1, 1_500_000), new AuraRecord(505, 1, 1, 90_000) };
+        Assert.Null((await db.LoadCharacterDataAsync(c.Id)).Companion);
+        var imp = new CompanionRecord(40, 401, 17, 30, PetReaction.Passive, new uint[] { 920, 921 });
         await db.SaveCharacterAsync(new CharacterSnapshot(c.Id, 1, -12.5f, 30.25f, 99f, 3.1f, 7, 345, 80, 12, 123_456, true, items, quests, RestedXp: 640, Auras: auras,
-            HomeMapId: 1, HomeX: 5, HomeY: 6, HomeZ: 7, HomeYaw: 1.5f, HomeReadyAtMs: 1_800_000_000_000));
+            HomeMapId: 1, HomeX: 5, HomeY: 6, HomeZ: 7, HomeYaw: 1.5f, HomeReadyAtMs: 1_800_000_000_000, Companion: imp,
+            DiscoveredBiomes: new[] { "greenwood_valley", "rotwood_marsh" }));
         var loaded = await db.LoadCharacterAsync(account, c.Id);
         Assert.Equal((-12.5f, 30.25f, 99f, 3.1f, (byte)7), (loaded!.X, loaded.Y, loaded.Z, loaded.Yaw, loaded.Level));
         Assert.Equal((345, (int?)80, (int?)12, 123_456L, true), (loaded.Xp, loaded.Health, loaded.Power, loaded.Money, loaded.StarterKit));
@@ -102,18 +106,23 @@ internal static class AccountAdminChecks
         Assert.Equal(((ushort)1, 5f, 6f, 7f, 1.5f, 1_800_000_000_000L),
             (loaded.HomeMapId, loaded.HomeX, loaded.HomeY, loaded.HomeZ, loaded.HomeYaw, loaded.HomeReadyAtMs));
         Assert.InRange(loaded.LastSavedUtc!.Value, DateTime.UtcNow.AddMinutes(-5), DateTime.UtcNow.AddMinutes(5));
+        Assert.Equal(new[] { "greenwood_valley", "rotwood_marsh" }, loaded.Discovered);
 
         var data = await db.LoadCharacterDataAsync(c.Id);
         Assert.Equal(items.OrderBy(i => i.Container).ThenBy(i => i.Slot), data.Items.OrderBy(i => i.Container).ThenBy(i => i.Slot));
         Assert.Equal(quests.Select(q => (q.QuestId, q.Rewarded, string.Join(",", q.Progress))).OrderBy(q => q.QuestId),
             data.Quests.Select(q => (q.QuestId, q.Rewarded, string.Join(",", q.Progress))).OrderBy(q => q.QuestId));
         Assert.Equal(auras, data.SavedAuras.OrderBy(a => a.SpellId));
+        var pet = data.Companion!;
+        Assert.Equal((40, 401u, 17, 30, PetReaction.Passive), (pet.CreatureId, pet.SummonSpellId, pet.Health, pet.Power, pet.Reaction));
+        Assert.Equal(new uint[] { 920, 921 }, pet.Autocast);
 
         await db.SaveCharacterAsync(new CharacterSnapshot(c.Id, 1, 0, 0, 0, 0, 7, 345, 80, 12, 5, true, new[] { new ItemRecord(1, 0, 1002, 1) }, Array.Empty<QuestRecord>()));
         data = await db.LoadCharacterDataAsync(c.Id);
         Assert.Equal(new[] { new ItemRecord(1, 0, 1002, 1) }, data.Items);
         Assert.Empty(data.Quests);
         Assert.Empty(data.SavedAuras);
+        Assert.Null(data.Companion);
         Assert.Equal(5L, (await db.LoadCharacterAsync(account, c.Id))!.Money);
     }
 }

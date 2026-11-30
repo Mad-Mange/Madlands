@@ -56,7 +56,8 @@
               "self",
               "enemy",
               "friend",
-              "none"
+              "none",
+              "pet"
             ],
             "default": "enemy"
           },
@@ -130,7 +131,9 @@
                     "heal",
                     "applyAura",
                       "energize",
-                      "returnHome"
+                      "returnHome",
+                      "summonCompanion",
+                      "healthToPower"
                   ]
                 },
                 "targets": {
@@ -186,6 +189,11 @@
                     "rage",
                     "energy"
                   ]
+                },
+                "creature": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "summonCompanion: the creature (one with a companion section)."
                 }
               }
             }
@@ -233,7 +241,10 @@
                         "stun",
                         "root",
                         "absorb",
-                        "periodicEnergize"
+                        "periodicEnergize",
+                        "periodicDrain",
+                        "periodicFunnel",
+                        "fear"
                       ]
                     },
                     "amount": {
@@ -272,6 +283,10 @@
               "breakOnCombat": {
                 "type": "boolean",
                 "description": "Removed when the unit enters combat (eating, drinking)."
+              },
+              "breakOnDamage": {
+                "type": "boolean",
+                "description": "Removed when the holder takes direct damage; periodic ticks do not count (fear)."
               }
             }
           }

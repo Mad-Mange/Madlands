@@ -65,6 +65,10 @@ namespace Madlands.ClientCore
         private readonly GmCommand _gmCommand = new GmCommand();
         private readonly GmCommandResult _gmResult = new GmCommandResult();
         private readonly GmStatus _gmStatusMsg = new GmStatus();
+        private readonly PetCommand _petCommand = new PetCommand();
+        private readonly PetState _petStateMsg = new PetState();
+        private readonly Discoveries _discoveriesMsg = new Discoveries();
+        private readonly Dictionary<uint, double> _petCooldowns = new Dictionary<uint, double>();
         private readonly GmDebugGeometry _gmGeometry = new GmDebugGeometry();
         private readonly CancelAura _cancelAura = new CancelAura();
         private readonly InventoryUpdate _inventoryUpdate = new InventoryUpdate();
@@ -90,6 +94,8 @@ namespace Madlands.ClientCore
         private readonly QuestAccept _questAccept = new QuestAccept();
         private readonly QuestTurnIn _questTurnIn = new QuestTurnIn();
         private readonly QuestAbandon _questAbandon = new QuestAbandon();
+        /// <summary>Quests this player asked to abandon and the server has not removed yet.</summary>
+        private readonly HashSet<uint> _abandoning = new HashSet<uint>();
         private readonly HashSet<EntityGuid> _lootableCorpses = new HashSet<EntityGuid>();
         private readonly Dictionary<EntityGuid, QuestGiverStatus> _questGivers = new Dictionary<EntityGuid, QuestGiverStatus>();
         private readonly List<(uint Quest, int Objective, int Count)> _progressScratch = new List<(uint, int, int)>();
@@ -157,6 +163,12 @@ namespace Madlands.ClientCore
         public EntityGuid Target { get; private set; }
         /// <summary>GM rights and overrides as the server last reported them (level 0: not a GM).</summary>
         public GmStatus GmStatus { get; } = new GmStatus();
+        /// <summary>The local player's companion as the server last reported it (<see cref="PetState.HasPet"/> false: none).</summary>
+        public PetState Pet { get; } = new PetState();
+        /// <summary>Ids of the biomes this character has set foot in (docs/Biomes).</summary>
+        public HashSet<string> DiscoveredBiomes { get; } = new HashSet<string>();
+        /// <summary>The biome of the current map (null without biomes).</summary>
+        public BiomeInfo CurrentBiome => Data.BiomeOfMap(MapId);
         /// <summary>Spawnable creatures and teleport destinations (GMs only; empty otherwise).</summary>
         public GmCatalog GmCatalog { get; } = new GmCatalog();
         /// <summary>The GM command service of this client: the developer menu and automation both use it.</summary>
@@ -215,6 +227,10 @@ namespace Madlands.ClientCore
         public event Action<EntityGuid> QuestGiverStatusChanged;
         /// <summary>The server sent the GM state (rights and overrides): only GM accounts get it.</summary>
         public event Action GmStatusChanged;
+        /// <summary>The companion came, left, or its orders, autocasts or cooldowns changed (<see cref="Pet"/>).</summary>
+        public event Action PetChanged;
+        /// <summary>The discovered biomes changed; the argument names a biome discovered just now (or is empty).</summary>
+        public event Action<string> DiscoveriesChanged;
         public event Action GmCatalogReceived;
         /// <summary>The answer to a <see cref="SendGmCommand"/> (the object is reused: copy what you keep).</summary>
         public event Action<GmCommandResult> GmResultReceived;
@@ -230,7 +246,13 @@ namespace Madlands.ClientCore
                 bool local = host == "127.0.0.1" || host == "localhost" || host == "::1";
                 var v4 = local ? IPAddress.Loopback : IPAddress.Any;
                 var v6 = local ? IPAddress.IPv6Loopback : IPAddress.IPv6Any;
-                bool started = _manualMode ? _net.StartInManualMode(v4, v6, 0) : _net.Start(v4, v6, 0);
+                // A server given as an IPv4 address needs no IPv6 socket: one bind fewer that can fail.
+                _net.IPv6Enabled = !(IPAddress.TryParse(host, out var address) && address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork);
+                // Windows now and then refuses a bind to a free port it picked itself (WSAENOBUFS, measured at about 1 in
+                // 30 000 binds on the development machine; it broke a test now and then): a new attempt gets another port.
+                bool started = false;
+                for (int attempt = 0; attempt < 5 && !started; attempt++)
+                    started = _manualMode ? _net.StartInManualMode(v4, v6, 0) : _net.Start(v4, v6, 0);
                 if (!started) throw new InvalidOperationException("Could not start the network socket.");
             }
             _sessionToken = sessionToken;
@@ -356,6 +378,22 @@ namespace Madlands.ClientCore
             Send(_gmCommand, DeliveryMethod.ReliableOrdered);
         }
 
+        /// <summary>A pet bar button. Attack and Cast act on <paramref name="target"/>; Cast and ToggleAutocast name the ability.</summary>
+        public void SendPetCommand(PetAction action, EntityGuid target = default, uint spellId = 0)
+        {
+            _petCommand.Action = action;
+            _petCommand.Target = target;
+            _petCommand.SpellId = spellId;
+            Send(_petCommand, DeliveryMethod.ReliableOrdered);
+        }
+
+        /// <summary>Time left on a companion ability's cooldown.</summary>
+        public bool TryGetPetCooldown(uint spellId, out double remainingMs)
+        {
+            remainingMs = _petCooldowns.TryGetValue(spellId, out double readyAt) ? readyAt - LocalTimeMs : 0;
+            return remainingMs > 0;
+        }
+
         public void CancelAura(uint spellId)
         {
             _cancelAura.SpellId = spellId;
@@ -475,9 +513,16 @@ namespace Madlands.ClientCore
 
         public void AbandonQuest(uint questId)
         {
+            _abandoning.Add(questId);
             _questAbandon.QuestId = questId;
             Send(_questAbandon, DeliveryMethod.ReliableOrdered);
         }
+
+        /// <summary>
+        /// Whether a quest that just left the log was abandoned by this player (asked for with <see cref="AbandonQuest"/>),
+        /// not turned in: the server removes a turned-in quest before it reports the completion. Answers once per request.
+        /// </summary>
+        public bool TakeAbandoned(uint questId) => _abandoning.Remove(questId);
 
         public bool IsLootable(EntityGuid corpse) => _lootableCorpses.Contains(corpse);
 
@@ -560,7 +605,13 @@ namespace Madlands.ClientCore
                 if (unit.Values.IsDead) return CastResult.TargetDead;
                 if (!CanAttack(target)) return CastResult.InvalidTarget;
             }
-            if (spell.Target == SpellTarget.Enemy || (spell.Target == SpellTarget.Friend && !target.IsEmpty && GetReaction(target) == Reaction.Friendly))
+            if (spell.Target == SpellTarget.Pet)
+            {
+                if (!Pet.HasPet || !TryGetUnit(Pet.Pet, out var pet) || pet.Values.IsDead) return CastResult.NoPet;
+                target = Pet.Pet;
+            }
+            if (spell.Target == SpellTarget.Enemy || spell.Target == SpellTarget.Pet ||
+                (spell.Target == SpellTarget.Friend && !target.IsEmpty && GetReaction(target) == Reaction.Friendly))
             {
                 if (TryGetPosition(target, out var p) && target != LocalGuid)
                 {
@@ -632,6 +683,9 @@ namespace Madlands.ClientCore
             _gossip.Npc = EntityGuid.Empty;
             _vendor.Vendor = EntityGuid.Empty;
             GmStatus.CopyFrom(new GmStatus());
+            Pet.CopyFrom(new PetState());
+            _petCooldowns.Clear();
+            DiscoveredBiomes.Clear();
             GmCatalog.Creatures.Clear();
             GmCatalog.Destinations.Clear();
         }
@@ -691,6 +745,20 @@ namespace Madlands.ClientCore
                         GmStatus.CopyFrom(_gmStatusMsg);
                         GmStatusChanged?.Invoke();
                         break;
+                    case Opcode.PetState:
+                        _petStateMsg.Read(ref r);
+                        Pet.CopyFrom(_petStateMsg);
+                        _petCooldowns.Clear();
+                        foreach (var a in Pet.Abilities)
+                            if (a.CooldownMs > 0) _petCooldowns[a.SpellId] = LocalTimeMs + a.CooldownMs;
+                        PetChanged?.Invoke();
+                        break;
+                    case Opcode.Discoveries:
+                        _discoveriesMsg.Read(ref r);
+                        DiscoveredBiomes.Clear();
+                        foreach (var id in _discoveriesMsg.Biomes) DiscoveredBiomes.Add(id);
+                        DiscoveriesChanged?.Invoke(_discoveriesMsg.NewBiome);
+                        break;
                     case Opcode.GmCatalog:
                         GmCatalog.Read(ref r);
                         GmCatalogReceived?.Invoke();
@@ -716,6 +784,8 @@ namespace Madlands.ClientCore
             MapId = _welcome.MapId;
             InstanceId = _welcome.InstanceId;
             LocalDisplayId = _welcome.DisplayId;
+            // A Welcome while in the world means another map (docs/Biomes): nothing of the old one is seen any more.
+            if (State == ClientState.InWorld) World.Clear();
             ResetLocalState();
             Self.Values.CopyFrom(_welcome.Self);
             LocalMovement = _welcome.Spawn;

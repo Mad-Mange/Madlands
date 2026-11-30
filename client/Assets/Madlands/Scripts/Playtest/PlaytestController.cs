@@ -53,6 +53,8 @@ namespace Madlands.Client
             public float yaw;
             public float x;
             public float z;
+            /// <summary>teleport: the map to go to (0: stay on this one; another map travels there, docs/Biomes).</summary>
+            public int map;
             public string name;
             public string window;
             public int slot;
@@ -61,9 +63,15 @@ namespace Madlands.Client
             public bool sprint;
             public string text;
             public string command_id;
+            /// <summary>pet_command: attack, follow, stay, defend, passive, defensive, aggressive, dismiss, cast or autocast.</summary>
+            public string order;
+            /// <summary>quest: accept (the first quest the open dialog offers) or turn_in (the first one ready there).</summary>
+            public string @do;
             public string key;
             public bool shift;
             public bool @double;
+            /// <summary>click_map: the right mouse button (the zone map zooms out to the whole world).</summary>
+            public bool right;
             public List<string> arg_keys = new List<string>();
             public List<string> arg_values = new List<string>();
         }
@@ -130,6 +138,19 @@ namespace Madlands.Client
             public int level;
             public float health_percent, distance, bearing;
             public bool dead, lootable;
+            /// <summary>A companion's owner ("you" for the test character's own); empty for everything else.</summary>
+            public string owner = "";
+        }
+
+        [Serializable]
+        private sealed class PetObs
+        {
+            public string name, order, reaction, target;
+            public int level, health, max_health, power, max_power;
+            public float distance;
+            public bool in_combat;
+            /// <summary>"Firebolt (autocast)", "Taunt (cooldown 4 s)" ...</summary>
+            public List<string> abilities = new List<string>();
         }
 
         [Serializable]
@@ -145,13 +166,23 @@ namespace Madlands.Client
             public float started, finished;
             public int frame;
             public bool in_world;
+            /// <summary>The map the character is on and its region (docs/Biomes).</summary>
+            public int map;
+            public string biome = "";
             public PlayerObs player;
             public bool has_target;
             public UnitObs target;
+            /// <summary>The test character's companion (docs/Warlock).</summary>
+            public bool has_pet;
+            public PetObs pet;
             public List<UnitObs> nearby = new List<UnitObs>();
             public bool loot_open, dialog_open, stuck;
+            /// <summary>The quest log: "Title [level]: objective have/need, ..." or "... (complete)".</summary>
+            public List<string> quests = new List<string>();
             /// <summary>fps_p5: the frame rate 95% of the frames reach (robust against a single stall).</summary>
             public float moved, fps_avg, fps_p5, fps_min;
+            /// <summary>Time spent loading another map during this action (behind the loading screen; not in the fps figures).</summary>
+            public float loading_ms;
             public List<string> events = new List<string>();
             public int log_error_count, log_warning_count;
             public List<string> log_errors = new List<string>();
@@ -190,6 +221,8 @@ namespace Madlands.Client
         private int _frames;
         private float _frameTime, _worstFrame;
         private readonly List<float> _frameTimes = new List<float>();
+        private float _loadingTime;
+        private bool _wasLoading;
         private int _skipFrameStats;
         private bool _actionDone, _burstDone;
         private int _spellCursor;
@@ -217,6 +250,8 @@ namespace Madlands.Client
             _dir = dir;
             foreach (var sub in new[] { "commands", "observations", "screenshots" })
                 Directory.CreateDirectory(Path.Combine(dir, sub));
+            // A fresh action bar for this run's characters (and none left behind: see "quit").
+            NetworkController.CharacterKeySuffix = "#playtest" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture);
             KeyBindings.SimulatedHeld = action => _held.Contains(action);
             KeyBindings.SimulatedPressed = action => _pressed.Contains(action);
             Application.logMessageReceived += OnLog;
@@ -247,6 +282,21 @@ namespace Madlands.Client
             if (!_subscribed && Client != null) Subscribe();
 
             float dt = Time.unscaledDeltaTime;
+            // Loading another map (docs/Biomes) happens behind a loading screen: its time is reported on its own
+            // (loading_ms and an event), not as the game's frame rate, and so are the frames right after it.
+            bool loading = (_network != null && !_network.InWorld && Client != null && Client.State == ClientState.InWorld)
+                           || FrontEndController.ChangingMaps;
+            if (loading)
+            {
+                _loadingTime += dt;
+                _wasLoading = true;
+                _skipFrameStats = Mathf.Max(_skipFrameStats, 3);
+            }
+            else if (_wasLoading && _network != null && _network.InWorld && !FrontEndController.ChangingMaps)
+            {
+                _wasLoading = false;
+                AddEvent($"map {Client.MapId} loaded in {_loadingTime * 1000f:0} ms (behind the loading screen)");
+            }
             if (_skipFrameStats > 0)
             {
                 // A burst picture stalls for the GPU readback and the PNG encoding, and the frames right after
@@ -298,6 +348,7 @@ namespace Madlands.Client
             _frameTime = 0f;
             _worstFrame = 0f;
             _frameTimes.Clear();
+            _loadingTime = 0f;
             var start = PlayerPosition();
             bool needsWorld = c.action != "quit" && c.action != "wait" && c.action != "screenshot" && c.action != "invalid";
             if (needsWorld && (_network == null || !_network.InWorld))
@@ -359,11 +410,23 @@ namespace Madlands.Client
                     }
                     float s = Mathf.Clamp(c.seconds, 0.2f, 6f);
                     var from = player.transform.position;
+                    ushort mapBefore = client.MapId;
                     _held.Add(action);
                     if (c.sprint && action == GameAction.MoveForward) _held.Add(GameAction.Sprint);
                     yield return new WaitForSeconds(s);
                     _held.Clear();
                     yield return new WaitForSeconds(0.2f);
+                    if (client.MapId != mapBefore || player == null)
+                    {
+                        // Walked into a road to another region (docs/Biomes): the old player is gone; wait for the new map.
+                        float until = Time.time + 25f;
+                        while (Time.time < until && !_network.InWorld) yield return null;
+                        yield return new WaitForSeconds(1f);
+                        var biome = client.CurrentBiome;
+                        if (_network.InWorld) Ok(o, $"moved {c.direction} and travelled to map {client.MapId}" + (biome != null ? $" ({biome.Name})" : ""));
+                        else Fail(o, $"moved {c.direction} onto a road to map {client.MapId}, but the map did not load");
+                        break;
+                    }
                     float moved = Flat(player.transform.position - from);
                     float expected = (action == GameAction.MoveBackward ? GameConstants.BackwardSpeed : GameConstants.RunSpeed) * s;
                     o.stuck = moved < expected * 0.3f;
@@ -414,9 +477,27 @@ namespace Madlands.Client
                     break;
                 case "teleport":
                 {
-                    client.SendChat(".tele " + c.x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " "
-                                    + c.z.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
-                    yield return new WaitForSeconds(2f);
+                    string coords = c.x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " "
+                                    + c.z.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+                    if (c.map > 0 && client.MapId != c.map)
+                    {
+                        // Another map (docs/Biomes): the server moves the character, the client loads that map.
+                        client.SendChat(".tele " + c.map + " " + coords);
+                        float until = Time.time + 25f;
+                        while (Time.time < until && !(client.MapId == c.map && _network.InWorld)) yield return null;
+                        yield return new WaitForSeconds(1f);
+                    }
+                    else
+                    {
+                        client.SendChat(".tele " + coords);
+                        yield return new WaitForSeconds(2f);
+                    }
+                    player = _network.LocalPlayer;
+                    if (player == null || (c.map > 0 && client.MapId != c.map))
+                    {
+                        Fail(o, $"travel to map {c.map} did not arrive");
+                        break;
+                    }
                     var p = player.transform.position;
                     float off = Flat(new Vector3(c.x - p.x, 0f, c.z - p.z));
                     if (off < 5f) Ok(o, $"teleported to {c.x:0}, {c.z:0}");
@@ -496,6 +577,71 @@ namespace Madlands.Client
                     else Fail(o, $"nothing opened when interacting with {c.name} ({distance:0.0} m away)");
                     break;
                 }
+                case "equip":
+                {
+                    // Puts on an item from the bags by its name, as a player would by right-clicking it.
+                    ItemPos from = default;
+                    uint itemId = 0;
+                    foreach (var (pos, item) in client.Inventory.All)
+                    {
+                        if (pos.IsEquipment || !client.Data.TryGetItem(item.ItemId, out var info) || info.Name != c.name) continue;
+                        from = pos;
+                        itemId = item.ItemId;
+                        break;
+                    }
+                    if (itemId == 0)
+                    {
+                        Fail(o, $"no '{c.name}' in the bags");
+                        yield break;
+                    }
+                    client.AutoEquip(from);
+                    float until = Time.time + 3f;
+                    bool worn = false;
+                    while (Time.time < until && !worn)
+                    {
+                        yield return null;
+                        foreach (var (pos, item) in client.Inventory.All)
+                            if (pos.IsEquipment && item.ItemId == itemId) worn = true;
+                    }
+                    if (worn) Ok(o, $"equipped {c.name}");
+                    else Fail(o, $"could not equip {c.name}" + (_lastRejection.Length > 0 ? ": " + _lastRejection : ""));
+                    break;
+                }
+                case "quest":
+                {
+                    // Acts on the dialog an interact opened: take the first quest offered, or turn in the first one ready.
+                    var gossip = client.Gossip;
+                    if (!_hud.Quests.DialogOpen || gossip.Npc.IsEmpty)
+                    {
+                        Fail(o, "no NPC dialog is open: interact with a quest giver first");
+                        yield break;
+                    }
+                    bool accept = c.@do == "accept";
+                    var wanted = accept ? QuestGiverStatus.Available : QuestGiverStatus.Reward;
+                    uint questId = 0;
+                    foreach (var q in gossip.Quests)
+                        if (q.Status == wanted) { questId = q.QuestId; break; }
+                    if (questId == 0)
+                    {
+                        Fail(o, accept ? "the dialog offers no quest to take" : "nothing in the dialog is ready to turn in");
+                        yield break;
+                    }
+                    client.Data.TryGetQuest(questId, out var info);
+                    string title = info != null ? info.Title : "quest " + questId;
+                    if (accept) client.AcceptQuest(gossip.Npc, questId);
+                    else
+                    {
+                        byte choice = info != null && info.RewardChoices.Count > 0
+                            ? (byte)Mathf.Clamp(c.slot > 0 ? c.slot - 1 : 0, 0, info.RewardChoices.Count - 1) : QuestTurnIn.NoChoice;
+                        client.TurnInQuest(gossip.Npc, questId, choice);
+                    }
+                    float until = Time.time + 4f;
+                    while (Time.time < until && (accept ? client.Quests.Find(questId) == null : !client.Quests.IsCompleted(questId))) yield return null;
+                    if (accept && client.Quests.Find(questId) != null) Ok(o, $"accepted '{title}'");
+                    else if (!accept && client.Quests.IsCompleted(questId)) Ok(o, $"turned in '{title}'");
+                    else Fail(o, $"the server did not {(accept ? "give" : "take back")} '{title}'" + (_lastRejection.Length > 0 ? ": " + _lastRejection : ""));
+                    break;
+                }
                 case "interact_object":
                 {
                     var guid = Nearest(player.transform.position, GameConstants.InteractRange, e => e.IsObject);
@@ -525,6 +671,45 @@ namespace Madlands.Client
                     if (_rejections > rejections) Fail(o, $"looting {NameOf(guid)} refused: {_lastRejection}");
                     else if (client.Loot.IsOpen) Ok(o, "opened the loot of " + NameOf(guid));
                     else Fail(o, "the loot of " + NameOf(guid) + " did not open");
+                    break;
+                }
+                case "pet_command":
+                {
+                    // Pet bar orders through the client (GameClient.SendPetCommand, as the bar sends them).
+                    string order = (c.order ?? "").ToLowerInvariant();
+                    PetAction action;
+                    switch (order)
+                    {
+                        case "attack": action = PetAction.Attack; break;
+                        case "follow": action = PetAction.Follow; break;
+                        case "stay": action = PetAction.Stay; break;
+                        case "defend": action = PetAction.Defend; break;
+                        case "passive": action = PetAction.Passive; break;
+                        case "defensive": action = PetAction.Defensive; break;
+                        case "aggressive": action = PetAction.Aggressive; break;
+                        case "dismiss": action = PetAction.Dismiss; break;
+                        case "cast": action = PetAction.Cast; break;
+                        case "autocast": action = PetAction.ToggleAutocast; break;
+                        default:
+                            Fail(o, "unknown pet order " + order);
+                            yield break;
+                    }
+                    uint spell = 0;
+                    if (action is PetAction.Cast or PetAction.ToggleAutocast)
+                    {
+                        int index = Mathf.Clamp(c.slot, 1, PetState.MaxAbilities) - 1;
+                        if (index >= client.Pet.Abilities.Count)
+                        {
+                            Fail(o, client.Pet.HasPet ? $"the companion has no ability {index + 1}" : "no companion");
+                            yield break;
+                        }
+                        spell = client.Pet.Abilities[index].SpellId;
+                    }
+                    int rejections = _rejections;
+                    client.SendPetCommand(action, action is PetAction.Attack or PetAction.Cast ? client.Target : default, spell);
+                    yield return new WaitForSeconds(1.2f);
+                    if (_rejections > rejections) Fail(o, $"pet {order} refused: {_lastRejection}");
+                    else Ok(o, "pet " + order + (spell != 0 ? " " + SpellName(spell) : ""));
                     break;
                 }
                 case "gm_command":
@@ -592,18 +777,22 @@ namespace Madlands.Client
 
                 case "click_map":
                 {
-                    // Real mouse clicks (Input System) on the world map where world x, z is drawn.
-                    if (!_hud.Map.TryWorldMapPoint(c.x, c.z, out var panelPoint))
+                    // Real mouse clicks (Input System) on the world map where world x, z is drawn; with the whole world
+                    // shown (zoomed out), in the middle of its picture.
+                    Vector2 panelPoint;
+                    bool wasZoomedOut = _hud.Map.ZoomedOut;
+                    if (!(wasZoomedOut ? _hud.Map.TryOverviewPoint(0.5f, 0.5f, out panelPoint) : _hud.Map.TryWorldMapPoint(c.x, c.z, out panelPoint)))
                     {
                         Fail(o, "the world map is not open");
                         yield break;
                     }
                     var screen = PanelToScreen(panelPoint);
-                    yield return MouseClick(screen);
-                    if (c.@double) yield return MouseClick(screen);
-                    yield return new WaitForSeconds(c.@double ? 1.2f : 0.4f);
-                    Ok(o, $"clicked the map at world {c.x:0.0}, {c.z:0.0} (screen {screen.x:0}, {screen.y:0}){(c.@double ? " twice" : "")}: " +
-                          $"fields {_hud.DeveloperMenu.Coordinates}");
+                    yield return MouseClick(screen, c.right);
+                    if (c.@double) yield return MouseClick(screen, c.right);
+                    yield return new WaitForSeconds(c.@double ? 1.2f : 0.6f);
+                    string where = wasZoomedOut ? "the whole world's picture" : $"the map at world {c.x:0.0}, {c.z:0.0}";
+                    Ok(o, $"{(c.right ? "right-" : "")}clicked {where} (screen {screen.x:0}, {screen.y:0}){(c.@double ? " twice" : "")}: " +
+                          (_hud.Map.ZoomedOut ? "the whole world is shown" : "the zone map is shown") + $", fields {_hud.DeveloperMenu.Coordinates}");
                     break;
                 }
 
@@ -636,6 +825,7 @@ namespace Madlands.Client
                     break;
                 }
                 case "quit":
+                    if (_network != null && !string.IsNullOrEmpty(_network.CharacterKey)) Preferences.DeleteActionBar(_network.CharacterKey);
                     Ok(o, "quitting");
                     break;
                 default:
@@ -699,12 +889,21 @@ namespace Madlands.Client
                 if (_network.WorldView.TryGetView(target, out var view))
                 {
                     player.FaceTowards(view.transform.position);
-                    if (Vector3.Distance(player.transform.position, view.transform.position) <= GameConstants.MeleeRange)
+                    // Out of reach: walk up to it (a warrior has to; a caster's spells reach from where it stands).
+                    float distance = Vector3.Distance(player.transform.position, view.transform.position);
+                    if (distance > GameConstants.MeleeRange - 0.5f) _held.Add(GameAction.MoveForward);
+                    else _held.Remove(GameAction.MoveForward);
+                    if (distance <= GameConstants.MeleeRange)
                         _targeting.Attack(target);
                     if (client.Self.Cast == null && client.GcdRemainingMs <= 0 && CastNext(client, target)) casts++;
                 }
-                yield return new WaitForSeconds(0.35f);
+                // Walking up looks often, so the warrior stops at the edge of melee reach instead of running into the foe.
+                yield return new WaitForSeconds(_held.Contains(GameAction.MoveForward) ? 0.05f : 0.35f);
             }
+            _held.Remove(GameAction.MoveForward);
+            // A death plays its fall over about a second: let the observation's picture show how the fight ended.
+            if (client.Self.Values.IsDead || (client.TryGetUnit(target, out unit) && unit.Values.IsDead))
+                yield return new WaitForSeconds(1.8f);
             bool killed = client.TryGetUnit(target, out unit) && unit.Values.IsDead;
             int health = unit != null ? unit.Values.Health : 0;
             Ok(o, $"fought {name} for {seconds:0} s: {casts} spell(s), health {startHealth} -> {health}"
@@ -718,6 +917,8 @@ namespace Madlands.Client
             {
                 uint id = known[(_spellCursor + i) % known.Count];
                 if (!client.Data.TryGetSpell(id, out var spell) || spell.IsAutoAttack || spell.Has(SpellFlags.Hidden)) continue;
+                // Summoning again in a fight would only replace the companion (and its orders) with a fresh one.
+                if (spell.Has(SpellFlags.SummonsCompanion) && client.Pet.HasPet) continue;
                 var spellTarget = spell.Target == SpellTarget.Enemy ? target : client.LocalGuid;
                 if (client.CheckCast(id, spellTarget) != CastResult.Success) continue;
                 _hud.UseSpell(id);
@@ -813,6 +1014,7 @@ namespace Madlands.Client
             o.frame = Time.frameCount;
             o.fps_avg = _frameTime > 0f ? _frames / _frameTime : 0f;
             o.fps_min = _worstFrame > 0f ? 1f / _worstFrame : 0f;
+            o.loading_ms = _loadingTime * 1000f;
             if (_frameTimes.Count > 0)
             {
                 _frameTimes.Sort();
@@ -820,6 +1022,8 @@ namespace Madlands.Client
                 o.fps_p5 = p95 > 0f ? 1f / p95 : 0f;
             }
             o.in_world = _network != null && _network.InWorld;
+            o.map = Client.MapId;
+            o.biome = Client.CurrentBiome != null ? Client.CurrentBiome.Name : "";
             o.developer_menu_open = _hud != null && _hud.DeveloperMenu != null && _hud.DeveloperMenu.IsOpen;
             o.game_menu_open = o.in_world && InputGate.MenuOpen;
             o.typing = InputGate.Typing;
@@ -866,8 +1070,34 @@ namespace Madlands.Client
                 }
                 nearby.Sort((a, b) => a.Item1.CompareTo(b.Item1));
                 for (int i = 0; i < nearby.Count && i < MaxNearby; i++) o.nearby.Add(nearby[i].Item2);
+                if (client.Pet.HasPet && client.World.TryGet(client.Pet.Pet, out var petEntity) && petEntity.View is GameObject petGo && petEntity.Unit != null)
+                {
+                    var pv = petEntity.Unit.Values;
+                    o.has_pet = true;
+                    o.pet = new PetObs
+                    {
+                        name = petEntity.Name, level = pv.Level, health = pv.Health, max_health = pv.MaxHealth, power = pv.Power,
+                        max_power = pv.MaxPower, in_combat = pv.Has(UnitFlags.InCombat), order = client.Pet.Order.ToString().ToLowerInvariant(),
+                        reaction = client.Pet.Reaction.ToString().ToLowerInvariant(), target = pv.Target.IsEmpty ? "" : NameOf(pv.Target),
+                        distance = Round(Flat(petGo.transform.position - pos)),
+                    };
+                    foreach (var a in client.Pet.Abilities)
+                    {
+                        string state = a.Autocast ? "autocast" : "manual";
+                        if (client.TryGetPetCooldown(a.SpellId, out double remaining)) state += $", cooldown {remaining / 1000.0:0} s";
+                        o.pet.abilities.Add($"{SpellName(a.SpellId)} ({state})");
+                    }
+                }
                 o.loot_open = client.Loot.IsOpen;
                 o.dialog_open = _hud != null && _hud.Quests.DialogOpen;
+                foreach (var q in client.Quests.Active)
+                {
+                    if (!client.Data.TryGetQuest(q.QuestId, out var info)) continue;
+                    var parts = new List<string>();
+                    for (int i = 0; i < info.ObjectiveList.Count; i++)
+                        parts.Add($"{info.ObjectiveList[i].Text} {(i < q.Progress.Length ? q.Progress[i] : 0)}/{info.ObjectiveList[i].Count}");
+                    o.quests.Add($"{info.Title} [{info.Level}]: " + (parts.Count > 0 ? string.Join(", ", parts) : "deliver") + (q.IsComplete ? " (complete)" : ""));
+                }
             }
             o.events.AddRange(_events);
             _events.Clear();
@@ -897,6 +1127,7 @@ namespace Madlands.Client
                 u.dead = v.IsDead;
                 u.health_percent = v.MaxHealth > 0 ? Round(100f * v.Health / v.MaxHealth) : 0f;
                 u.reaction = client.GetReaction(e.Guid).ToString().ToLowerInvariant();
+                if (!v.Owner.IsEmpty) u.owner = v.Owner == client.LocalGuid ? "you" : client.World.TryGet(v.Owner, out var owner) ? owner.Name : "?";
             }
             return u;
         }
@@ -1045,16 +1276,17 @@ namespace Madlands.Client
             return new Vector2(x, Screen.height - yFromTop);
         }
 
-        private static IEnumerator MouseClick(Vector2 screen)
+        private static IEnumerator MouseClick(Vector2 screen, bool right = false)
         {
             var mouse = Mouse.current;
             if (mouse == null) yield break;
+            var button = right ? MouseButton.Right : MouseButton.Left;
             InputSystem.QueueStateEvent(mouse, new MouseState { position = screen });
             yield return null;
-            InputSystem.QueueStateEvent(mouse, new MouseState { position = screen }.WithButton(MouseButton.Left, true));
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = screen }.WithButton(button, true));
             yield return null;
             yield return null;
-            InputSystem.QueueStateEvent(mouse, new MouseState { position = screen }.WithButton(MouseButton.Left, false));
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = screen }.WithButton(button, false));
             yield return null;
             yield return null;
         }

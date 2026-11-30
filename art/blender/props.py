@@ -828,6 +828,35 @@ def dock():
     return mb.finish()
 
 
+def boardwalk():
+    """
+    A length of marsh boardwalk (4 m along -Y, 1.5 m wide, the deck half a meter up): uneven planks on two stringers,
+    a plank missing, log posts driven into the mud, and a sagging rope rail on one side.
+    """
+    m = mats()
+    mb = lp.MeshBuilder("Boardwalk")
+    rope = lp.material("Rope", "#a88a5a")
+    rng = random.Random(23)
+    length, width, deck = 4.0, 1.5, 0.5
+    planks = 11
+    for i in range(planks):
+        if i == 7:
+            continue
+        y = (i + 0.5) * length / planks
+        mb.box((rng.uniform(-0.06, 0.06), -y, deck + rng.uniform(-0.03, 0.02)), (width + rng.uniform(-0.15, 0.05), length / planks - 0.06, 0.08),
+               m["Plank"] if i % 3 else m["Wood"], rotation=(rng.uniform(-2, 2), 0, rng.uniform(-3, 3)))
+    for x in (-width / 2 + 0.12, width / 2 - 0.12):
+        mb.box((x, -length / 2, deck - 0.1), (0.12, length, 0.12), m["WoodDark"])
+        for y in (0.2, length - 0.2):
+            mb.tube([((x, -y, -1.4), 0.1), ((x + rng.uniform(-0.03, 0.03), -y, deck + 0.05), 0.09)], m["WoodDark"], sides=6)
+    # The rail: two taller posts on one side and a rope sagging between them.
+    x = width / 2 - 0.05
+    for y in (0.2, length - 0.2):
+        mb.tube([((x, -y, deck), 0.06), ((x, -y, deck + 0.9), 0.05)], m["WoodDark"], sides=5)
+    mb.tube([((x, -0.2, deck + 0.85), 0.018), ((x, -length / 2, deck + 0.62), 0.018), ((x, -length + 0.2, deck + 0.85), 0.018)], rope, sides=4)
+    return mb.finish()
+
+
 def lantern_post():
     """A carved post with an iron bracket and a hanging lantern: a glowing glass in an iron cage under a cap."""
     m = mats()
@@ -905,7 +934,7 @@ PROPS = {
     "Palisade": palisade, "Gate": gate,
     "Tent": tent, "Signpost": signpost, "Waystone": waystone, "Fence": fence,
     "Crate": crate, "Barrel": barrel, "Chest": chest, "Strongbox": strongbox, "Sacks": sacks, "Campfire": campfire, "BannerPole": banner_pole,
-    "Cauldron": cauldron, "Bridge": bridge, "Dock": dock, "LanternPost": lantern_post,
+    "Cauldron": cauldron, "Bridge": bridge, "Dock": dock, "Boardwalk": boardwalk, "LanternPost": lantern_post,
     "RuinPillar": ruin_pillar, "RuinWall": ruin_wall,
     "SlagPool": slag_pool, "SlagRock": slag_rock, "BeastSkull": beast_skull,
 }

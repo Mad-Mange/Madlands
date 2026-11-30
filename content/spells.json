@@ -159,6 +159,65 @@
     },
 
     {
+      "id": 400, "name": "Shadow Bolt", "icon": 400,
+      "description": "Sends a bolt of teal-black void at the target, dealing shadow damage.",
+      "school": "shadow", "target": "enemy", "rangeMax": 30, "castTimeMs": 2000, "powerType": "mana", "cost": 25, "projectileSpeed": 20,
+      "flags": ["requiresFacing"],
+      "effects": [ { "type": "schoolDamage", "min": 13, "max": 18, "perLevel": 4, "coefficient": 0.85 } ]
+    },
+    {
+      "id": 401, "name": "Summon Ember Imp", "icon": 401,
+      "description": "Calls an Ember Imp out of the void to fight at your side, hurling firebolts at your enemies. Summoning another companion sends it back.",
+      "school": "fire", "target": "self", "rangeMax": 0, "castTimeMs": 5000, "powerType": "mana", "cost": 35,
+      "effects": [ { "type": "summonCompanion", "creature": 40 } ]
+    },
+    {
+      "id": 402, "name": "Soul Rot", "icon": 402,
+      "description": "Rots the target's soul, dealing shadow damage every 3 seconds for 15 seconds.",
+      "school": "shadow", "target": "enemy", "rangeMax": 30, "powerType": "mana", "cost": 25,
+      "flags": ["harmfulAura"],
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 15000, "tickMs": 3000, "effects": [ { "type": "periodicDamage", "amount": 4, "perLevel": 1.2 } ] }
+    },
+    {
+      "id": 403, "name": "Life Tap", "icon": 403,
+      "description": "Turns 20 of your health into as much mana, more at higher levels. It never takes your last point of health.",
+      "school": "shadow", "target": "self", "rangeMax": 0, "gcdMs": 1000,
+      "effects": [ { "type": "healthToPower", "min": 20, "max": 20, "perLevel": 6, "power": "mana" } ]
+    },
+    {
+      "id": 404, "name": "Drain Life", "icon": 404,
+      "description": "Drains the target's life every second for 5 seconds, healing you by the damage dealt.",
+      "school": "shadow", "target": "enemy", "rangeMax": 25, "powerType": "mana", "cost": 35, "cooldownMs": 8000,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 5000, "tickMs": 1000, "effects": [ { "type": "periodicDrain", "amount": 4, "perLevel": 1 } ] }
+    },
+    {
+      "id": 405, "name": "Curse of Weakness", "icon": 405,
+      "description": "Curses the target, reducing all damage it deals by 20% for 1 minute.",
+      "school": "shadow", "target": "enemy", "rangeMax": 30, "powerType": "mana", "cost": 20,
+      "flags": ["harmfulAura"],
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 60000, "effects": [ { "type": "modDamageDone", "amount": -20 } ] }
+    },
+    {
+      "id": 406, "name": "Fear", "icon": 406,
+      "description": "Fills the target with terror: it runs from you for up to 8 seconds and cannot act. Direct damage breaks the fear; damage over time does not.",
+      "school": "shadow", "target": "enemy", "rangeMax": 20, "castTimeMs": 1500, "powerType": "mana", "cost": 30, "cooldownMs": 15000,
+      "flags": ["harmfulAura"],
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 8000, "breakOnDamage": true, "effects": [ { "type": "fear" } ] }
+    },
+    {
+      "id": 407, "name": "Health Funnel", "icon": 407,
+      "description": "Pours your own life into your companion: every second for 5 seconds you lose 8 health and it gains as much, more at higher levels. It never takes your last point of health.",
+      "school": "shadow", "target": "pet", "rangeMax": 30,
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 5000, "tickMs": 1000, "effects": [ { "type": "periodicFunnel", "amount": 8, "perLevel": 2 } ] }
+    },
+
+    {
       "id": 500, "name": "Food", "icon": 500,
       "description": "Restores 15 health every 3 seconds while you eat. Ends if you enter combat.",
       "school": "nature", "target": "self", "rangeMax": 0, "gcdMs": 1000,
@@ -226,6 +285,13 @@
     },
 
     {
+      "id": 920, "name": "Firebolt", "icon": 920,
+      "description": "The Ember Imp flings a gob of burning ember at its target.",
+      "school": "fire", "target": "enemy", "rangeMax": 30, "castTimeMs": 1500, "projectileSpeed": 22,
+      "flags": ["hidden", "requiresFacing"],
+      "effects": [ { "type": "schoolDamage", "min": 5, "max": 7, "perLevel": 2 } ]
+    },
+    {
       "id": 900, "name": "Rend Flesh", "icon": 900,
       "description": "Tears into the target, causing it to bleed for 9 seconds.",
       "school": "physical", "target": "enemy", "rangeMax": 5, "gcdMs": 0,
@@ -258,6 +324,15 @@
     { "id": 912, "name": "Molten Cleave", "icon": 912, "description": "A two-handed chop with the glowing cleaver.", "school": "physical", "target": "enemy", "rangeMax": 6, "gcdMs": 0, "flags": ["hidden", "requiresFacing"], "effects": [ { "type": "weaponDamage", "percent": 170 } ] },
     { "id": 913, "name": "Searing Brand", "icon": 913, "description": "Brands the target with molten slag: fire damage every 3 seconds for 12 seconds. Stacks up to 3 times.", "school": "fire", "target": "enemy", "rangeMax": 6, "gcdMs": 0, "flags": ["hidden", "harmfulAura"], "effects": [ { "type": "applyAura" } ], "aura": { "durationMs": 12000, "tickMs": 3000, "maxStacks": 3, "effects": [ { "type": "periodicDamage", "amount": 3, "perLevel": 0.6 } ] } },
     { "id": 914, "name": "Cinder Quake", "icon": 914, "description": "Raises the cleaver and slams it into the ground: fire damage to everyone within 12 meters, and they are slowed by 50% for 4 seconds. Get out of reach while he winds up.", "school": "fire", "target": "none", "rangeMax": 0, "castTimeMs": 2500, "gcdMs": 0, "flags": ["hidden", "harmfulAura"], "effects": [ { "type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 12, "min": 35, "max": 45, "perLevel": 3 }, { "type": "applyAura", "targets": "enemiesNearCaster", "radius": 12 } ], "aura": { "durationMs": 4000, "effects": [ { "type": "modSpeed", "amount": -50 } ] } },
-    { "id": 915, "name": "Forgefire Rage", "icon": 915, "description": "The heat of the Cinder Cut fills him with rage: 50% more damage until he dies.", "school": "fire", "target": "self", "rangeMax": 0, "gcdMs": 0, "flags": ["hidden"], "effects": [ { "type": "applyAura" } ], "aura": { "durationMs": 600000, "effects": [ { "type": "modDamageDone", "amount": 50 } ] } }
+    { "id": 915, "name": "Forgefire Rage", "icon": 915, "description": "The heat of the Cinder Cut fills him with rage: 50% more damage until he dies.", "school": "fire", "target": "self", "rangeMax": 0, "gcdMs": 0, "flags": ["hidden"], "effects": [ { "type": "applyAura" } ], "aura": { "durationMs": 600000, "effects": [ { "type": "modDamageDone", "amount": 50 } ] } },
+    { "id": 930, "name": "Draining Bite", "icon": 904, "description": "Latches on and drinks: nature damage every 2 seconds for 6 seconds, healing the leech by what it takes.", "school": "nature", "target": "enemy", "rangeMax": 5, "gcdMs": 0, "flags": ["hidden", "harmfulAura"], "effects": [ { "type": "applyAura" } ], "aura": { "durationMs": 6000, "tickMs": 2000, "effects": [ { "type": "periodicDrain", "amount": 2, "perLevel": 0.45 } ] } },
+    { "id": 931, "name": "Bog Venom", "icon": 904, "description": "Poisons the target: nature damage every 3 seconds for 12 seconds. Stacks twice.", "school": "nature", "target": "enemy", "rangeMax": 5, "gcdMs": 0, "flags": ["hidden", "harmfulAura"], "effects": [ { "type": "applyAura" } ], "aura": { "durationMs": 12000, "tickMs": 3000, "maxStacks": 2, "effects": [ { "type": "periodicDamage", "amount": 4, "perLevel": 0.9 } ] } },
+    { "id": 932, "name": "Sticky Web", "icon": 904, "description": "Spits a ball of web: the target is slowed by 40% for 5 seconds.", "school": "nature", "target": "enemy", "rangeMax": 20, "castTimeMs": 1500, "gcdMs": 0, "projectileSpeed": 18, "flags": ["hidden", "harmfulAura", "requiresFacing"], "effects": [ { "type": "applyAura" } ], "aura": { "durationMs": 5000, "effects": [ { "type": "modSpeed", "amount": -40 } ] } },
+    { "id": 933, "name": "Rot Bolt", "icon": 906, "description": "A bolt of green marsh rot.", "school": "nature", "target": "enemy", "rangeMax": 30, "castTimeMs": 2000, "powerType": "mana", "cost": 20, "projectileSpeed": 20, "flags": ["hidden", "requiresFacing"], "effects": [ { "type": "schoolDamage", "min": 12, "max": 16, "perLevel": 2.5 } ] },
+    { "id": 934, "name": "Hex of Rot", "icon": 906, "description": "A coven curse: nature damage every 3 seconds for 15 seconds.", "school": "nature", "target": "enemy", "rangeMax": 30, "gcdMs": 0, "flags": ["hidden", "harmfulAura"], "effects": [ { "type": "applyAura" } ], "aura": { "durationMs": 15000, "tickMs": 3000, "effects": [ { "type": "periodicDamage", "amount": 6, "perLevel": 1 } ] } },
+    { "id": 935, "name": "Bridge Stomp", "icon": 902, "description": "Raises both fists and stomps the planks: physical damage to everyone within 8 meters, slowing them by 40% for 4 seconds. Step back while he winds up.", "school": "physical", "target": "none", "rangeMax": 0, "castTimeMs": 2000, "gcdMs": 0, "flags": ["hidden", "harmfulAura"], "effects": [ { "type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 8, "min": 30, "max": 40, "perLevel": 2.5 }, { "type": "applyAura", "targets": "enemiesNearCaster", "radius": 8 } ], "aura": { "durationMs": 4000, "effects": [ { "type": "modSpeed", "amount": -40 } ] } },
+    { "id": 936, "name": "Rot Nova", "icon": 906, "description": "The marsh answers her: a wave of rot bursts out to 14 meters. Get out of reach while she gathers it.", "school": "nature", "target": "none", "rangeMax": 0, "castTimeMs": 3000, "gcdMs": 0, "flags": ["hidden"], "effects": [ { "type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 14, "min": 45, "max": 60, "perLevel": 3.5 } ] },
+    { "id": 937, "name": "Swamp Rot", "icon": 904, "description": "Festering marsh water in the wound: nature damage every 3 seconds for 12 seconds. Stacks 3 times.", "school": "nature", "target": "enemy", "rangeMax": 6, "gcdMs": 0, "flags": ["hidden", "harmfulAura"], "effects": [ { "type": "applyAura" } ], "aura": { "durationMs": 12000, "tickMs": 3000, "maxStacks": 3, "effects": [ { "type": "periodicDamage", "amount": 4, "perLevel": 0.8 } ] } },
+    { "id": 938, "name": "Mire Grasp", "icon": 908, "description": "Roots of black water close round the target's legs: nature damage, slowed by 70% for 4 seconds.", "school": "nature", "target": "enemy", "rangeMax": 30, "castTimeMs": 1500, "gcdMs": 0, "flags": ["hidden", "harmfulAura", "requiresFacing"], "effects": [ { "type": "schoolDamage", "min": 14, "max": 18, "perLevel": 2 }, { "type": "applyAura" } ], "aura": { "durationMs": 4000, "effects": [ { "type": "modSpeed", "amount": -70 } ] } }
   ]
 }

@@ -324,6 +324,85 @@ public class ProtocolTests
     }
 
     [Fact]
+    public void Biomes_and_discoveries_roundtrip()
+    {
+        var data = new GameData();
+        var marsh = new BiomeInfo { Id = "rotwood_marsh", Name = "Rotwood Marsh", Description = "Räksmörgås in the reeds.", MinLevel = 10, MaxLevel = 20, Live = true, Next = "amberfall_highlands" };
+        marsh.MapIds.Add(2);
+        marsh.Hubs.Add(new BiomeHubInfo { Name = "Reedwatch", MapId = 2, X = -150, Z = -50 });
+        marsh.Links.Add(new TravelLinkInfo { Id = "rotwood_west", Name = "The Causeway", MapId = 2, X = -352, Z = -20, Radius = 7, ToBiome = "greenwood_valley", Open = true });
+        marsh.Links.Add(new TravelLinkInfo { Id = "rotwood_east", Name = "Amberfall Road", MapId = 2, X = 360, Z = 40, Radius = 6, ToBiome = "amberfall_highlands", Open = false });
+        data.Biomes.Add(marsh);
+        data.Biomes.Add(new BiomeInfo { Id = "shattered_realm", Name = "The Shattered Realm", MinLevel = 90, MaxLevel = 100 });
+        var copy = Roundtrip(data);
+        Assert.Equal(2, copy.Biomes.Count);
+        var b = copy.Biomes[0];
+        Assert.Equal(("rotwood_marsh", "Rotwood Marsh", "Räksmörgås in the reeds.", (byte)10, (byte)20, true, "amberfall_highlands"),
+            (b.Id, b.Name, b.Description, b.MinLevel, b.MaxLevel, b.Live, b.Next));
+        Assert.True(b.HasMap(2));
+        Assert.Equal(("Reedwatch", (ushort)2, -150f, -50f), (b.Hubs[0].Name, b.Hubs[0].MapId, b.Hubs[0].X, b.Hubs[0].Z));
+        Assert.Equal(("rotwood_east", 360f, 6f, "amberfall_highlands", false), (b.Links[1].Id, b.Links[1].X, b.Links[1].Radius, b.Links[1].ToBiome, b.Links[1].Open));
+        Assert.True(b.Links[0].Open);
+        Assert.False(copy.Biomes[1].Live);
+        Assert.Empty(copy.Biomes[1].MapIds);
+
+        var discoveries = new Discoveries { NewBiome = "rotwood_marsh" };
+        discoveries.Biomes.AddRange(new[] { "greenwood_valley", "rotwood_marsh" });
+        var read = Roundtrip(discoveries);
+        Assert.Equal(new[] { "greenwood_valley", "rotwood_marsh" }, read.Biomes);
+        Assert.Equal("rotwood_marsh", read.NewBiome);
+    }
+
+    [Fact]
+    public void Pet_messages_roundtrip_and_units_carry_their_owner()
+    {
+        var command = Roundtrip(new PetCommand { Action = PetAction.Cast, Target = EntityGuid.Create(EntityType.Creature, 12), SpellId = 920 });
+        Assert.Equal(PetAction.Cast, command.Action);
+        Assert.Equal(EntityGuid.Create(EntityType.Creature, 12), command.Target);
+        Assert.Equal(920u, command.SpellId);
+
+        var state = new PetState
+        {
+            Pet = EntityGuid.Create(EntityType.Creature, 99), CreatureId = 40, SummonSpellId = 401,
+            Order = PetOrder.Stay, Reaction = PetReaction.Aggressive,
+        };
+        state.Abilities.Add(new PetAbilityState { SpellId = 920, Autocast = true, CooldownMs = 0 });
+        state.Abilities.Add(new PetAbilityState { SpellId = 921, Autocast = false, CooldownMs = 4500 });
+        var copy = Roundtrip(state);
+        Assert.True(copy.HasPet);
+        Assert.Equal(state.Pet, copy.Pet);
+        Assert.Equal(40, copy.CreatureId);
+        Assert.Equal(401u, copy.SummonSpellId);
+        Assert.Equal(PetOrder.Stay, copy.Order);
+        Assert.Equal(PetReaction.Aggressive, copy.Reaction);
+        Assert.Equal(2, copy.Abilities.Count);
+        Assert.Equal((921u, false, 4500), (copy.Abilities[1].SpellId, copy.Abilities[1].Autocast, copy.Abilities[1].CooldownMs));
+        Assert.False(Roundtrip(new PetState()).HasPet);
+
+        var values = new UnitValues { Owner = EntityGuid.Create(EntityType.Player, 7) };
+        var writer = new PacketWriter(8);
+        values.Write(writer, UnitFieldMask.Owner);
+        var reader = new PacketReader(writer.AsSpan());
+        var read = new UnitValues();
+        read.Read(ref reader, UnitFieldMask.Owner);
+        Assert.Equal(values.Owner, read.Owner);
+        Assert.True((UnitFieldMask.All & UnitFieldMask.Owner) != 0);
+    }
+
+    [Fact]
+    public void Pet_command_rejects_unknown_actions()
+    {
+        var writer = new PacketWriter(8);
+        Packet.Encode(writer, new PetCommand { Action = (PetAction)200 });
+        Assert.Throws<PacketException>(() =>
+        {
+            var reader = new PacketReader(writer.AsSpan());
+            Packet.ReadOpcode(ref reader);
+            new PetCommand().Read(ref reader);
+        });
+    }
+
+    [Fact]
     public void Gm_messages_roundtrip()
     {
         var command = new GmCommand { RequestId = 77, CommandId = GmCommands.AddItem };

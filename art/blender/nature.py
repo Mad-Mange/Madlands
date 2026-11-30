@@ -492,9 +492,69 @@ def stump():
     return mb.finish()
 
 
+def tree_marsh(seed):
+    """
+    A tree of Rotwood Marsh: a dark, leaning trunk lifted on arching stilt roots that reach down into the water, a
+    flat and ragged olive crown, and grey-green moss hanging in strands from the limbs.
+    """
+    def build():
+        rng = random.Random(seed)
+        m = mats()
+        bark = lp.material("MarshBark", "#3f3a2e")
+        bark_wet = lp.material("MarshBarkWet", "#2c2a22")
+        leaves = lp.material("MarshLeaves", "#4a5a2a")
+        light = lp.material("MarshLeavesLight", "#6b7a3a")
+        dark = lp.material("MarshLeavesDark", "#2f3a1c")
+        moss = lp.material("HangingMoss", "#7c8a52")
+        mb = lp.MeshBuilder("TreeMarsh%d" % seed)
+        h = rng.uniform(5.0, 6.0)
+        lean = (rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6))
+        trunk = [Vector((lean[0] * t * t, lean[1] * t * t, 1.1 + (h - 1.1) * t)) for t in (0.0, 0.3, 0.65, 1.0)]
+        parts = [sc.chain(trunk, [0.34, 0.27, 0.21, 0.15])]
+        # Stilt roots: out from the trunk's foot, arching over and down into the water.
+        count = rng.randint(6, 8)
+        for i in range(count):
+            a = 2 * math.pi * i / count + rng.uniform(-0.25, 0.25)
+            c, s = math.cos(a), math.sin(a)
+            out = rng.uniform(1.7, 2.4)
+            parts.append(sc.chain([(c * 0.2, s * 0.2, 1.6), (c * out * 0.45, s * out * 0.45, 1.55), (c * out * 0.85, s * out * 0.85, 0.35),
+                                   (c * out, s * out, -0.45)], [0.15, 0.11, 0.085, 0.07]))
+        # A few limbs drooping out of the upper trunk.
+        tips = []
+        for i in range(4):
+            a = 2 * math.pi * i / 4 + rng.uniform(-0.4, 0.4)
+            start = _along(trunk, h * rng.uniform(0.62, 0.85))
+            reach = rng.uniform(1.6, 2.3)
+            tip = start + Vector((math.cos(a) * reach, math.sin(a) * reach, rng.uniform(-0.1, 0.5)))
+            parts.append(sc.chain([start, (start + tip) / 2 + Vector((0, 0, 0.35)), tip], [0.12, 0.09, 0.06]))
+            tips.append(tip)
+        wood = _above(sc.lumpy(sc.union(*parts, k=0.12), 0.025, 0.45, seed), -0.5)
+        carved(mb, wood, (-3.0, -3.0, -0.6), (3.0, 3.0, h + 0.8), 0.05, 520,
+               lambda c, n: bark_wet if c.z < 0.6 else bark)
+        # The crown: flat, ragged lobes over the limbs' tips and the top.
+        top = trunk[-1]
+        lobes = [sc.ellipsoid((top.x, top.y, h + 0.5), (1.6, 1.6, 0.6))]
+        lobes += [sc.ellipsoid(t + Vector((0, 0, 0.35)), (r, r, r * 0.5)) for t, r in ((t, rng.uniform(0.9, 1.2)) for t in tips)]
+        crown = sc.lumpy(sc.union(*lobes, k=0.25), 0.14, 0.8, seed + 1)
+
+        def paint(c, n):
+            shade = n.z + 0.4 * (c.z - h - 0.3)
+            return light if shade > 0.7 else dark if shade < -0.2 else leaves
+        carved(mb, crown, (top.x - 4.0, top.y - 4.0, h - 0.8), (top.x + 4.0, top.y + 4.0, h + 1.6), 0.1, 420, paint)
+        # Moss hanging in strands under the limbs and the crown.
+        for tip in tips:
+            for k in range(3):
+                base = tip + Vector((rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6), -0.05))
+                drop = rng.uniform(1.0, 1.9)
+                mb.tube([(base, 0.07), (base + Vector((0.05, 0.03, -drop * 0.5)), 0.05), (base + Vector((0.08, 0.05, -drop)), 0.015)], moss, sides=4)
+        return mb.finish()
+    return build
+
+
 PROPS = {
     "TreeOak1": tree_oak(1), "TreeOak2": tree_oak(2), "TreePine1": tree_pine(1), "TreePine2": tree_pine(2),
     "TreeDead": tree_dead, "Bush1": bush(1), "Bush2": bush(2),
     "Rock1": rock(1, 1.0, 220), "Rock2": rock(2, 1.4, 260, leaning=True), "Boulder": rock(3, 3.2, 460),
+    "TreeMarsh1": tree_marsh(1), "TreeMarsh2": tree_marsh(2),
     "Reeds": reeds, "Mushrooms": mushrooms, "GlowcapMushrooms": lambda: mushrooms(glow=True), "Log": log, "Stump": stump,
 }

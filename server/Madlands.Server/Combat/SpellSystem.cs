@@ -118,6 +118,8 @@ public sealed class SpellSystem
             case SpellTarget.Friend:
                 var friend = _map.FindUnit(targetGuid);
                 return friend is not null && friend.IsAlive && _map.IsFriendly(caster, friend) ? friend : caster;
+            case SpellTarget.Pet:
+                return caster is Player { Pet: { } pet } ? pet : null;
             default:
                 return _map.FindUnit(targetGuid);
         }
@@ -138,6 +140,7 @@ public sealed class SpellSystem
         }
         if (!god && spell.Cost > 0 && (caster.PowerType != spell.PowerType || caster.Power < spell.Cost)) return CastResult.NoPower;
 
+        if (spell.Target == SpellTarget.Pet && (target is null || target.IsDead || target.Map != _map)) return CastResult.NoPet;
         if (spell.Target == SpellTarget.Enemy)
         {
             if (target is null) return CastResult.NoTarget;
@@ -146,7 +149,7 @@ public sealed class SpellSystem
         }
         // Auto-attack may start at any distance (like WoW): the swings check range and facing themselves.
         if (spell.Has(SpellFlags.AutoAttack)) return CastResult.Success;
-        if (target is not null && target != caster && spell.Target is SpellTarget.Enemy or SpellTarget.Friend)
+        if (target is not null && target != caster && spell.Target is SpellTarget.Enemy or SpellTarget.Friend or SpellTarget.Pet)
         {
             bool melee = spell.RangeMax <= GameConstants.MeleeRange;
             float leeway = melee ? CombatSystem.MeleeLeeway : starting ? 0f : FinishRangeLeeway;
@@ -298,6 +301,16 @@ public sealed class SpellSystem
             case SpellEffectType.Energize:
                 if (target.PowerType == effect.Power)
                     target.Power += Math.Max(0, (int)MathF.Round(Combat.RandomRange(effect.Min, effect.Max) + effect.PerLevel * levelsAbove1));
+                break;
+            case SpellEffectType.SummonCompanion:
+                if (caster is Player owner && target == owner) _map.Companions.Summon(owner, effect.Creature, spell.Id, now);
+                break;
+            case SpellEffectType.HealthToPower:
+                if (target.PowerType == effect.Power)
+                {
+                    int wanted = (int)MathF.Round(Combat.RandomRange(effect.Min, effect.Max) + effect.PerLevel * levelsAbove1);
+                    target.Power += Combat.LoseHealth(target, wanted, spell.Id, spell.School, now);
+                }
                 break;
         }
     }

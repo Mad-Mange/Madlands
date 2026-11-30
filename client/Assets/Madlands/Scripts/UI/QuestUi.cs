@@ -349,7 +349,8 @@ namespace Madlands.Client
         private void RefreshTracker()
         {
             _tracker.Clear();
-            _tracker.style.display = _client.Quests.Active.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            // A class, not an inline style: the interface editor shows the empty tracker so it can be moved.
+            _tracker.EnableInClassList("hidden", _client.Quests.Active.Count == 0);
             foreach (var quest in _client.Quests.Active)
             {
                 var info = _client.Data.GetQuest(quest.QuestId);

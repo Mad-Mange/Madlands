@@ -176,6 +176,26 @@
     { "id": 1290, "name": "Slagborn Cleaver", "icon": 1290, "displayId": 2010, "quality": "rare", "class": "weapon", "slot": "twoHand", "requiredLevel": 10, "sellPrice": 350, "weapon": { "minDamage": 24, "maxDamage": 38, "speedMs": 3400 }, "stats": { "strength": 6, "stamina": 4 }, "description": "The edge never quite cools." },
     { "id": 1291, "name": "Cinderplate Pauldrons", "icon": 1291, "displayId": 3604, "quality": "rare", "class": "armor", "slot": "shoulders", "requiredLevel": 10, "sellPrice": 300, "stats": { "armor": 60, "strength": 4, "stamina": 5 } },
     { "id": 1292, "name": "Bonecrown Hood", "icon": 1292, "displayId": 3504, "quality": "rare", "class": "armor", "slot": "head", "requiredLevel": 10, "sellPrice": 300, "stats": { "armor": 24, "intellect": 6, "spirit": 4, "spellPower": 6 }, "description": "Cut from a skull on his belt. It still remembers the beast." },
-    { "id": 2014, "name": "Slagborn Ember", "icon": 2014, "quality": "common", "class": "tradeGoods", "stackSize": 5, "sellPrice": 140, "description": "Warm enough to light a pipe for a year." }
+    { "id": 2014, "name": "Slagborn Ember", "icon": 2014, "quality": "common", "class": "tradeGoods", "stackSize": 5, "sellPrice": 140, "description": "Warm enough to light a pipe for a year." },
+    { "id": 2015, "name": "Leech Slime", "icon": 2001, "quality": "poor", "class": "junk", "stackSize": 10, "sellPrice": 22 },
+    { "id": 2016, "name": "Bog Spider Silk", "icon": 2008, "quality": "common", "class": "tradeGoods", "stackSize": 10, "sellPrice": 30 },
+    { "id": 2017, "name": "Drowned Locket", "icon": 2010, "quality": "poor", "class": "junk", "stackSize": 5, "sellPrice": 40, "description": "Green with rot. The picture inside is gone." },
+    { "id": 2018, "name": "Coven Charm", "icon": 2004, "quality": "poor", "class": "junk", "stackSize": 5, "sellPrice": 45 },
+    { "id": 3010, "name": "Tainted Water Sample", "icon": 3005, "quality": "common", "class": "quest", "stackSize": 3, "description": "It is warm, and it should not be." },
+    { "id": 3011, "name": "Bog Spider Venom Sac", "icon": 3006, "quality": "common", "class": "quest", "stackSize": 10 },
+    { "id": 3012, "name": "Coven Sigil", "icon": 3008, "quality": "common", "class": "quest", "stackSize": 1, "description": "A bone disc carved with an eye that is not quite closed." },
+    { "id": 1310, "name": "Reedwatch Waders", "icon": 1241, "displayId": 3103, "quality": "uncommon", "class": "armor", "slot": "legs", "requiredLevel": 10, "sellPrice": 120, "stats": { "armor": 30, "stamina": 4, "agility": 3 } },
+    { "id": 1311, "name": "Herbalist's Satchel", "icon": 5003, "quality": "uncommon", "class": "container", "slot": "bag", "bagSlots": 12, "sellPrice": 150, "description": "It smells of mint, which is a mercy out here." },
+    { "id": 1312, "name": "Leechguard Gloves", "icon": 1250, "displayId": 3304, "quality": "uncommon", "class": "armor", "slot": "hands", "requiredLevel": 11, "sellPrice": 130, "stats": { "armor": 34, "stamina": 3, "strength": 3 } },
+    { "id": 1313, "name": "Silkweave Cord", "icon": 1262, "displayId": 3403, "quality": "uncommon", "class": "armor", "slot": "waist", "requiredLevel": 12, "sellPrice": 140, "stats": { "armor": 18, "intellect": 4, "spirit": 3 } },
+    { "id": 1314, "name": "Grovewarden Mantle", "icon": 1272, "displayId": 3603, "quality": "uncommon", "class": "armor", "slot": "shoulders", "requiredLevel": 13, "sellPrice": 160, "stats": { "armor": 36, "stamina": 5, "spirit": 3 } },
+    { "id": 1315, "name": "Mirecross Signet", "icon": 1264, "quality": "uncommon", "class": "armor", "slot": "finger", "requiredLevel": 13, "sellPrice": 170, "stats": { "strength": 3, "agility": 3, "stamina": 3 } },
+    { "id": 1316, "name": "Bridgewarden's Maul", "icon": 1260, "displayId": 2004, "quality": "rare", "class": "weapon", "slot": "mainHand", "requiredLevel": 14, "sellPrice": 420, "weapon": { "minDamage": 22, "maxDamage": 36, "speedMs": 2600 }, "stats": { "strength": 5, "stamina": 4 } },
+    { "id": 1317, "name": "Troll-Hide Vest", "icon": 1242, "displayId": 3008, "quality": "rare", "class": "armor", "slot": "chest", "requiredLevel": 14, "sellPrice": 400, "stats": { "armor": 160, "stamina": 6, "strength": 4 } },
+    { "id": 1320, "name": "Rotmaw's Gnarled Staff", "icon": 1244, "displayId": 2002, "quality": "rare", "class": "weapon", "slot": "twoHand", "requiredLevel": 15, "sellPrice": 520, "weapon": { "minDamage": 30, "maxDamage": 45, "speedMs": 3200 }, "stats": { "intellect": 9, "spirit": 5, "spellPower": 11 } },
+    { "id": 1321, "name": "Coven-Breaker Blade", "icon": 1252, "displayId": 2001, "quality": "rare", "class": "weapon", "slot": "mainHand", "requiredLevel": 15, "sellPrice": 520, "weapon": { "minDamage": 24, "maxDamage": 40, "speedMs": 2400 }, "stats": { "strength": 5, "agility": 4, "stamina": 4 } },
+    { "id": 1322, "name": "Bogwood Bulwark", "icon": 1282, "displayId": 2012, "quality": "rare", "class": "armor", "slot": "offHand", "requiredLevel": 15, "sellPrice": 500, "stats": { "armor": 180, "stamina": 7, "spirit": 3 } },
+    { "id": 1323, "name": "Eye of the Sunken Coven", "icon": 1283, "quality": "rare", "class": "armor", "slot": "trinket", "requiredLevel": 15, "sellPrice": 540, "stats": { "stamina": 6, "spellPower": 9 }, "description": "It is not quite closed either." },
+    { "id": 1324, "name": "Bloatback's Gullet Ring", "icon": 1254, "quality": "rare", "class": "armor", "slot": "finger", "requiredLevel": 13, "sellPrice": 300, "stats": { "stamina": 6, "spirit": 4 } }
   ]
 }

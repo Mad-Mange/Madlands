@@ -52,15 +52,26 @@ public sealed class CreatureAI
     }
 
     public State Current { get; private set; } = State.Idle;
-    public bool IsFighting => Current == State.Combat;
+    /// <summary>Fighting (a companion: it has a target).</summary>
+    public bool IsFighting => _c.Companion?.IsFighting ?? Current == State.Combat;
     public Unit? Target => _target;
 
     private MapInstance Map => _c.Map!;
 
     public void Update(long now)
     {
+        if (_c.Companion is { } companion)
+        {
+            companion.Update(now);
+            return;
+        }
         if (_c.Map is null || now < _nextThinkMs) return;
         _nextThinkMs = now + ThinkIntervalMs;
+        if (_c.IsFleeing && Current != State.Dead)
+        {
+            UpdateFleeing(now);
+            return;
+        }
         switch (Current)
         {
             case State.Idle:
@@ -121,10 +132,10 @@ public sealed class CreatureAI
 
     // ------------------------------------------------------------------ combat
 
-    /// <summary>Something hit us or put us on alert (threat was added).</summary>
+    /// <summary>Something hit us or put us on alert (threat was added). Companions decide for themselves.</summary>
     public void OnAttacked(Unit attacker, long now)
     {
-        if (Current is State.Dead or State.Evading || _c.IsDummy) return;
+        if (Current is State.Dead or State.Evading || _c.IsDummy || _c.Companion is not null) return;
         if (Current == State.Idle)
         {
             Current = State.Combat;
@@ -178,7 +189,8 @@ public sealed class CreatureAI
 
         if (distance > wanted || !canSee)
         {
-            ChaseTarget(now);
+            // In sight: stop as soon as it is close enough, wherever the target runs meanwhile.
+            ChaseTarget(now, canSee ? wanted : 0f);
             if (_unreachableSinceMs >= 0 && now - _unreachableSinceMs > UnreachableTimeoutMs)
             {
                 Evade(now);
@@ -202,13 +214,13 @@ public sealed class CreatureAI
         }
     }
 
-    private void ChaseTarget(long now)
+    private void ChaseTarget(long now, float stopWithin)
     {
         if (_c.IsImmobile) return;
         var goal = _target!.Position;
         bool repath = !_c.Mover.IsMoving || Vec3.HorizontalDistance(_c.Mover.Destination, goal) > RepathDistance;
         if (!repath) return;
-        var result = _c.Mover.MoveTo(goal, walk: false, now);
+        var result = _c.Mover.MoveTo(goal, walk: false, now, stopWithin > 0f ? _target : null, stopWithin);
         if (result == PathResult.Complete) _unreachableSinceMs = -1;
         else if (_unreachableSinceMs < 0) _unreachableSinceMs = now;
     }
@@ -236,6 +248,28 @@ public sealed class CreatureAI
             }
             return cs;
         }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ fear
+
+    /// <summary>Feared: no attacks, no spells; runs from whoever cast the fear, a new stretch whenever the last one ends.</summary>
+    private void UpdateFleeing(long now)
+    {
+        if (_c.AttackTarget is not null) Map.Combat.StopAutoAttack(_c);
+        if (_c.Mover.IsMoving || _c.IsImmobile) return;
+        var source = FearSource();
+        var away = source is null ? Vec3.Zero : (_c.Position - source.Position).Horizontal;
+        float yaw = away.HorizontalLengthSquared > 0.01f ? MathUtil.DirectionToYaw(away.X, away.Z) : Map.Random.NextSingle() * 2f * MathF.PI;
+        yaw += (Map.Random.NextSingle() - 0.5f) * MathF.PI / 2f;
+        var goal = _c.Position + MathUtil.YawToDirection(yaw) * Map.Random.Next(8, 13);
+        _c.Mover.MoveTo(goal, walk: false, now);
+    }
+
+    private Unit? FearSource()
+    {
+        foreach (var aura in _c.Auras)
+            if (aura.Has(AuraEffectType.Fear)) return Map.FindUnit(aura.Caster);
         return null;
     }
 

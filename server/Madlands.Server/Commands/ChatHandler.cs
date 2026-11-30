@@ -27,7 +27,7 @@ public sealed class ChatHandler
         _gm = gm;
         Add("help", "[command]", "Lists the commands, or explains one.", Help);
         Add("gps", "", "Shows where you are.", Gps);
-        Add("tele", "<x> <z> | spawn | <player>", "Teleports you.", Tele);
+        Add("tele", "<x> <z> | <map> <x> <z> | spawn | <player>", "Teleports you (to another map too).", Tele);
         Add("spawn", "<creature id or name> [count]", "Spawns creatures in front of you (they do not respawn).", Spawn);
         Add("level", "<level>", "Sets the level of your target player, or yours.", Level);
         Add("xp", "<amount>", "Gives you experience.", Xp);
@@ -141,6 +141,22 @@ public sealed class ChatHandler
             if (other is null || other.Map != map) return $"No player '{args[0]}' on this map.";
             map.Teleport(player, other.Position, other.Yaw, now);
             return $"Teleported to {other.Name}.";
+        }
+        if (args.Length == 3)
+        {
+            // Another map (docs/Biomes): the move happens at the end of the tick, like walking through a travel link.
+            int mapId = ParseInt(args[0]);
+            float tx = ParseFloat(args[1]), tz = ParseFloat(args[2]);
+            var target = _server.World.GetInstance((ushort)Math.Clamp(mapId, 0, ushort.MaxValue), WorldManager.OpenWorldInstance);
+            if (target is null) return $"There is no map {mapId}.";
+            if (!target.HeightMap.Contains(tx, tz)) return "That is outside the map.";
+            if (target == map)
+            {
+                map.Teleport(player, new Vec3(tx, map.GroundHeight(tx, tz), tz), player.Yaw, now);
+                return string.Format(CultureInfo.InvariantCulture, "Teleported to {0:0.0}, {1:0.0}.", tx, tz);
+            }
+            player.PendingTransfer = new MapTransfer(target.MapId, new Vec3(tx, 0f, tz), player.Yaw);
+            return string.Format(CultureInfo.InvariantCulture, "Travelling to map {0} '{1}', {2:0.0}, {3:0.0}.", target.MapId, target.Map.Definition.Name, tx, tz);
         }
         if (args.Length != 2) throw new FormatException();
         float x = ParseFloat(args[0]), z = ParseFloat(args[1]);

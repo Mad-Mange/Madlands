@@ -20,6 +20,8 @@ public sealed class CreatureMover
     private int _next;
     private bool _walking;
     private long _lastSentMs;
+    private Unit? _stopNear;
+    private float _stopWithin;
 
     public CreatureMover(Creature creature)
     {
@@ -30,11 +32,20 @@ public sealed class CreatureMover
     /// <summary>Where the current path ends.</summary>
     public Vec3 Destination => _path.Count > 0 ? _path[^1] : _creature.Position;
     public PathResult LastPathResult { get; private set; } = PathResult.Complete;
+    /// <summary>Extra speed on top of the template's (a companion catching up with its owner).</summary>
+    public float SpeedFactor { get; set; } = 1f;
 
-    /// <summary>Starts moving toward <paramref name="destination"/> along the navmesh (straight line if there is none).</summary>
-    public PathResult MoveTo(Vec3 destination, bool walk, long now)
+    /// <summary>
+    /// Starts moving toward <paramref name="destination"/> along the navmesh (straight line if there is none). With
+    /// <paramref name="stopNear"/> the creature stops the moment it is <paramref name="stopWithin"/> from that unit, checked
+    /// every tick: a melee creature closing in on a player who runs at it stops in front of them, not under their feet
+    /// (the AI only looks again a few ticks later).
+    /// </summary>
+    public PathResult MoveTo(Vec3 destination, bool walk, long now, Unit? stopNear = null, float stopWithin = 0f)
     {
         var map = _creature.Map!;
+        _stopNear = stopNear;
+        _stopWithin = stopWithin;
         _path.Clear();
         var result = map.Nav.FindPath(_creature.Position, destination, _path);
         if (result == PathResult.None)
@@ -81,7 +92,7 @@ public sealed class CreatureMover
             return;
         }
 
-        float speed = (_walking ? _creature.Template.WalkSpeed : _creature.Template.RunSpeed) * _creature.SpeedMultiplier;
+        float speed = (_walking ? _creature.Template.WalkSpeed : _creature.Template.RunSpeed) * _creature.SpeedMultiplier * SpeedFactor;
         float remaining = speed * dt;
         var position = _creature.Position;
         int segmentBefore = _next;
@@ -104,6 +115,11 @@ public sealed class CreatureMover
         }
 
         var map = _creature.Map!;
+        if (_stopNear is { IsDead: false } near && _stopNear.Map == map && Vec3.HorizontalDistance(position, near.Position) <= _stopWithin)
+        {
+            _path.Clear();
+            _next = 0;
+        }
         _creature.Movement.Position = position.WithY(map.GroundHeight(position.X, position.Z));
         map.OnMoved(_creature);
         bool turned = _next != segmentBefore;
@@ -122,7 +138,7 @@ public sealed class CreatureMover
         if (IsMoving)
         {
             var dir = (_path[_next] - _creature.Position).Horizontal.Normalized;
-            float speed = (_walking ? _creature.Template.WalkSpeed : _creature.Template.RunSpeed) * _creature.SpeedMultiplier;
+            float speed = (_walking ? _creature.Template.WalkSpeed : _creature.Template.RunSpeed) * _creature.SpeedMultiplier * SpeedFactor;
             m.Velocity = dir * speed;
             if (dir.HorizontalLengthSquared > 0f) m.Yaw = MathUtil.DirectionToYaw(dir.X, dir.Z);
             m.Flags = MovementFlags.Forward | (_walking ? MovementFlags.Walking : MovementFlags.None);

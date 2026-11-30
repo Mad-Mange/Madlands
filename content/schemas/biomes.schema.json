@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://madlands.local/schemas/biomes.schema.json",
+  "title": "Biomes: the world's regions and the roads between them (content/biomes.json, docs/Biomes)",
+  "type": "object",
+  "required": ["biomes"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "biomes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/biome" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]{1,32}$", "description": "Stable: stored on characters, never renamed." },
+    "biome": {
+      "type": "object",
+      "required": ["id", "name", "minLevel", "maxLevel", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "description": "One line for the world map." },
+        "minLevel": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "maxLevel": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Live biomes must fit the level cap (levels.json)." },
+        "status": { "enum": ["planned", "live"], "description": "Planned biomes are metadata only: greyed out on the world map, never enterable." },
+        "maps": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "description": "The maps it is made of (live only); every map belongs to exactly one live biome." },
+        "hubs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "map", "x", "z"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "map": { "type": "integer", "minimum": 1 },
+              "x": { "type": "number" },
+              "z": { "type": "number" }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/link" }
+        },
+        "next": { "$ref": "#/$defs/id", "description": "The next biome along the main progression path." },
+        "discoveryXp": { "type": "integer", "minimum": 0, "description": "Experience for the first visit (once per character)." }
+      }
+    },
+    "link": {
+      "type": "object",
+      "description": "Walking into the circle on 'map' takes the character to (toX, toZ) on 'toMap'. A link into a planned biome is a closed road and names no map.",
+      "required": ["id", "name", "map", "x", "z", "toBiome"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "map": { "type": "integer", "minimum": 1 },
+        "x": { "type": "number" },
+        "z": { "type": "number" },
+        "radius": { "type": "number", "minimum": 1, "maximum": 30, "default": 6 },
+        "toBiome": { "$ref": "#/$defs/id" },
+        "toMap": { "type": "integer", "minimum": 0 },
+        "toX": { "type": "number" },
+        "toZ": { "type": "number" },
+        "toYawDegrees": { "type": "number" }
+      }
+    }
+  }
+}

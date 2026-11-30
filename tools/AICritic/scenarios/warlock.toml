@@ -1,0 +1,62 @@
+# The Warlock and its Ember Imp (docs/Warlock): summoning, the pet bar, orders and reactions, and the Warlock's spells.
+name = "warlock"
+description = "Play a Warlock: summon the Ember Imp, order it about from the pet bar and fight Dusk Wolves together."
+goal = """Play a level 5 Warlock in the Greywood. Summon the Ember Imp (action button 3, a five-second cast) and look at the
+pet bar under the player frame: the imp's portrait, name, level and health, the orders Attack, Follow, Stay and Defend,
+the reactions Passive, Defensive and Aggressive, its Firebolt (autocast on) and Dismiss. Target a Dusk Wolf and send the
+imp at it with pet_command attack, then fight with Shadow Bolt (button 2), Soul Rot (button 4) and Drain Life (button 6).
+Try Stay and Follow, Passive and Aggressive, and dismiss the imp at the end. Judge whether the imp follows its owner,
+attacks what it is told to from a distance (it is a ranged pet), stops when told to follow, and whether the pet bar
+always shows the right state. The Warlock and the imp use placeholder models for now (the shardmage's model with a teal
+light; a small mireling with an ember over its head): judge their behaviour, not their art."""
+class = "warlock"
+setup = [".level 5"]
+start = "greywood"
+max_actions = 16
+
+[[script]]
+action = "cast"
+slot = 3
+[[script]]
+action = "wait"
+seconds = 5
+[[script]]
+action = "target"
+name = "Dusk Wolf"
+[[script]]
+action = "pet_command"
+order = "attack"
+[[script]]
+action = "wait"
+seconds = 3
+[[script]]
+action = "cast"
+slot = 2
+[[script]]
+action = "cast"
+slot = 4
+[[script]]
+action = "attack"
+seconds = 5
+[[script]]
+action = "pet_command"
+order = "stay"
+[[script]]
+action = "move"
+direction = "backward"
+seconds = 2
+[[script]]
+action = "pet_command"
+order = "follow"
+[[script]]
+action = "wait"
+seconds = 2
+[[script]]
+action = "pet_command"
+order = "aggressive"
+[[script]]
+action = "wait"
+seconds = 3
+[[script]]
+action = "pet_command"
+order = "dismiss"

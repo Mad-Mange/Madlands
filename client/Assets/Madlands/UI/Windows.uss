@@ -952,8 +952,73 @@
 .window.worldmap {
     left: 50%;
     top: 50px;
-    width: 830px;
-    margin-left: -415px;
+    width: 1110px;
+    margin-left: -555px;
+}
+
+/* The map and, beside it, the world's regions (MapUi.RefreshRegions, docs/Biomes). */
+.worldmap-row {
+    flex-direction: row;
+}
+
+.worldmap-regions {
+    width: 270px;
+    margin-left: 10px;
+}
+
+.worldmap-regions-title {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(233, 196, 106);
+    margin-bottom: 4px;
+}
+
+.region-entry {
+    padding: 3px 6px;
+    margin-bottom: 3px;
+    border-radius: 3px;
+    background-color: rgb(24, 28, 40);
+}
+
+.region-top {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.region-name {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(236, 236, 240);
+}
+
+.region-levels {
+    font-size: 13px;
+    color: rgb(200, 200, 210);
+}
+
+.region-state {
+    font-size: 12px;
+    color: rgb(160, 166, 184);
+}
+
+.region-here {
+    background-color: rgb(58, 48, 22);
+    border-width: 1px;
+    border-color: rgb(233, 196, 106);
+}
+
+.region-here .region-state {
+    color: rgb(255, 214, 110);
+}
+
+.region-unknown .region-name {
+    color: rgb(170, 172, 182);
+}
+
+.region-planned .region-name,
+.region-planned .region-levels,
+.region-planned .region-state {
+    color: rgb(110, 112, 124);
 }
 
 .worldmap-view {
@@ -988,6 +1053,134 @@
     color: rgb(255, 214, 60);
     border-width: 1px;
     border-color: rgb(160, 120, 30);
+}
+
+/* Where a road leaves this map for another region (MapUi, docs/Biomes): a round sign with an arrow pointing the way
+   out. Gold: the road on to the next region; teal: other roads; grey: a road not open yet. */
+.map-exit {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    margin-top: -13px;
+    border-radius: 13px;
+    border-width: 2px;
+    border-color: rgb(16, 40, 40);
+    background-color: rgb(80, 200, 190);
+    align-items: center;
+    justify-content: center;
+}
+
+.map-exit.next {
+    width: 32px;
+    height: 32px;
+    margin-left: -16px;
+    margin-top: -16px;
+    border-radius: 16px;
+    border-color: rgb(90, 60, 10);
+    background-color: rgb(255, 210, 70);
+}
+
+.map-exit.closed {
+    border-color: rgb(40, 40, 46);
+    background-color: rgb(130, 130, 140);
+}
+
+.map-exit.next.closed {
+    border-color: rgb(255, 210, 70);
+}
+
+.map-exit-arrow {
+    width: 16px;
+    height: 16px;
+    -unity-background-image-tint-color: rgb(24, 20, 14);
+}
+
+.minimap .map-exit {
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    margin-top: -10px;
+    border-radius: 10px;
+}
+
+.minimap .map-exit .map-exit-arrow {
+    width: 12px;
+    height: 12px;
+}
+
+.map-exit-label {
+    white-space: normal;
+    color: rgb(150, 235, 225);
+}
+
+.map-exit-label.next {
+    color: rgb(255, 214, 60);
+    border-width: 1px;
+    border-color: rgb(160, 120, 30);
+}
+
+.map-exit-label.closed {
+    color: rgb(185, 186, 196);
+}
+
+/* The whole world (right-click on the map): the painted map of the Madlands, a badge under every region's name. */
+.worldmap-overview {
+    width: 1080px;
+    height: 810px;
+    border-width: 1px;
+    border-color: rgb(122, 98, 48);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.overview-badge {
+    position: absolute;
+    translate: -50% 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 9px;
+    border-width: 1px;
+    border-color: rgb(90, 96, 120);
+    background-color: rgb(24, 28, 40);
+}
+
+.overview-state {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(200, 204, 220);
+}
+
+.overview-badge.region-here {
+    padding: 2px 10px 2px 6px;
+    border-width: 2px;
+    border-color: rgb(255, 214, 110);
+    background-color: rgb(58, 48, 22);
+}
+
+.overview-badge.region-here .overview-state {
+    font-size: 15px;
+    color: rgb(255, 214, 110);
+}
+
+.overview-badge .map-arrow {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    margin: 0 5px 0 0;
+}
+
+.overview-badge.region-known .overview-state {
+    color: rgb(150, 225, 140);
+}
+
+.overview-badge.region-planned {
+    border-color: rgb(70, 70, 80);
+    background-color: rgb(30, 30, 34);
+}
+
+.overview-badge.region-planned .overview-state {
+    color: rgb(150, 152, 162);
 }
 
 /* GM teleport picking on the world map (developer menu). */

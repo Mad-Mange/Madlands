@@ -72,6 +72,9 @@ namespace Madlands.Client
         private SpellDrag _spellDrag;
         /// <summary>The player's arrangement of the action bar; null until a character is in the world.</summary>
         private ActionBarLayout _layout;
+        private PetBar _petBar;
+        private HudLayoutEditor _layoutEditor;
+        private RegionTracker _regions;
         private GameSounds _sounds;
         private Button _characterButton, _bagsButton, _questsButton, _spellsButton;
         private readonly Slot[] _slots = new Slot[SlotCount];
@@ -79,6 +82,7 @@ namespace Madlands.Client
         private readonly List<AuraIcon> _targetAuraIcons = new List<AuraIcon>();
         private float _errorUntil;
         private float _noticeUntil;
+        private bool _noticeBig;
         private float _playerCastFailedUntil;
         private bool _selfAurasDirty = true;
         private bool _targetAurasDirty = true;
@@ -96,6 +100,8 @@ namespace Madlands.Client
         public DeveloperMenu DeveloperMenu => _developer;
         /// <summary>The minimap and world map (the developer menu picks teleport points on it).</summary>
         public MapUi Map => _map;
+        /// <summary>The interface editor: move and resize the HUD frames (Esc menu, Edit interface).</summary>
+        public HudLayoutEditor LayoutEditor => _layoutEditor;
 
         private void Awake()
         {
@@ -165,6 +171,9 @@ namespace Madlands.Client
             _overlay.Clicked += (guid, use) => targeting.Select(guid, use);
             BuildWindows();
             BuildActionBar();
+            _petBar = new PetBar(_hud, () => Client, ShowTextTooltip, (id, anchor) => ShowTooltip(id, anchor, 1), HideTooltip, ShowError);
+            BuildLayoutEditor(r);
+            _regions = new RegionTracker(ShowNotice, ShowError);
             KeyBindings.Changed += RelabelKeys;
         }
 
@@ -176,6 +185,7 @@ namespace Madlands.Client
             _bagsButton.text = MicroText(Loc.T("micro.bags"), GameAction.ToggleBags);
             _questsButton.text = MicroText(Loc.T("micro.quests"), GameAction.ToggleQuestLog);
             _spellsButton.text = MicroText(Loc.T("micro.spellbook"), GameAction.ToggleSpellbook);
+            _petBar?.RelabelKeys();
         }
 
         private static string MicroText(string name, GameAction action)
@@ -211,6 +221,26 @@ namespace Madlands.Client
             bool openDeveloper = network.Settings != null && System.Array.IndexOf(network.Settings.OpenWindows, "gm") >= 0;
             _developer = new DeveloperMenu(Layer("developer"), Client, openDeveloper);
             _developer.MapPickRequested += () => _map.BeginPick((x, z, go) => _developer.SetCoordinates(x, z, go));
+        }
+
+        /// <summary>
+        /// Every frame the player may move and resize, under a stable id (the saved key: never rename one). The editor's
+        /// layer comes last, above everything.
+        /// </summary>
+        private void BuildLayoutEditor(VisualElement r)
+        {
+            _layoutEditor = new HudLayoutEditor(_hud, Layer("layout-editor"), network.Settings?.HudLayout);
+            _layoutEditor.Register("player", "layout.player", _playerFrame);
+            _layoutEditor.Register("pet", "layout.pet", _petBar.FrameElement);
+            _layoutEditor.Register("target", "layout.target", _targetFrame);
+            _layoutEditor.Register("buffs", "layout.auras", _playerAuras);
+            _layoutEditor.Register("minimap", "layout.minimap", _hud.Q(className: "minimap-frame"));
+            _layoutEditor.Register("tracker", "layout.tracker", _hud.Q(className: "quest-tracker"));
+            _layoutEditor.Register("chat", "layout.chat", r.Q("chat"));
+            _layoutEditor.Register("cast", "layout.cast", _playerCast);
+            _layoutEditor.Register("petbar", "layout.petBar", _petBar.BarElement);
+            _layoutEditor.Register("actionbar", "layout.actionBar", r.Q("bottom-bar"));
+            _layoutEditor.Register("micro", "layout.microMenu", _hud.Q(className: "micro-menu"));
         }
 
         private VisualElement Layer(string name)
@@ -249,8 +279,15 @@ namespace Madlands.Client
                 case "map":
                     if (!_map.WorldMapOpen) _map.ToggleWorldMap();
                     break;
+                case "world":
+                    if (!_map.WorldMapOpen) _map.ToggleWorldMap();
+                    _map.ZoomOut();
+                    break;
                 case "spellbook":
                     if (!_spellbook.IsOpen) _spellbook.Toggle();
+                    break;
+                case "layout":
+                    _layoutEditor.Begin();
                     break;
             }
         }
@@ -270,7 +307,13 @@ namespace Madlands.Client
                 if (guid == c.Target) _targetAurasDirty = true;
             };
             c.UnitChanged += OnUnitChanged;
-            network.EnteredWorld += () => _map.SetMap(FindAnyObjectByType<MapInfo>());
+            network.EnteredWorld += () =>
+            {
+                _map.SetMap(FindAnyObjectByType<MapInfo>());
+                _regions.OnEnteredMap(Client);
+            };
+            network.LeftWorld += (_, _) => _regions.Reset();
+            c.DiscoveriesChanged += id => _regions.OnDiscovered(id);
             _sounds = new GameSounds(Client, network.WorldView);
             c.EnteredWorld += _ =>
             {
@@ -326,11 +369,13 @@ namespace Madlands.Client
                 if (_chat.IsOpen) _chat.Close();
                 _overlay.Clear();
                 CloseWindows();
+                _layoutEditor.End();
                 return;
             }
 
             if (_lastLevel == 0) _lastLevel = Client.Self.Values.Level;
             UpdatePlayerFrame();
+            _petBar.Update(Client.LocalTimeMs);
             UpdateTargetFrame();
             UpdateCastBars();
             UpdateActionBar();
@@ -343,6 +388,7 @@ namespace Madlands.Client
             _map.Update();
             var local = network.LocalPlayer;
             _developer.Update(local != null ? local.transform.position : (Vector3?)null);
+            if (local != null) _regions.Update(Client, local.transform.position);
             _sounds.Update();
             _inventory.PlaceCharacter(_vendor.IsOpen || _loot.IsOpen || _quests.DialogOpen);
             _vendor.Update();
@@ -352,6 +398,7 @@ namespace Madlands.Client
             _bagsButton.EnableInClassList("active", _inventory.BagsOpen);
             _questsButton.EnableInClassList("active", _quests.LogOpen);
             _spellsButton.EnableInClassList("active", _spellbook.IsOpen);
+            _layoutEditor.Update();
             HandleKeys();
         }
 
@@ -395,6 +442,7 @@ namespace Madlands.Client
             if (KeyBindings.WasPressed(GameAction.ToggleDeveloperMenu) && _developer.IsAvailable) _developer.Toggle();
             for (int i = 0; i < SlotCount; i++)
                 if (KeyBindings.WasPressed(KeyBindings.ActionButton(i))) UseSlot(_slots[i]);
+            _petBar.HandleKeys();
         }
 
         /// <summary>Esc: closes the chat line or clears the target. False if nothing was there (the menu may open).</summary>
@@ -403,6 +451,11 @@ namespace Madlands.Client
             if (_chat.IsOpen || _chat.ClosedThisFrame)
             {
                 _chat.Close();
+                return true;
+            }
+            if (_layoutEditor.IsEditing)
+            {
+                _layoutEditor.End();
                 return true;
             }
             if (_developer.HandleEscapeFocus()) return true;
@@ -1046,7 +1099,7 @@ namespace Madlands.Client
                     ShowNotice(Loc.T("quest.completeSuffix", quest.Title), small: true);
                     break;
                 case QuestLogState.Removed:
-                    if (!Client.Quests.IsCompleted(questId)) _chat.AddLine(Loc.T("chat.questAbandoned", quest.Title), "quest");
+                    if (Client.TakeAbandoned(questId)) _chat.AddLine(Loc.T("chat.questAbandoned", quest.Title), "quest");
                     break;
             }
         }
@@ -1086,6 +1139,8 @@ namespace Madlands.Client
                 case ActionError.CantInteract: return Loc.T("error.cantInteract");
                 case ActionError.NoRoomForReward: return Loc.T("error.noRoomForReward");
                 case ActionError.CantDestroyItem: return Loc.T("error.cantDestroyItem");
+                case ActionError.NoPet: return Loc.T("error.noPet");
+                case ActionError.InvalidPetTarget: return Loc.T("error.invalidPetTarget");
                 default: return Loc.T("error.default");
             }
         }
@@ -1123,6 +1178,9 @@ namespace Madlands.Client
 
         private void ShowNotice(string text, bool small = false)
         {
+            // A small line (an area's name, a road) never hides a big one still showing (a region, a level up).
+            if (small && _noticeBig && Time.time < _noticeUntil - 1f) return;
+            _noticeBig = !small;
             _noticeText.text = text;
             _noticeText.EnableInClassList("small", small);
             _noticeUntil = Time.time + NoticeSeconds;
@@ -1158,6 +1216,7 @@ namespace Madlands.Client
                 case CastResult.AlreadyCasting: return Loc.T("cast.alreadyCasting");
                 case CastResult.TargetDead: return Loc.T("cast.targetDead");
                 case CastResult.InCombat: return Loc.T("cast.inCombat");
+                case CastResult.NoPet: return Loc.T("cast.noPet");
                 default: return null;
             }
         }
@@ -1189,6 +1248,20 @@ namespace Madlands.Client
                 _tooltip.style.bottom = StyleKeyword.Auto;
                 _tooltip.style.top = bound.yMax + 18f;
             }
+        }
+
+        /// <summary>A plain tooltip (the pet bar's orders), placed like a spell tooltip under its anchor.</summary>
+        private void ShowTextTooltip(string title, string body, VisualElement anchor)
+        {
+            _tooltipTitle.text = title;
+            _tooltipMeta.text = "";
+            _tooltipBody.text = body;
+            _tooltip.RemoveFromClassList("hidden");
+            var bound = anchor.worldBound;
+            var root = _hud.layout;
+            _tooltip.style.left = Mathf.Clamp(bound.x + bound.width * 0.5f - 160f, 8f, Mathf.Max(8f, root.width - 330f));
+            _tooltip.style.bottom = StyleKeyword.Auto;
+            _tooltip.style.top = bound.yMax + 18f;
         }
 
         private void HideTooltip() => _tooltip.AddToClassList("hidden");

@@ -33,6 +33,11 @@ namespace Madlands.Shared.Game
         public float ProjectileSpeed;
         /// <summary>Level at which the class learns it (0 for creature spells).</summary>
         public byte LearnLevel;
+        /// <summary>
+        /// A cast that hits everyone near the caster when it completes: the radius of the warning ring drawn on the ground
+        /// while it is cast, so it can be dodged (0: no warning). Comes from the spell's area effects.
+        /// </summary>
+        public float TelegraphRadius;
 
         public bool Has(SpellFlags flag) => (Flags & flag) != 0;
         public bool IsAutoAttack => (Flags & SpellFlags.AutoAttack) != 0;
@@ -57,6 +62,7 @@ namespace Madlands.Shared.Game
             w.WriteInt(AuraDurationMs);
             w.WriteFloat(ProjectileSpeed);
             w.WriteByte(LearnLevel);
+            w.WriteFloat(TelegraphRadius);
         }
 
         public static SpellInfo Read(ref PacketReader r)
@@ -79,6 +85,7 @@ namespace Madlands.Shared.Game
             s.AuraDurationMs = r.ReadInt();
             s.ProjectileSpeed = r.ReadFloat();
             s.LearnLevel = r.ReadByte();
+            s.TelegraphRadius = r.ReadFloat();
             return s;
         }
     }

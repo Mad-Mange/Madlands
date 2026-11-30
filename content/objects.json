@@ -6,6 +6,7 @@
       "respawnSeconds": 45, "questOnly": true
     },
     { "id": 2, "name": "Weathered Chest", "displayId": 2, "loot": 17, "respawnSeconds": 300 },
-    { "id": 3, "name": "Bandit Strongbox", "displayId": 3, "loot": 18, "respawnSeconds": 600 }
+    { "id": 3, "name": "Bandit Strongbox", "displayId": 3, "loot": 18, "respawnSeconds": 600 },
+    { "id": 4, "name": "Mossy Chest", "displayId": 2, "loot": 27, "respawnSeconds": 360 }
   ]
 }

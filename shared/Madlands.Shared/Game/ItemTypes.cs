@@ -112,6 +112,10 @@ namespace Madlands.Shared.Game
         NotNeeded = 23,
         /// <summary>Someone else has the chest open.</summary>
         LootBusy = 24,
+        /// <summary>A companion order without a companion.</summary>
+        NoPet = 25,
+        /// <summary>The companion cannot attack that (friendly, dead, too far from its owner).</summary>
+        InvalidPetTarget = 26,
     }
 
     /// <summary>How an item or money reached the player (chat lines: "You receive loot", "Received ...").</summary>

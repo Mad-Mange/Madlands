@@ -50,6 +50,8 @@ public sealed class AuraModifiers
     public float DamageDonePercent;
     public bool Stunned;
     public bool Rooted;
+    /// <summary>Feared: runs from the caster and cannot act (creatures only).</summary>
+    public bool Feared;
 
     public void Clear()
     {
@@ -60,6 +62,7 @@ public sealed class AuraModifiers
         DamageDonePercent = 0;
         Stunned = false;
         Rooted = false;
+        Feared = false;
     }
 
     public void Collect(List<Aura> auras)
@@ -90,6 +93,9 @@ public sealed class AuraModifiers
                         break;
                     case AuraEffectType.Root:
                         Rooted = true;
+                        break;
+                    case AuraEffectType.Fear:
+                        Feared = true;
                         break;
                 }
             }

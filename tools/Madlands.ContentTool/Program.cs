@@ -28,6 +28,9 @@ switch (command)
             Console.WriteLine($"  {db.Races.Count} races, {db.Classes.Count} classes, {db.Factions.Count} factions, " +
                               $"{db.Spells.Count} spells, {db.Creatures.Count} creatures, level cap {db.Levels.MaxLevel}");
             Console.WriteLine($"  {db.Items.Count} items, {db.LootTables.Count} loot tables, {db.Quests.Count} quests");
+            if (db.Biomes.Count > 0)
+                Console.WriteLine($"  {db.Biomes.Count} biomes ({db.Biomes.Count(b => b.IsLive)} live: {string.Join(", ", db.Biomes.Where(b => b.IsLive).Select(b => b.Name))}), " +
+                                  $"{db.Biomes.Sum(b => b.Links.Count)} travel links");
             return 0;
         }
         catch (ContentException ex)

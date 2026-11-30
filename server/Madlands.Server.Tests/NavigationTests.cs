@@ -125,4 +125,55 @@ public class NavigationTests
             Assert.True(length < Vec3.HorizontalDistance(map.SpawnPosition, target) * 1.3f + 5f, $"the way to {outside} goes round ({length:F0} m): is its gate closed?");
         }
     }
+
+    /// <summary>
+    /// Rotwood Marsh (map 2, docs/zones/rotwood.md, RotwoodBuilder): from where travellers arrive over the west pass, the
+    /// causeway reaches Reedwatch through its gates, the three pools of "Something in the Water", the Leech Pools,
+    /// Spider Hollow, the Drowned Grove, Mirecross over the troll bridge and the Sunken Coven, along paths not much
+    /// longer than the way as the crow flies would allow for a winding causeway. No foe stands in Reedwatch or in water
+    /// deeper than half a meter, and the arrival is clear of the travel link back.
+    /// </summary>
+    [Fact]
+    public void Rotwood_marsh_can_be_walked_from_the_west_pass_to_every_place()
+    {
+        var root = ContentPaths.FindContentRoot(AppContext.BaseDirectory)!;
+        var content = ContentLoader.Load(root);
+        var map = content.Maps[2];
+        var nav = NavMesh.Build(map.HeightMap, map.Collision);
+        _output.WriteLine($"Map 2: {nav.TileCount} tiles, {nav.PolyCount} polys, {map.Collision.TriangleCount} obstacle triangles");
+        var query = nav.CreateQuery();
+        Vec3 At(float x, float z) => new(x, map.HeightMap.GetHeight(x, z), z);
+        var arrival = content.Biomes.SelectMany(b => b.Links).Single(l => l.ToMap == 2);
+        Assert.True(query.TryGetNearest(At(arrival.ToX, arrival.ToZ), out var start));
+        var corners = new List<Vec3>();
+        foreach (var (name, x, z, detour) in new[]
+                 {
+                     ("Reedwatch", -160f, -40f, 1.4f), ("Stillpool", -62f, -112f, 1.6f), ("Greenrush", -236f, 62f, 1.6f), ("Witchlight", 28f, -22f, 1.6f),
+                     ("the Leech Pools", -122f, -168f, 1.6f), ("Spider Hollow", -212f, 118f, 1.6f), ("the Drowned Grove", 78f, -98f, 1.6f),
+                     ("Mirecross", 150f, 132f, 1.6f), ("the Sunken Coven", 222f, 206f, 1.7f), ("the East Pass", 336f, 42f, 1.6f),
+                 })
+        {
+            Assert.True(query.TryGetNearest(At(x, z), out var target), $"no navmesh at {name}");
+            Assert.True(PathResult.Complete == query.FindPath(start, target, corners), $"no path from the west pass to {name}");
+            float length = 0f;
+            var from = start;
+            foreach (var corner in corners)
+            {
+                length += Vec3.HorizontalDistance(from, corner);
+                from = corner;
+            }
+            Assert.True(length < Vec3.HorizontalDistance(start, target) * detour + 20f, $"the way to {name} goes round ({length:F0} m)");
+        }
+
+        const float waterLevel = 21f;
+        foreach (var spawn in map.Spawns)
+        {
+            var creature = content.Creatures[spawn.Creature];
+            if (creature.Faction == 1) continue; // people
+            Assert.True(Vec3.HorizontalDistance(new Vec3(spawn.X, 0, spawn.Z), new Vec3(-160, 0, -40)) > 50f, $"{creature.Name} stands in Reedwatch");
+            Assert.True(map.HeightMap.GetHeight(spawn.X, spawn.Z) > waterLevel - 0.55f, $"{creature.Name} at ({spawn.X}, {spawn.Z}) stands in deep water");
+        }
+        float dx = arrival.ToX - -358f, dz = arrival.ToZ - -20f;
+        Assert.True(MathF.Sqrt(dx * dx + dz * dz) > 9f, "the arrival is inside the way back");
+    }
 }

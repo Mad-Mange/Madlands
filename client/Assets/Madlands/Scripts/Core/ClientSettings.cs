@@ -58,6 +58,8 @@ namespace Madlands.Client
         public float? TimeOfDay;
         /// <summary>No HUD at all (-hidehud): for pictures of the world.</summary>
         public bool HideHud;
+        /// <summary>A HUD arrangement for this run only (-hudlayout, the interface editor's text): pictures; never saved.</summary>
+        public string HudLayout;
         /// <summary>Test runs: run forward from the start (-autorun), holding sprint (-sprint).</summary>
         public bool AutoRun;
         public bool HoldSprint;
@@ -159,6 +161,10 @@ namespace Madlands.Client
                         break;
                     case "-face" when next != null:
                         s.FaceYaw = float.Parse(next, CultureInfo.InvariantCulture);
+                        i++;
+                        break;
+                    case "-hudlayout" when next != null:
+                        s.HudLayout = next;
                         i++;
                         break;
                     case "-timeofday" when next != null:

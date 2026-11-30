@@ -13,7 +13,10 @@ from . import fakes, proc
 from .config import TOOL_DIR
 
 DIRECTIONS = ("forward", "backward", "left", "right")
-WINDOWS = ("bags", "character", "questlog", "spellbook", "map")
+WINDOWS = ("bags", "character", "questlog", "spellbook", "map", "world")
+# Pet bar orders (docs/Warlock); cast and autocast name the companion's ability by its slot 1-4.
+PET_ORDERS = ("attack", "follow", "stay", "defend", "passive", "defensive", "aggressive", "dismiss", "cast", "autocast")
+QUEST_DOS = ("accept", "turn_in")
 SCENARIO_DIR = TOOL_DIR / "scenarios"
 
 # The actions a scenario script or the Codex explorer may choose. Each parameter:
@@ -41,6 +44,9 @@ ACTIONS = {
     "close_windows": {},
     "screenshot": {},
     "reset": {},
+    "pet_command": {"order": ("enum", True, PET_ORDERS, None), "slot": ("int", False, (1, 4), None)},
+    "quest": {"do": ("enum", True, QUEST_DOS, None), "slot": ("int", False, (1, 4), None)},
+    "equip": {"name": ("name", True, None, None)},
 }
 ACTION_HELP = {
     "wait": "let time pass (seconds 0.2-10)",
@@ -58,10 +64,15 @@ ACTION_HELP = {
     "interact": "talk to / use the nearest unit or object with this exact name (fails if the server refuses, e.g. too far away)",
     "interact_object": "use the nearest object within 6 m (gather, open a chest)",
     "loot": "open the loot of the nearest lootable corpse within 6 m",
-    "open_window": "open a window: bags, character, questlog, spellbook, map",
+    "open_window": "open a window: bags, character, questlog, spellbook, map (this zone), world (the whole world map)",
     "close_windows": "close open windows (Esc) and clear the target",
     "screenshot": "take a picture without doing anything",
     "reset": "revive, heal and teleport back to the scenario's start",
+    "pet_command": "order your companion (pet bar): attack (your target), follow, stay, defend, passive, defensive, aggressive, "
+                   "dismiss, or cast / autocast its ability in slot 1-4; fails if there is no companion or the server refuses",
+    "equip": "put on an item from your bags by its exact name (gear you were given or looted)",
+    "quest": "in an NPC dialog opened with interact: do=accept takes the first quest offered, do=turn_in hands in the first "
+             "finished one (slot 1-4 picks a reward when there is a choice); the observation lists your quests and their progress",
 }
 # Only scenario scripts may use these (the files a person wrote); the Codex explorer never sees them.
 # gm_command runs a typed developer-menu command (docs/GMMenu) through the client's GM command service,
@@ -72,7 +83,7 @@ SCRIPT_ONLY_ACTIONS = {
     "press_key": {"key": ("enum", True, ("escape", "backquote"), None), "shift": ("bool", False, None, False)},
     "developer_pick_on_map": {},
     "click_map": {"x": ("num", True, (-8192, 8192), None), "z": ("num", True, (-8192, 8192), None),
-                  "double": ("bool", False, None, False)},
+                  "double": ("bool", False, None, False), "right": ("bool", False, None, False)},
 }
 _NAME = re.compile(r"^[A-Za-z][A-Za-z '\-]{0,39}$")
 _GM_ID = re.compile(r"^[a-z_]+\.[a-z_]+$")
@@ -157,12 +168,10 @@ def to_commands(name, params, scenario):
     never sends GM commands itself)."""
     loc = scenario["locations"]
     if name == "goto":
-        x, z = loc[params["location"]]
-        return [{"action": "teleport", "x": x, "z": z}]
+        return [_teleport(loc[params["location"]])]
     if name == "reset":
-        x, z = loc[scenario["start"]]
         return [{"action": "close_windows"}, {"action": "gm", "text": ".revive"}, {"action": "gm", "text": ".heal"},
-                {"action": "teleport", "x": x, "z": z}, {"action": "gm", "text": ".respawn"}]
+                _teleport(loc[scenario["start"]]), {"action": "gm", "text": ".respawn"}]
     if name == "gm_command":
         args = params.get("args", {})
         return [{"action": "gm_command", "command_id": params["command"], "arg_keys": list(args), "arg_values": list(args.values())}]
@@ -189,6 +198,11 @@ def action_duration(cmd):
 
 
 # ---------------------------------------------------------------------------- scenarios
+
+def _teleport(location):
+    """A location is (x, z) on Hollowmere (map 1) or (x, z, map) elsewhere (docs/Biomes): the teleport travels there."""
+    return {"action": "teleport", "x": location[0], "z": location[1], "map": int(location[2]) if len(location) > 2 else 1}
+
 
 def load_scenario(name):
     path = SCENARIO_DIR / f"{name}.toml"
@@ -219,7 +233,8 @@ def scenario_names():
 def allowlist_text(locations):
     lines = [f"- `{name}`: {ACTION_HELP[name]}" for name in ACTIONS]
     lines.append("")
-    lines.append("Locations for `goto`: " + ", ".join(f"`{k}` ({v[0]:.0f}, {v[1]:.0f})" for k, v in sorted(locations.items())))
+    lines.append("Locations for `goto`: " + ", ".join(
+        f"`{k}` ({v[0]:.0f}, {v[1]:.0f}{f', map {v[2]}' if len(v) > 2 else ''})" for k, v in sorted(locations.items())))
     return "\n".join(lines)
 
 
@@ -239,9 +254,18 @@ def _read_json(path, retries=10):
 
 
 def _write_atomic(path, data):
+    """Writes a whole file at once. Windows refuses the replace now and then while another process (the client
+    reading, a virus scanner) has the file open for a moment: try again for up to a second."""
     tmp = Path(str(path) + ".tmp")
-    tmp.write_text(json.dumps(data), encoding="utf-8")
-    os.replace(tmp, path)
+    for attempt in range(40):
+        try:
+            tmp.write_text(json.dumps(data), encoding="utf-8")
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == 39:
+                raise
+            time.sleep(0.025)
 
 
 class Session:
@@ -345,7 +369,8 @@ class FakeClient:
             if not path.exists():
                 time.sleep(0.02)
                 continue
-            cmd = json.loads(path.read_text(encoding="utf-8"))
+            # Just replaced: a virus scanner may hold it for a moment, so read it like the session reads observations.
+            cmd = _read_json(path)
             result, moved = f"fake {cmd['action']}", 0.0
             if cmd["action"] == "move" and cmd.get("direction") == "forward":
                 moved = 7.0 * float(cmd.get("seconds", 1))
@@ -372,7 +397,9 @@ def launch_client(exe, mailbox, log_path, realm, name, cls, resolution):
     width, height = resolution
     cmd = [exe, "-screen-fullscreen", "0", "-screen-width", str(width), "-screen-height", str(height),
            "-server", "127.0.0.1", "-httpport", str(realm["http_port"]), "-autoconnect", "-name", name,
-           "-playtest", str(mailbox), "-logFile", str(log_path)]
+           "-playtest", str(mailbox), "-logFile", str(log_path),
+           # The frame rates are in every observation: the F3 panel would only clutter the screenshots.
+           "-hidedebug"]
     if cls:
         cmd += ["-class", cls]
     return proc.Background("client", cmd, Path(exe).parent, Path(str(log_path) + ".console.log"))

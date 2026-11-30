@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/map-objects.schema.json",
+  "_generated": "Written by Unity (Madlands > Export Map) from ObjectSpawnPoint markers. Edit the scene, not this file.",
+  "objects": [
+    { "object": 4, "x": -259.00, "z": 205.00, "yawDegrees": 141, "pool": 6 },
+    { "object": 4, "x": -243.00, "z": 135.00, "yawDegrees": 11, "pool": 6 },
+    { "object": 4, "x": -199.00, "z": 163.00, "yawDegrees": 288, "pool": 6 },
+    { "object": 4, "x": 75.89, "z": -104.37, "yawDegrees": 119, "pool": 7 },
+    { "object": 4, "x": 109.00, "z": -145.00, "yawDegrees": 335, "pool": 7 },
+    { "object": 4, "x": 116.40, "z": -95.77, "yawDegrees": 228, "pool": 7 },
+    { "object": 4, "x": -126.67, "z": -174.17, "yawDegrees": 152, "pool": 8 },
+    { "object": 4, "x": -110.90, "z": -264.84, "yawDegrees": 1, "pool": 8 },
+    { "object": 4, "x": -83.17, "z": -173.12, "yawDegrees": 220, "pool": 8 }
+  ]
+}

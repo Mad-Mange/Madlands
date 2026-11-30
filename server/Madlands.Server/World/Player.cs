@@ -30,7 +30,8 @@ public sealed class Player : Unit
     /// <summary>Database id; also the counter of the persistent <see cref="Entity.Guid"/>.</summary>
     public long CharacterId { get; }
     public ClientSession Session { get; }
-    public MovementValidator Validator { get; }
+    /// <summary>Checks this player's moves against the current map (replaced when the player changes maps).</summary>
+    public MovementValidator Validator { get; set; }
     public ClassDefinition Class { get; }
     public RaceDefinition Race { get; }
     public int Xp;
@@ -67,6 +68,12 @@ public sealed class Player : Unit
     public bool StatsDirty = true;
     /// <summary>Creatures that have this player on their threat list (keeps the player in combat).</summary>
     public HashSet<Creature> ThreatenedBy { get; } = new();
+    /// <summary>The summoned companion, if any (docs/Warlock); one at a time.</summary>
+    public Creature? Pet { get; set; }
+    /// <summary>A move to another map waiting for the end of the tick (a travel link, the home stone, a GM teleport).</summary>
+    public MapTransfer? PendingTransfer { get; set; }
+    /// <summary>Biomes this character has set foot in (stable ids, docs/Biomes).</summary>
+    public HashSet<string> DiscoveredBiomes { get; } = new(StringComparer.Ordinal);
     /// <summary>Throttles repeated auto-attack error messages.</summary>
     public long NextAttackErrorMs;
 
@@ -109,3 +116,6 @@ public sealed class Player : Unit
         return true;
     }
 }
+
+/// <summary>Where a player is going when changing maps.</summary>
+public readonly record struct MapTransfer(ushort MapId, Vec3 Position, float Yaw);

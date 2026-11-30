@@ -30,6 +30,7 @@ namespace Madlands.Client
             AmbienceVolume = Mathf.Clamp01(GetFloat("volume.ambience", 0.7f));
             Language = GetString("language", "en");
             DebugPanelPosition = new Vector2(GetFloat("debugPanel.x", -1f), GetFloat("debugPanel.y", -1f));
+            HudLayout = GetString("hudLayout", "");
             ScreenWidth = GetInt("screen.width", 0);
             ScreenHeight = GetInt("screen.height", 0);
             WindowMode = (FullScreenMode)GetInt("screen.mode", (int)FullScreenMode.FullScreenWindow);
@@ -52,6 +53,9 @@ namespace Madlands.Client
         public static FullScreenMode WindowMode { get; private set; }
         /// <summary>Where the F3 panel was dragged to (HUD coordinates); negative = not moved yet.</summary>
         public static Vector2 DebugPanelPosition { get; private set; }
+
+        /// <summary>Where the player moved the HUD frames and how big they are (<see cref="Madlands.ClientCore.HudLayout"/>; empty = as designed).</summary>
+        public static string HudLayout { get; private set; }
 
         /// <summary>Raised after a setting changed.</summary>
         public static event Action Changed;
@@ -136,6 +140,17 @@ namespace Madlands.Client
         /// <summary>A character's action bar arrangement (<see cref="Madlands.ClientCore.ActionBarLayout"/>), per realm and character.</summary>
         public static string GetActionBar(string characterKey) => GetString("actionBar." + characterKey, "");
 
+        /// <summary>Forgets a character's action bar (a playtest character that will never come back).</summary>
+        public static void DeleteActionBar(string characterKey)
+        {
+            try
+            {
+                PlayerPrefs.DeleteKey(Prefix + "actionBar." + characterKey);
+                PlayerPrefs.Save();
+            }
+            catch (Exception ex) { Debug.LogWarning("[Prefs] " + ex.Message); }
+        }
+
         public static void SetActionBar(string characterKey, string layout)
         {
             try
@@ -156,6 +171,17 @@ namespace Madlands.Client
             {
                 PlayerPrefs.SetFloat(Prefix + "debugPanel.x", position.x);
                 PlayerPrefs.SetFloat(Prefix + "debugPanel.y", position.y);
+                PlayerPrefs.Save();
+            }
+            catch (Exception ex) { Debug.LogWarning("[Prefs] " + ex.Message); }
+        }
+
+        public static void SetHudLayout(string layout)
+        {
+            HudLayout = layout ?? "";
+            try
+            {
+                PlayerPrefs.SetString(Prefix + "hudLayout", HudLayout);
                 PlayerPrefs.Save();
             }
             catch (Exception ex) { Debug.LogWarning("[Prefs] " + ex.Message); }

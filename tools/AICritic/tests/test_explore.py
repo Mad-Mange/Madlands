@@ -43,7 +43,11 @@ class ValidationTests(unittest.TestCase):
     def test_goto_and_reset_expand_to_controller_commands(self):
         scenario = {"locations": LOCATIONS, "start": "mirewatch_square"}
         self.assertEqual(playtest.to_commands("goto", {"location": "mere_east"}, scenario),
-                         [{"action": "teleport", "x": 58, "z": -84}])
+                         [{"action": "teleport", "x": 58, "z": -84, "map": 1}])
+        # A place on another map travels there (docs/Biomes).
+        scenario = {"locations": dict(LOCATIONS, reedwatch=(-160, -62, 2)), "start": "mirewatch_square"}
+        self.assertEqual(playtest.to_commands("goto", {"location": "reedwatch"}, scenario),
+                         [{"action": "teleport", "x": -160, "z": -62, "map": 2}])
         reset = playtest.to_commands("reset", {}, scenario)
         self.assertEqual([c["action"] for c in reset], ["close_windows", "gm", "gm", "teleport", "gm"])
         self.assertTrue(all(c["text"].startswith(".") for c in reset if c["action"] == "gm"))
@@ -103,6 +107,28 @@ class GmCommandActionTests(unittest.TestCase):
         self.assertNotIn("gm_tools", explore.expand(["all"]))
         text = explore._scenario_text([scenario], {}, [{"shot": "gm_tools"}])
         self.assertIn("CHEATS ENABLED", text)
+
+    def test_pet_commands_are_validated(self):
+        self.assertEqual(playtest.validate_action("pet_command", {"order": "attack"}, LOCATIONS), {"order": "attack"})
+        self.assertEqual(playtest.validate_action("pet_command", {"order": "cast", "slot": 1}, LOCATIONS), {"order": "cast", "slot": 1})
+        for params in ({"order": "fetch"}, {"order": "cast", "slot": 9}, {}):
+            with self.assertRaises(playtest.ActionError, msg=str(params)):
+                playtest.validate_action("pet_command", params, LOCATIONS)
+        scenario = playtest.load_scenario("warlock")
+        self.assertEqual(scenario["class"], "warlock")
+        self.assertTrue(any(s["action"] == "pet_command" for s in scenario["script"]))
+
+    def test_equip_takes_an_item_name(self):
+        self.assertEqual(playtest.validate_action("equip", {"name": "Gloomjaw's Tooth"}, LOCATIONS), {"name": "Gloomjaw's Tooth"})
+        with self.assertRaises(playtest.ActionError):
+            playtest.validate_action("equip", {"name": "x; rm -rf /"}, LOCATIONS)
+
+    def test_quest_actions_are_validated(self):
+        self.assertEqual(playtest.validate_action("quest", {"do": "accept"}, LOCATIONS), {"do": "accept"})
+        self.assertEqual(playtest.validate_action("quest", {"do": "turn_in", "slot": 2}, LOCATIONS), {"do": "turn_in", "slot": 2})
+        for params in ({"do": "abandon"}, {"do": "turn_in", "slot": 5}, {}):
+            with self.assertRaises(playtest.ActionError, msg=str(params)):
+                playtest.validate_action("quest", params, LOCATIONS)
 
     def test_the_camera_scenario_replays_the_greywood_retreat(self):
         scenario = playtest.load_scenario("camera")

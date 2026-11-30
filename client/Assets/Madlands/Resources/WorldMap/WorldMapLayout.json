@@ -1,0 +1,54 @@
+{
+  "regions": [
+    {
+      "biome": "greenwood_valley",
+      "x": 0.1423,
+      "y": 0.5866
+    },
+    {
+      "biome": "rotwood_marsh",
+      "x": 0.4558,
+      "y": 0.7035
+    },
+    {
+      "biome": "amberfall_highlands",
+      "x": 0.1623,
+      "y": 0.3057
+    },
+    {
+      "biome": "sunscar_desert",
+      "x": 0.7472,
+      "y": 0.7606
+    },
+    {
+      "biome": "moonshard_forest",
+      "x": 0.471,
+      "y": 0.4917
+    },
+    {
+      "biome": "frostbound_peaks",
+      "x": 0.4434,
+      "y": 0.1971
+    },
+    {
+      "biome": "verdant_ruins",
+      "x": 0.2196,
+      "y": 0.86
+    },
+    {
+      "biome": "ashen_wastes",
+      "x": 0.8543,
+      "y": 0.2965
+    },
+    {
+      "biome": "hollow_kingdom",
+      "x": 0.8391,
+      "y": 0.5138
+    },
+    {
+      "biome": "shattered_realm",
+      "x": 0.77,
+      "y": 0.14
+    }
+  ]
+}

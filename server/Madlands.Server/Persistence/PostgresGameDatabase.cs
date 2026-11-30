@@ -1,6 +1,7 @@
 using Dapper;
 using DbUp;
 using DbUp.Engine.Output;
+using Madlands.Shared.Game;
 using Npgsql;
 
 namespace Madlands.Server.Persistence;
@@ -12,7 +13,7 @@ namespace Madlands.Server.Persistence;
 public sealed class PostgresGameDatabase : IGameDatabase, IAsyncDisposable
 {
     private const string CharacterColumns =
-        "id, account_id, name, race, class, level, map_id, pos_x, pos_y, pos_z, yaw, xp, health, power, money, starter_kit, rested_xp, last_saved_at, home_map_id, home_x, home_y, home_z, home_yaw, home_ready_at_ms";
+        "id, account_id, name, race, class, level, map_id, pos_x, pos_y, pos_z, yaw, xp, health, power, money, starter_kit, rested_xp, last_saved_at, home_map_id, home_x, home_y, home_z, home_yaw, home_ready_at_ms, discovered_biomes";
 
     private readonly NpgsqlDataSource _dataSource;
 
@@ -202,10 +203,15 @@ public sealed class PostgresGameDatabase : IGameDatabase, IAsyncDisposable
         var auras = await conn.QueryAsync<AuraRow>(new CommandDefinition(
             "SELECT spell_id, caster_level, stacks, remaining_ms FROM character_auras WHERE character_id = @characterId ORDER BY spell_id",
             new { characterId }, cancellationToken: ct));
+        var pet = await conn.QuerySingleOrDefaultAsync<CompanionRow>(new CommandDefinition(
+            "SELECT creature_id, summon_spell_id, health, power, reaction, autocast FROM character_companions WHERE character_id = @characterId",
+            new { characterId }, cancellationToken: ct));
         return new CharacterData(
             items.Select(i => new ItemRecord((byte)i.Container, (byte)i.Slot, (uint)i.ItemId, i.Count)).ToList(),
             quests.Select(q => new QuestRecord((uint)q.QuestId, q.Rewarded, q.Progress ?? Array.Empty<int>())).ToList(),
-            auras.Select(a => new AuraRecord((uint)a.SpellId, a.CasterLevel, a.Stacks, a.RemainingMs)).ToList());
+            auras.Select(a => new AuraRecord((uint)a.SpellId, a.CasterLevel, a.Stacks, a.RemainingMs)).ToList(),
+            pet is null ? null : new CompanionRecord(pet.CreatureId, (uint)pet.SummonSpellId, pet.Health, pet.Power, (PetReaction)pet.Reaction,
+                (pet.Autocast ?? Array.Empty<long>()).Select(id => (uint)id).ToArray()));
     }
 
     public async Task SaveCharacterAsync(CharacterSnapshot s, CancellationToken ct = default)
@@ -218,15 +224,17 @@ public sealed class PostgresGameDatabase : IGameDatabase, IAsyncDisposable
             SET map_id = @MapId, pos_x = @X, pos_y = @Y, pos_z = @Z, yaw = @Yaw, level = @Level,
                 xp = @Xp, health = @Health, power = @Power, money = @Money, starter_kit = @StarterKit, rested_xp = @RestedXp,
                 home_map_id = @HomeMapId, home_x = @HomeX, home_y = @HomeY, home_z = @HomeZ, home_yaw = @HomeYaw, home_ready_at_ms = @HomeReadyAtMs,
-                last_saved_at = now()
+                discovered_biomes = @DiscoveredBiomes, last_saved_at = now()
             WHERE id = @CharacterId
             """,
             new { s.CharacterId, MapId = (int)s.MapId, s.X, s.Y, s.Z, s.Yaw, Level = (short)s.Level, s.Xp, s.Health, s.Power, s.Money, s.StarterKit, s.RestedXp,
-                HomeMapId = (int)s.HomeMapId, s.HomeX, s.HomeY, s.HomeZ, s.HomeYaw, s.HomeReadyAtMs },
+                HomeMapId = (int)s.HomeMapId, s.HomeX, s.HomeY, s.HomeZ, s.HomeYaw, s.HomeReadyAtMs,
+                DiscoveredBiomes = s.DiscoveredBiomes ?? Array.Empty<string>() },
             tx, cancellationToken: ct));
 
-        // Items, quests and long buffs are rewritten as a whole: one statement each, whatever their number.
+        // Items, quests, long buffs and the companion are rewritten as a whole: one statement each, whatever their number.
         var auras = s.Auras ?? Array.Empty<AuraRecord>();
+        var pet = s.Companion;
         await conn.ExecuteAsync(new CommandDefinition(
             """
             DELETE FROM character_items WHERE character_id = @CharacterId;
@@ -238,6 +246,9 @@ public sealed class PostgresGameDatabase : IGameDatabase, IAsyncDisposable
             DELETE FROM character_auras WHERE character_id = @CharacterId;
             INSERT INTO character_auras (character_id, spell_id, caster_level, stacks, remaining_ms)
             SELECT @CharacterId, sp, l, st, ms FROM unnest(@AuraSpells, @AuraLevels, @AuraStacks, @AuraRemaining) AS t(sp, l, st, ms);
+            DELETE FROM character_companions WHERE character_id = @CharacterId;
+            INSERT INTO character_companions (character_id, creature_id, summon_spell_id, health, power, reaction, autocast)
+            SELECT @CharacterId, @PetCreature, @PetSpell, @PetHealth, @PetPower, @PetReaction, @PetAutocast WHERE @HasPet;
             """,
             new
             {
@@ -253,6 +264,13 @@ public sealed class PostgresGameDatabase : IGameDatabase, IAsyncDisposable
                 AuraLevels = auras.Select(a => (short)a.CasterLevel).ToArray(),
                 AuraStacks = auras.Select(a => (short)a.Stacks).ToArray(),
                 AuraRemaining = auras.Select(a => a.RemainingMs).ToArray(),
+                HasPet = pet is not null,
+                PetCreature = pet?.CreatureId ?? 0,
+                PetSpell = (long)(pet?.SummonSpellId ?? 0),
+                PetHealth = pet?.Health ?? 0,
+                PetPower = pet?.Power ?? 0,
+                PetReaction = (short)(pet?.Reaction ?? PetReaction.Defensive),
+                PetAutocast = (pet?.Autocast ?? Array.Empty<uint>()).Select(id => (long)id).ToArray(),
             },
             tx, cancellationToken: ct));
         await tx.CommitAsync(ct);
@@ -291,11 +309,12 @@ public sealed class PostgresGameDatabase : IGameDatabase, IAsyncDisposable
         public float HomeZ { get; set; }
         public float HomeYaw { get; set; }
         public long HomeReadyAtMs { get; set; }
+        public string[]? DiscoveredBiomes { get; set; }
 
         public CharacterRecord ToRecord() =>
             new(Id, AccountId, Name, (byte)Race, (byte)Class, (byte)Level, (ushort)MapId, PosX, PosY, PosZ, Yaw, Xp, Health, Power, Money, StarterKit,
                 RestedXp, LastSavedAt is { } saved ? DateTime.SpecifyKind(saved, DateTimeKind.Utc) : null,
-                (ushort)HomeMapId, HomeX, HomeY, HomeZ, HomeYaw, HomeReadyAtMs);
+                (ushort)HomeMapId, HomeX, HomeY, HomeZ, HomeYaw, HomeReadyAtMs, DiscoveredBiomes is { Length: > 0 } found ? found : null);
     }
 
     private sealed class ItemRow
@@ -311,6 +330,16 @@ public sealed class PostgresGameDatabase : IGameDatabase, IAsyncDisposable
         public long QuestId { get; set; }
         public bool Rewarded { get; set; }
         public int[]? Progress { get; set; }
+    }
+
+    private sealed class CompanionRow
+    {
+        public int CreatureId { get; set; }
+        public long SummonSpellId { get; set; }
+        public int Health { get; set; }
+        public int Power { get; set; }
+        public short Reaction { get; set; }
+        public long[]? Autocast { get; set; }
     }
 
     private sealed class AuraRow

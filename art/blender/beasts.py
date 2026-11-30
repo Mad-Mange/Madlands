@@ -935,3 +935,74 @@ def build_shardling():
     down = {"Base": [("X", 70)], "Body": [("X", 20)], "ArmUpper.L": [("Y", 40)], "ArmUpper.R": [("Y", -40)], "@root": (0, 0, -0.35)}
     lp.keyframe_action(arm, "Death", [(0, {}), (10, {"@root": (0, 0, -0.2)}), (18, down), (30, down)])
     return arm
+
+
+# ---------------------------------------------------------------- leech (Rotwood Marsh, docs/zones/rotwood.md)
+
+LEECH_SEGMENTS = [  # (bone, y of its middle, half-width, half-height)
+    ("Tail", 0.62, 0.11, 0.07),
+    ("Back2", 0.40, 0.17, 0.11),
+    ("Back1", 0.18, 0.21, 0.13),
+    ("Front1", -0.06, 0.22, 0.14),
+    ("Front2", -0.30, 0.19, 0.12),
+    ("Head", -0.52, 0.14, 0.1),
+]
+
+
+def build_leech():
+    """
+    A giant marsh leech, about 1.4 m long: a fat segmented body, olive-black with an orange stripe down the back and
+    a pale belly, a sucker at each end; the front sucker is a ring of hooked teeth. It moves like an inchworm: the
+    body arches and flattens in a wave from tail to head.
+    """
+    arm = lp.armature("Armature", [
+        ("Base", (0, 0.06, 0.12), (0, 0.06, 0.24), None),
+        ("Back1", (0, 0.06, 0.14), (0, 0.29, 0.14), "Base"),
+        ("Back2", (0, 0.29, 0.14), (0, 0.51, 0.12), "Back1"),
+        ("Tail", (0, 0.51, 0.12), (0, 0.72, 0.09), "Back2"),
+        ("Front1", (0, 0.06, 0.14), (0, -0.18, 0.15), "Base"),
+        ("Front2", (0, -0.18, 0.15), (0, -0.41, 0.14), "Front1"),
+        ("Head", (0, -0.41, 0.14), (0, -0.64, 0.13), "Front2"),
+    ])
+    skin = lp.material("LeechSkin", "#2c3020")
+    stripe = lp.material("LeechStripe", "#b8662a")
+    belly = lp.material("LeechBelly", "#6f6a4a")
+    mouth = lp.material("LeechMouth", "#5a1a1a")
+    tooth = lp.material("LeechTooth", "#d8d0b0")
+    mb = lp.MeshBuilder("LeechBody")
+    for bone, y, w, h in LEECH_SEGMENTS:
+        # Each segment: a squashed ellipsoid, overlapping its neighbours, a stripe on top and a pale belly under it.
+        mb.sphere((0, y, h + 0.02), (w, 0.15, h), skin, bone, segments=10, rings=6, smooth=True)
+        mb.sphere((0, y, 0.035), (w * 0.85, 0.13, 0.04), belly, bone, segments=8, rings=4, smooth=True)
+        mb.sphere((0, y, 2 * h + 0.015), (w * 0.25, 0.12, 0.02), stripe, bone, segments=6, rings=3, smooth=True)
+    # The rear sucker and the mouth: a ring of hooked teeth around a dark throat.
+    mb.sphere((0, 0.76, 0.07), (0.09, 0.06, 0.06), belly, "Tail", segments=8, rings=4, smooth=True)
+    mb.sphere((0, -0.68, 0.12), (0.12, 0.05, 0.1), mouth, "Head", segments=10, rings=5, smooth=True)
+    for i in range(10):
+        a = 2 * math.pi * i / 10
+        base = Vector((math.cos(a) * 0.1, -0.69, 0.12 + math.sin(a) * 0.085))
+        tip = base + Vector((-math.cos(a) * 0.03, -0.05, -math.sin(a) * 0.025))
+        mb.tube([(tuple(base), 0.014), (tuple(tip), 0.002)], tooth, "Head", sides=4)
+    lp.bind(mb.finish(), arm)
+
+    chain = ["Tail", "Back2", "Back1", "Front1", "Front2", "Head"]
+
+    def wave(t, amplitude, speed_bob):
+        pose = {"@root": (0, 0, speed_bob * abs(cycle(t)))}
+        for k, bone in enumerate(chain):
+            pose[bone] = [("X", amplitude * cycle(t, -k * 0.12)), ("Z", amplitude * 0.35 * cycle(t, 0.25 - k * 0.1))]
+        return pose
+
+    lp.sample_action(arm, "Idle", 60, lambda t: {"Head": [("X", 6 * cycle(t)), ("Z", 8 * cycle(t, 0.3))], "Tail": [("Z", 5 * cycle(t, 0.5))],
+                                                    "@root": (0, 0, 0.006 * cycle(t))}, loop=True)
+    lp.sample_action(arm, "Walk", 24, lambda t: wave(t, 14, 0.03), loop=True)
+    lp.sample_action(arm, "Run", 14, lambda t: wave(t, 20, 0.05), loop=True)
+    rear = {"Front1": [("X", -28)], "Front2": [("X", -18)], "Head": [("X", -10)], "Back1": [("X", 6)], "@root": (0, 0.08, 0.04)}
+    lunge = {"Front1": [("X", 12)], "Front2": [("X", 10)], "Head": [("X", 16)], "@root": (0, -0.22, 0)}
+    lp.keyframe_action(arm, "Attack", [(0, {}), (7, rear), (11, lunge), (20, {})])
+    lp.keyframe_action(arm, "Hit", [(0, {}), (3, {"Front1": [("X", -12)], "Back1": [("X", 10)], "@root": (0, 0.05, 0)}), (9, {})])
+    curl = {"Head": [("Z", 50)], "Front2": [("Z", 40)], "Front1": [("Z", 25)], "Back1": [("Z", -20)], "Back2": [("Z", -35)], "Tail": [("Z", -45)],
+            "@root": (0, 0, -0.06)}
+    lp.keyframe_action(arm, "Death", [(0, {}), (12, curl), (30, curl)])
+    return arm
+

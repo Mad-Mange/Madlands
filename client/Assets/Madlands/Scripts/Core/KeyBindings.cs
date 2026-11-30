@@ -55,6 +55,19 @@ namespace Madlands.Client
         Action24,
         /// <summary>The developer GM menu (GM sessions only; docs/GMMenu).</summary>
         ToggleDeveloperMenu,
+        // The pet bar (docs/Warlock): Attack and Follow have keys, the rest are bound in Settings.
+        PetAttack,
+        PetFollow,
+        PetStay,
+        PetDefend,
+        PetPassive,
+        PetDefensive,
+        PetAggressive,
+        PetDismiss,
+        PetAbility1,
+        PetAbility2,
+        PetAbility3,
+        PetAbility4,
     }
 
     /// <summary>
@@ -113,6 +126,18 @@ namespace Madlands.Client
             { GameAction.Action22, new[] { Key.None, Key.None } },
             { GameAction.Action23, new[] { Key.None, Key.None } },
             { GameAction.Action24, new[] { Key.None, Key.None } },
+            { GameAction.PetAttack, new[] { Key.T, Key.None } },
+            { GameAction.PetFollow, new[] { Key.F, Key.None } },
+            { GameAction.PetStay, new[] { Key.None, Key.None } },
+            { GameAction.PetDefend, new[] { Key.None, Key.None } },
+            { GameAction.PetPassive, new[] { Key.None, Key.None } },
+            { GameAction.PetDefensive, new[] { Key.None, Key.None } },
+            { GameAction.PetAggressive, new[] { Key.None, Key.None } },
+            { GameAction.PetDismiss, new[] { Key.None, Key.None } },
+            { GameAction.PetAbility1, new[] { Key.None, Key.None } },
+            { GameAction.PetAbility2, new[] { Key.None, Key.None } },
+            { GameAction.PetAbility3, new[] { Key.None, Key.None } },
+            { GameAction.PetAbility4, new[] { Key.None, Key.None } },
         };
 
         private static readonly Dictionary<GameAction, Key[]> Bindings = new Dictionary<GameAction, Key[]>();

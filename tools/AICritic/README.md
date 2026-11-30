@@ -88,12 +88,14 @@ The actions Codex can choose (`orchestrator/playtest.py`, checked again in the c
 | `jump` | |
 | `camera` | `pitch` 5-80, `distance` 2-40, `yaw_offset` -180..180 |
 | `walk_to` | world `x`, `z`, `seconds` 1-30: reports reached, stuck or out of time |
-| `goto` | a named location from `scenarios/locations.toml` (a teleport) |
+| `goto` | a named location from `scenarios/locations.toml` (a teleport; a location may name another map, `[x, z, map]`, and the character travels there) |
 | `target_nearest`, `target` | the nearest attackable creature; a unit or object by exact name |
-| `attack` | `seconds` 1-12: face the target, melee, cast the usable spells |
+| `attack` | `seconds` 1-12: face the target, walk up to it if it is out of reach, melee, cast the usable spells |
 | `cast` | action bar `slot` 1-12 |
 | `interact`, `interact_object`, `loot` | talk to or use something by name; the nearest object; the nearest lootable corpse |
-| `open_window`, `close_windows` | bags, character, questlog, spellbook, map; Esc |
+| `equip` | an item from the bags by its exact `name` |
+| `quest` | in a dialog opened with `interact`: `do` accept (the first quest offered) or turn_in (the first finished one), `slot` 1-4 for a reward choice; observations list the quest log with its progress |
+| `open_window`, `close_windows` | bags, character, questlog, spellbook, map (this zone), world (the whole world map); Esc |
 | `reset` | revive, heal, back to the scenario's start, respawn creatures nearby |
 
 Everything else is rejected before it reaches the client, and the rejection is fed back to Codex. GM
@@ -106,13 +108,18 @@ collisions across Hollowmere), `combat` (a level 3 Shardmage against Mire Croake
 death, loot), `ui` (bags, character, quest log, spellbook, map, an NPC dialog and a vendor) and
 `navigation` (walking out through Mirewatch's gates). `camera` replays the Greywood retreat among the trees
 (a Dusk Wolf fight, two seconds backward, the kill, then low camera angles all around; always scripted): the
-regression test for trees hiding the player or the target. Each has a goal for the AI explorer, a class, GM setup
+regression test for trees hiding the player or the target. `warlock` plays a level 5 Warlock with its Ember
+Imp (summon, the pet bar's orders and reactions through `pet_command`, Shadow Bolt and Soul Rot). `rotwood` crosses the East
+Pass into Rotwood Marsh (map 2, docs/Biomes), walks the causeway to Reedwatch, does Herbalist Brin's first quest with
+`quest` and fights leeches and bog spiders. Each has a goal for the AI explorer, a class, GM setup
 lines, a start location and a script for `--mode scripted`. `all` plays world, combat, ui and navigation.
 
 **Developer GM menu** (`docs/GMMenu/README.md`): scenario scripts, never Codex, may also use `gm_command`
 (a menu command by its stable id, with arguments, through the client's GM command service, the same path
 as the menu), `open_developer_menu`, `press_key` (a real Esc or § key press, optionally with Shift),
-`developer_pick_on_map` and `click_map` (real mouse clicks on the world map at a world x, z). Observations
+`developer_pick_on_map` and `click_map` (real mouse clicks on the world map at a world x, z; `right = true`
+right-clicks, which zooms the zone map out to the whole world; with the whole world shown a click lands in the middle
+of its picture and zooms back in). Observations
 carry the GM state (`gm`), the structured result of a `gm_command` (`gm_result`) and whether the developer
 menu, the game menu or a text field is active. The mailbox also gets `gm_commands.json` (every command with
 its argument schema) and `gm_catalog.json` (creature and teleport destination ids). `gm_tools` is the

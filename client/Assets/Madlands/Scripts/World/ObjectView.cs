@@ -6,7 +6,8 @@ namespace Madlands.Client
     /// <summary>
     /// A thing in the world players right-click: its prop model by displayId (the server never names assets) and a
     /// click target a little bigger than the model. Gathered objects (mushrooms) shine while a quest needs what they
-    /// give; chests always shine, and their lid swings open while your loot window shows what is inside.
+    /// give; chests always shine, with a pillar of light over them seen from far away (<see cref="ChestBeam"/>), and their
+    /// lid swings open while your loot window shows what is inside.
     /// </summary>
     public sealed class ObjectView : MonoBehaviour
     {
@@ -33,6 +34,7 @@ namespace Madlands.Client
 
         private Display _display;
         private LootSparkle _shine;
+        private ChestBeam _beam;
         private Transform _lid;
         private Quaternion _lidClosed;
         /// <summary>The lid's hinge in its parent's space, signed so that a positive turn lifts the front.</summary>
@@ -79,11 +81,14 @@ namespace Madlands.Client
             if (shining)
             {
                 _shine = LootSparkle.Create(transform, _display.Shape);
+                if (_display.Chest) _beam = ChestBeam.Create(transform);
             }
             else
             {
                 Destroy(_shine.gameObject);
                 _shine = null;
+                if (_beam != null) Destroy(_beam.gameObject);
+                _beam = null;
             }
         }
 

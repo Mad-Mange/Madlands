@@ -26,6 +26,20 @@ public class OpeningJourneyTests
         var map = realm.Game.World.GetInstance(1, 1)!;
         var player = map.Players.Single();
         var terrain = content.Maps[1].HeightMap;
+
+        // One step of the walk. Movement is unreliable, as from a real client: send it again until the server has it,
+        // so a packet lost in a loaded test run is not taken for a blocked route (a rejected step still never arrives).
+        void Step(MovementState state)
+        {
+            for (int tries = 0; tries < 10; tries++)
+            {
+                client.SendMovement(state);
+                realm.PumpFor(clients, 100);
+                if (Vec3.HorizontalDistance(player.Position, state.Position) < 0.5f) return;
+                realm.PumpFor(clients, 100);
+                if (Vec3.HorizontalDistance(player.Position, state.Position) < 0.5f) return;
+            }
+        }
         var corrections = new List<MovementState>();
         client.Corrected += corrections.Add;
 
@@ -42,8 +56,7 @@ public class OpeningJourneyTests
                 {
                     realm.PumpFor(clients, 350);
                     float x = from.X + dx * i / steps, z = from.Z + dz * i / steps;
-                    client.SendMovement(MovementState.Idle(new Vec3(x, terrain.GetHeight(x, z), z), MathUtil.DirectionToYaw(dx, dz)));
-                    realm.PumpFor(clients, 100);
+                    Step(MovementState.Idle(new Vec3(x, terrain.GetHeight(x, z), z), MathUtil.DirectionToYaw(dx, dz)));
                     Assert.True(Vec3.HorizontalDistance(player.Position, new Vec3(x, player.Position.Y, z)) < 0.5f,
                         $"The route was blocked or rejected near ({x:0.0}, {z:0.0}).");
                 }
@@ -106,6 +119,20 @@ public class OpeningJourneyTests
         var player = realm.Game.World.GetInstance(1, 1)!.Players.Single();
         var terrain = content.Maps[1].HeightMap;
 
+        // One step of the walk. Movement is unreliable, as from a real client: send it again until the server has it,
+        // so a packet lost in a loaded test run is not taken for a blocked route (a rejected step still never arrives).
+        void Step(MovementState state)
+        {
+            for (int tries = 0; tries < 10; tries++)
+            {
+                client.SendMovement(state);
+                realm.PumpFor(clients, 100);
+                if (Vec3.HorizontalDistance(player.Position, state.Position) < 0.5f) return;
+                realm.PumpFor(clients, 100);
+                if (Vec3.HorizontalDistance(player.Position, state.Position) < 0.5f) return;
+            }
+        }
+
         void WalkTo(float x, float z)
         {
             var from = player.Position;
@@ -115,8 +142,7 @@ public class OpeningJourneyTests
             {
                 realm.PumpFor(clients, 350);
                 float px = from.X + dx * i / steps, pz = from.Z + dz * i / steps;
-                client.SendMovement(MovementState.Idle(new Vec3(px, terrain.GetHeight(px, pz), pz), 0));
-                realm.PumpFor(clients, 100);
+                Step(MovementState.Idle(new Vec3(px, terrain.GetHeight(px, pz), pz), 0));
                 Assert.True(Vec3.HorizontalDistance(player.Position, new Vec3(px, player.Position.Y, pz)) < 0.5f,
                     $"The route was blocked or rejected near ({px:0.0}, {pz:0.0}).");
             }

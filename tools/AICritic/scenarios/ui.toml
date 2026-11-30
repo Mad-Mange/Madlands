@@ -1,12 +1,12 @@
 name = "ui"
 description = "Open the menus, bags, character panel, quest log, spellbook, map and NPC dialogs; judge usability."
 goal = """Use the interface like a new player. Open the bags, the character panel, the quest log, the spellbook and
-the map; talk to Old Tamsin (a quest giver) and Quartermaster Holt (a vendor). Judge readability, layout, overlap,
+the map (and zoom it out to the whole world and back); talk to Old Tamsin (a quest giver) and Quartermaster Holt (a vendor). Judge readability, layout, overlap,
 clipping, contrast and whether the windows close cleanly."""
 class = "warrior"
 setup = [".money 5000"]
 start = "mirewatch_square"
-max_actions = 14
+max_actions = 16
 
 [[script]]
 action = "open_window"
@@ -29,6 +29,16 @@ action = "close_windows"
 [[script]]
 action = "open_window"
 window = "map"
+# A right-click zooms out to the whole world (docs/Biomes); a left-click on it goes back to Hollowmere.
+[[script]]
+action = "click_map"
+x = 0
+z = -140
+right = true
+[[script]]
+action = "click_map"
+x = 0
+z = 0
 [[script]]
 action = "close_windows"
 [[script]]

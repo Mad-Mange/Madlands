@@ -1,3 +1,5 @@
+using Madlands.Shared.Game;
+
 namespace Madlands.Server.Persistence;
 
 public sealed record AccountRecord(long Id, string Username, string PasswordHash);
@@ -12,7 +14,12 @@ public sealed record CharacterRecord(
     long Id, long AccountId, string Name, byte Race, byte Class, byte Level,
     ushort MapId, float X, float Y, float Z, float Yaw, int Xp = 0, int? Health = null, int? Power = null,
     long Money = 0, bool StarterKit = false, int RestedXp = 0, DateTime? LastSavedUtc = null,
-    ushort HomeMapId = 0, float HomeX = 0, float HomeY = 0, float HomeZ = 0, float HomeYaw = 0, long HomeReadyAtMs = 0);
+    ushort HomeMapId = 0, float HomeX = 0, float HomeY = 0, float HomeZ = 0, float HomeYaw = 0, long HomeReadyAtMs = 0,
+    string[]? DiscoveredBiomes = null)
+{
+    /// <summary>The biomes the character has set foot in (docs/Biomes); empty for one that never left before biomes existed.</summary>
+    public IReadOnlyList<string> Discovered => DiscoveredBiomes ?? Array.Empty<string>();
+}
 
 /// <summary>A stack in a slot (see ItemPos).</summary>
 public readonly record struct ItemRecord(byte Container, byte Slot, uint ItemId, int Count);
@@ -23,8 +30,15 @@ public readonly record struct QuestRecord(uint QuestId, bool Rewarded, int[] Pro
 /// <summary>A long buff kept over logging out (<see cref="Combat.AuraSystem.Persists"/>); its time stands still while offline.</summary>
 public readonly record struct AuraRecord(uint SpellId, int CasterLevel, int Stacks, int RemainingMs);
 
-/// <summary>A character's items, quests and long buffs, loaded when it enters the world.</summary>
-public sealed record CharacterData(IReadOnlyList<ItemRecord> Items, IReadOnlyList<QuestRecord> Quests, IReadOnlyList<AuraRecord>? Auras = null)
+/// <summary>
+/// The companion a character had out when it was saved (docs/Warlock): it comes back next to it at login, as it was.
+/// <paramref name="Autocast"/> lists the abilities whose autocast is on.
+/// </summary>
+public sealed record CompanionRecord(int CreatureId, uint SummonSpellId, int Health, int Power, PetReaction Reaction, uint[] Autocast);
+
+/// <summary>A character's items, quests, long buffs and companion, loaded when it enters the world.</summary>
+public sealed record CharacterData(
+    IReadOnlyList<ItemRecord> Items, IReadOnlyList<QuestRecord> Quests, IReadOnlyList<AuraRecord>? Auras = null, CompanionRecord? Companion = null)
 {
     public static readonly CharacterData Empty = new(Array.Empty<ItemRecord>(), Array.Empty<QuestRecord>());
 
@@ -35,7 +49,8 @@ public sealed record CharacterData(IReadOnlyList<ItemRecord> Items, IReadOnlyLis
 public readonly record struct CharacterSnapshot(
     long CharacterId, ushort MapId, float X, float Y, float Z, float Yaw, byte Level, int Xp, int Health, int Power,
     long Money, bool StarterKit, ItemRecord[] Items, QuestRecord[] Quests, int RestedXp = 0, AuraRecord[]? Auras = null,
-    ushort HomeMapId = 0, float HomeX = 0, float HomeY = 0, float HomeZ = 0, float HomeYaw = 0, long HomeReadyAtMs = 0);
+    ushort HomeMapId = 0, float HomeX = 0, float HomeY = 0, float HomeZ = 0, float HomeYaw = 0, long HomeReadyAtMs = 0,
+    CompanionRecord? Companion = null, string[]? DiscoveredBiomes = null);
 
 public enum CreateCharacterOutcome
 {
@@ -76,8 +91,8 @@ public interface IGameDatabase
     Task<bool> DeleteCharacterAsync(long accountId, long characterId, CancellationToken ct = default);
     /// <summary>Null if the character does not exist, is deleted, or belongs to another account.</summary>
     Task<CharacterRecord?> LoadCharacterAsync(long accountId, long characterId, CancellationToken ct = default);
-    /// <summary>Items and quests of a character (call after <see cref="LoadCharacterAsync"/> checked ownership).</summary>
+    /// <summary>Items, quests, long buffs and the companion of a character (call after <see cref="LoadCharacterAsync"/> checked ownership).</summary>
     Task<CharacterData> LoadCharacterDataAsync(long characterId, CancellationToken ct = default);
-    /// <summary>Writes the character row, its items and its quests in one transaction.</summary>
+    /// <summary>Writes the character row, its items, quests, long buffs and companion in one transaction.</summary>
     Task SaveCharacterAsync(CharacterSnapshot snapshot, CancellationToken ct = default);
 }

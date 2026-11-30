@@ -2,6 +2,7 @@ using LiteNetLib;
 using Madlands.Content;
 using Madlands.Navigation;
 using Madlands.Server.Combat;
+using Madlands.Server.Companions;
 using Madlands.Server.Items;
 using Madlands.Server.Quests;
 using Madlands.Shared;
@@ -79,6 +80,7 @@ public sealed class MapInstance
         Items = new ItemSystem(this);
         Loot = new LootSystem(this);
         Quests = new QuestSystem(this);
+        Companions = new CompanionSystem(this);
         foreach (var spawn in map.Spawns) SpawnFromDefinition(spawn, 0);
         foreach (var spawn in map.Objects)
         {
@@ -98,6 +100,8 @@ public sealed class MapInstance
     public uint InstanceId { get; }
     public HeightMap HeightMap => Map.HeightMap;
     public ContentDatabase Content => _world.Content;
+    /// <summary>All map instances (a player can travel to another, docs/Biomes).</summary>
+    public WorldManager World => _world;
     public NavQuery Nav { get; }
     /// <summary>The map's navmesh itself (debug overlays; queries go through <see cref="Nav"/>).</summary>
     public NavMesh NavMesh { get; }
@@ -109,6 +113,7 @@ public sealed class MapInstance
     public ItemSystem Items { get; }
     public LootSystem Loot { get; }
     public QuestSystem Quests { get; }
+    public CompanionSystem Companions { get; }
     /// <summary>Server time of the current (or last) tick.</summary>
     public long NowMs { get; private set; }
 
@@ -155,6 +160,7 @@ public sealed class MapInstance
 
     public void RemoveEntity(Entity entity)
     {
+        if (entity is Player { Pet: not null } owner && _entities.ContainsKey(owner.Guid)) Companions.OnOwnerRemoved(owner);
         if (!_entities.Remove(entity.Guid)) return;
         _grid.Remove(entity);
         if (entity is Unit unit) Combat.OnUnitRemoved(unit);
@@ -238,12 +244,30 @@ public sealed class MapInstance
                 player.MovementTimeMs = nowMs;
                 _grid.Move(player);
                 Spells.OnCasterMoved(player, previous, nowMs);
+                CheckTravelLinks(player);
                 break;
             case MoveVerdict.Rejected:
                 Correct(player, nowMs, player.Validator.LastRejectReason);
                 break;
             case MoveVerdict.Stale:
                 break;
+        }
+    }
+
+    /// <summary>
+    /// A living player who walks into an open travel link (docs/Biomes) leaves for the other map at the end of the tick.
+    /// Links into planned biomes are closed roads: the client tells the player so.
+    /// </summary>
+    private void CheckTravelLinks(Player player)
+    {
+        if (player.IsDead || player.PendingTransfer is not null) return;
+        foreach (var link in Content.LinksOnMap(MapId))
+        {
+            if (link.ToMap == 0) continue;
+            float dx = player.Position.X - link.X, dz = player.Position.Z - link.Z;
+            if (dx * dx + dz * dz > link.Radius * link.Radius) continue;
+            player.PendingTransfer = new MapTransfer((ushort)link.ToMap, new Vec3(link.ToX, 0f, link.ToZ), link.ToYawDegrees * MathF.PI / 180f);
+            return;
         }
     }
 

@@ -34,6 +34,8 @@ namespace Madlands.Client
 
         /// <summary>The map is loaded and the local player spawned.</summary>
         public event Action EnteredWorld;
+        /// <summary>The player left a map for another (before the new one loads; EnteredWorld follows).</summary>
+        public event Action LeftMap;
         /// <summary>The connection ended (reason text, and the server's reject reason if it sent one).</summary>
         public event Action<string, RejectReason?> LeftWorld;
 
@@ -66,11 +68,16 @@ namespace Madlands.Client
 
         /// <summary>The realm and character being played ("host:port/id"), for settings kept per character.</summary>
         public string CharacterKey { get; private set; } = "";
+        /// <summary>
+        /// Added to <see cref="CharacterKey"/> (playtests): every test realm is new and its character ids start over, so a
+        /// run's characters would otherwise find the action bars of an earlier run's characters with the same ids.
+        /// </summary>
+        public static string CharacterKeySuffix = "";
 
         public void EnterWorld(string host, int port, string sessionToken, ulong characterId)
         {
             if (Client.State != ClientState.Disconnected) return;
-            CharacterKey = host + ":" + port + "/" + characterId;
+            CharacterKey = host + ":" + port + "/" + characterId + CharacterKeySuffix;
             Client.Connect(host, port, sessionToken, characterId);
         }
 
@@ -80,6 +87,22 @@ namespace Madlands.Client
         {
             _pendingSpawn = spawn;
             Debug.Log($"[Net] Welcome as {Client.LocalGuid} on map {Client.MapId} at {spawn.Position}");
+            // Already in the world: the server moved us to another map (a travel link, docs/Biomes). Drop the old
+            // map's player and creatures; LoadMapAndSpawn swaps the scenes.
+            if (_loading != null)
+            {
+                StopCoroutine(_loading);
+                _loading = null;
+            }
+            if (_localPlayer != null)
+            {
+                worldView.SetReady(false);
+                worldView.Clear();
+                Destroy(_localPlayer.gameObject);
+                _localPlayer = null;
+                cameraController.SetTarget(null);
+                LeftMap?.Invoke();
+            }
             _loading = StartCoroutine(LoadMapAndSpawn(SceneNameFor(Client.MapId)));
         }
 
@@ -112,6 +135,8 @@ namespace Madlands.Client
                 cycle.FixHour(Settings.TimeOfDay);
                 cycle.Initialize(Client);
             }
+            // The roads out of this map (docs/Biomes), drawn from the server's data.
+            TravelLinkMarkers.Build(Client, Client.MapId);
             _localPlayer = PlayerController.Create(_pendingSpawn, this, cameraController);
             worldView.RegisterLocal(_localPlayer.View);
             cameraController.SetTarget(_localPlayer);

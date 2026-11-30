@@ -165,6 +165,7 @@
                 <ui:Label text="#menu.title" class="heading" />
                 <ui:Button name="menu-resume-button" text="#menu.resume" class="button primary" />
                 <ui:Button name="menu-settings-button" text="#common.settings" class="button" />
+                <ui:Button name="menu-layout-button" text="#menu.layout" class="button" />
                 <ui:Button name="menu-logout-button" text="#common.logOut" class="button" />
                 <ui:Button name="menu-quit-button" text="#menu.exit" class="button" />
             </ui:VisualElement>

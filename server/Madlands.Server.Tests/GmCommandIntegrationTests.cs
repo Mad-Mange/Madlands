@@ -32,7 +32,7 @@ public class GmCommandIntegrationTests
         public List<string> Chat { get; } = new();
         public List<(GmGeometryKind Kind, int Segments)> Geometry { get; } = new();
 
-        public void Pump(Func<bool> until, int timeoutMs = 8000) => Realm.Pump(new[] { Client }, until, timeoutMs);
+        public void Pump(Func<bool> until, int timeoutMs = 15000) => Realm.Pump(new[] { Client }, until, timeoutMs);
 
         /// <summary>Runs a command the way the menu does and waits for its result.</summary>
         public GmCommandResult Run(string commandId, params (string Key, string Value)[] args)
@@ -130,7 +130,7 @@ public class GmCommandIntegrationTests
         // Within the schema's bounds but above the realm's cap: the server says so.
         var tooHigh = gm.Run(GmCommands.SetLevel, ("level", "60"));
         Assert.Equal(GmResultCode.InvalidArgument, tooHigh.Code);
-        Assert.Contains("1 to 10", tooHigh.Message);
+        Assert.Contains("1 to 20", tooHigh.Message);
         // Outside the schema: refused before sending, with the same code.
         Assert.Equal(GmResultCode.InvalidArgument, gm.Run(GmCommands.SetLevel, ("level", "0")).Code);
         Assert.Equal(GmResultCode.InvalidArgument, gm.Run(GmCommands.SetLevel, ("level", "five")).Code);

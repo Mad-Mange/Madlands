@@ -247,6 +247,72 @@ public class ActionBarLayoutTests
     }
 }
 
+public class HudLayoutTests
+{
+    private const float W = 1920, H = 1080;
+
+    [Fact]
+    public void A_frame_keeps_its_distance_to_the_edge_or_middle_it_is_nearest()
+    {
+        // Top left (the player frame): distances from the left and top edges.
+        var p = HudLayout.Place(18, 18, 300, 76, W, H, 1f);
+        Assert.Equal(new HudPlacement(HudAnchor.Start, 18, HudAnchor.Start, 18, 1f), p);
+
+        // Bottom right (the menu buttons): distances from the right and bottom edges, to the frame's own edges.
+        p = HudLayout.Place(1600, 1018, 300, 44, W, H, 1f);
+        Assert.Equal((HudAnchor.End, 20f, HudAnchor.End, 18f), (p.AnchorX, p.X, p.AnchorY, p.Y));
+
+        // Centered at the bottom (the action bar): from the middle line to the frame's middle.
+        p = HudLayout.Place(570 + 40, 900, 780, 160, W, H, 0.8f);
+        Assert.Equal((HudAnchor.Center, 40f, HudAnchor.End, 20f, 0.8f), (p.AnchorX, p.X, p.AnchorY, p.Y, p.Scale));
+
+        // The same placement on a wider window keeps the frame at the bottom, 40 px right of the middle.
+        Assert.Equal(1280f - 390f + 40f, HudLayout.Resolve(p.AnchorX, p.X, 780, 2560));
+        Assert.Equal(1440f - 20f - 160f, HudLayout.Resolve(p.AnchorY, p.Y, 160, 1440));
+        // And every anchor resolves back to where the frame was dropped.
+        foreach (var (left, top) in new[] { (10f, 10f), (900f, 500f), (1700f, 1000f) })
+        {
+            var q = HudLayout.Place(left, top, 120, 40, W, H, 1f);
+            Assert.Equal(left, HudLayout.Resolve(q.AnchorX, q.X, 120, W), 3);
+            Assert.Equal(top, HudLayout.Resolve(q.AnchorY, q.Y, 40, H), 3);
+        }
+    }
+
+    [Fact]
+    public void Frames_stay_on_screen_and_snap_to_the_grid_and_the_middle()
+    {
+        // Saved on a big screen, shown on a small one: pulled back inside.
+        var far = new HudPlacement(HudAnchor.Start, 1800, HudAnchor.End, -50, 1f);
+        var kept = HudLayout.Clamp(far, 300, 80, 1280, 720);
+        Assert.Equal((980f, 0f), (kept.X, kept.Y));
+        var centered = HudLayout.Clamp(new HudPlacement(HudAnchor.Center, -900, HudAnchor.Center, 0, 1f), 300, 80, 1280, 720);
+        Assert.Equal(-490f, centered.X);
+
+        var snapped = HudLayout.Snap(new HudPlacement(HudAnchor.Center, 9.5f, HudAnchor.Start, 101f, 1f), 4f, 12f);
+        Assert.Equal((0f, 100f), (snapped.X, snapped.Y));
+        Assert.Equal(16f, HudLayout.Snap(new HudPlacement(HudAnchor.Center, 15f, HudAnchor.Start, 0, 1f), 4f, 12f).X);
+    }
+
+    [Fact]
+    public void Layouts_save_and_load_and_skip_what_they_cannot_read()
+    {
+        var layout = new HudLayout();
+        layout.Set("petbar", new HudPlacement(HudAnchor.Center, -200.5f, HudAnchor.End, 180, 0.8f));
+        layout.Set("player", new HudPlacement(HudAnchor.Start, 18, HudAnchor.Start, 18, 3f));   // clamped to 1.5
+        Assert.Equal("petbar=c,-200.5,e,180,0.8;player=s,18,s,18,1.5", layout.Save());
+
+        var again = HudLayout.Load(layout.Save());
+        Assert.True(again.TryGet("petbar", out var bar));
+        Assert.Equal(new HudPlacement(HudAnchor.Center, -200.5f, HudAnchor.End, 180, 0.8f), bar);
+        Assert.True(again.Reset("player"));
+        Assert.False(again.TryGet("player", out _));
+
+        var broken = HudLayout.Load("chat=s,1,s,2,1;Bad Id=s,1,s,1,1;x=q,1,s,1,1;y=s,NaN,s,1,1;z=s,1;=s,1,s,1,1;garbage");
+        Assert.Equal(new[] { "chat" }, broken.Ids);
+        Assert.Throws<ArgumentException>(() => layout.Set("Chat!", default));
+    }
+}
+
 public class DifficultyTests
 {
     [Theory]

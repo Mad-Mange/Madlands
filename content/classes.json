@@ -66,6 +66,31 @@
         { "spell": 303, "level": 4 },
         { "spell": 304, "level": 6 }
       ]
+    },
+    {
+      "id": 4,
+      "name": "Warlock",
+      "displayId": 6,
+      "powerType": "mana",
+      "baseStats": { "strength": 17, "agility": 18, "stamina": 21, "intellect": 23, "spirit": 21 },
+      "statsPerLevel": { "strength": 0, "agility": 0.5, "stamina": 1.5, "intellect": 1.75, "spirit": 1.25 },
+      "baseHealth": 27,
+      "healthPerLevel": 11,
+      "baseMana": 38,
+      "manaPerLevel": 14,
+      "startingItems": [ { "item": 1002 }, { "item": 1102 }, { "item": 4002, "count": 4 } ],
+      "unarmed": { "minDamage": 1, "maxDamage": 2, "damagePerLevel": 0.5, "speedMs": 2000 },
+      "spells": [
+        { "spell": 1, "level": 1 },
+        { "spell": 400, "level": 1 },
+        { "spell": 401, "level": 1 },
+        { "spell": 402, "level": 2 },
+        { "spell": 403, "level": 3 },
+        { "spell": 404, "level": 4 },
+        { "spell": 405, "level": 5 },
+        { "spell": 406, "level": 6 },
+        { "spell": 407, "level": 8 }
+      ]
     }
   ]
 }

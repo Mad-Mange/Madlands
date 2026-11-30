@@ -114,12 +114,14 @@ namespace Madlands.Client
             view.SetGear(unit.Values.Gear);
             view.SetLootable(unit.Values.IsDead && client.IsLootable(view.Guid));
             SpellSchool? school = null;
-            if (unit.Cast != null && client.Data.TryGetSpell(unit.Cast.SpellId, out var spell)) school = spell.School;
+            SpellInfo spell = null;
+            if (unit.Cast != null && client.Data.TryGetSpell(unit.Cast.SpellId, out spell)) school = spell.School;
             view.SetCasting(school);
-            // Cinder Quake's server-side area is 12m (content/spells.json). Track the live cast so an
-            // interruption, death, or despawn removes the warning instead of predicting damage.
-            view.SetCinderQuake(unit.Cast != null && unit.Cast.SpellId == TelegraphHints.CinderQuake && !unit.Values.IsDead,
-                unit.Cast != null ? unit.Cast.Progress(client.LocalTimeMs) : 0f);
+            // A wind-up that hits everyone around the caster (Cinder Quake, Rot Nova: the spell's telegraph radius from the
+            // server). Track the live cast so an interruption, death, or despawn removes the warning instead of
+            // predicting damage.
+            float telegraph = unit.Cast != null && !unit.Values.IsDead && spell != null ? spell.TelegraphRadius : 0f;
+            view.SetTelegraph(telegraph, unit.Cast != null ? unit.Cast.Progress(client.LocalTimeMs) : 0f);
         }
 
         private void Place(RemoteEntity entity, Transform t)
