@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "levelCap": 100,
+  "globalLevelScaling": false,
+  "biomes": [
+    {
+      "id": "greenwood_valley",
+      "displayName": "Greenwood Valley",
+      "levelRange": {
+        "min": 1,
+        "max": 10
+      },
+      "recommendedEntryLevel": 1,
+      "environment": "Temperate meadows, oak woods, rivers, timber village",
+      "hubs": [
+        "Oakwatch",
+        "Riverbend"
+      ],
+      "enemyFamilies": [
+        "Frogs",
+        "wolves",
+        "bandits",
+        "corrupted wildlife"
+      ],
+      "dungeonConcept": "Bandit Quarry",
+      "bossConcept": "Korrin Warden (existing lore to verify)",
+      "materials": [
+        "Oak",
+        "grass",
+        "sandstone",
+        "timber"
+      ],
+      "progressionConcept": "Combat basics; preserve existing content",
+      "exitConcept": "Road through wet woodland",
+      "nextBiomeId": "rotwood_marsh",
+      "status": "existing_unverified"
+    },
+    {
+      "id": "rotwood_marsh",
+      "displayName": "Rotwood Marsh",
+      "levelRange": {
+        "min": 10,
+        "max": 20
+      },
+      "recommendedEntryLevel": 10,
+      "environment": "Flooded forest, reeds, tangled roots, green mist, boardwalks",
+      "hubs": [
+        "Reedwatch",
+        "Mirecross"
+      ],
+      "enemyFamilies": [
+        "Bog spiders",
+        "leeches",
+        "swamp trolls",
+        "drowned undead",
+        "witch acolytes"
+      ],
+      "dungeonConcept": "The Sunken Coven",
+      "bossConcept": "Mother Rotmaw",
+      "materials": [
+        "Mud",
+        "reeds",
+        "moss",
+        "dark timber"
+      ],
+      "progressionConcept": "Poison and cleansing; optional pet quests",
+      "exitConcept": "Raised causeway toward dry foothills",
+      "nextBiomeId": "amberfall_highlands",
+      "status": "planned"
+    },
+    {
+      "id": "amberfall_highlands",
+      "displayName": "Amberfall Highlands",
+      "levelRange": {
+        "min": 20,
+        "max": 30
+      },
+      "recommendedEntryLevel": 20,
+      "environment": "Amber woodland, crags, mines, hilltop fortresses",
+      "hubs": [
+        "Coppergate",
+        "Amberwatch"
+      ],
+      "enemyFamilies": [
+        "Boars",
+        "orc raiders",
+        "stone elementals",
+        "mine vermin"
+      ],
+      "dungeonConcept": "Copperdeep Mine",
+      "bossConcept": "Ironjaw the Breaker",
+      "materials": [
+        "Copper ore",
+        "amber leaves",
+        "slate"
+      ],
+      "progressionConcept": "Mount and crafting introduction",
+      "exitConcept": "Trade road through rain-shadow pass",
+      "nextBiomeId": "sunscar_desert",
+      "status": "planned"
+    },
+    {
+      "id": "sunscar_desert",
+      "displayName": "Sunscar Desert",
+      "levelRange": {
+        "min": 30,
+        "max": 40
+      },
+      "recommendedEntryLevel": 30,
+      "environment": "Sandstone mesas, dunes, oasis, buried temples",
+      "hubs": [
+        "Oasis of Saffron",
+        "Dunehold"
+      ],
+      "enemyFamilies": [
+        "Scorpions",
+        "sand wraiths",
+        "raiders",
+        "stone guardians"
+      ],
+      "dungeonConcept": "Temple of the Buried Sun",
+      "bossConcept": "Sethrak the Sandbound",
+      "materials": [
+        "Sandstone",
+        "dunes",
+        "palms",
+        "sun-bleached cloth"
+      ],
+      "progressionConcept": "Faction reputation; telegraphed sand hazards",
+      "exitConcept": "Ancient road into crystal woodland",
+      "nextBiomeId": "moonshard_forest",
+      "status": "planned"
+    },
+    {
+      "id": "moonshard_forest",
+      "displayName": "Moonshard Forest",
+      "levelRange": {
+        "min": 40,
+        "max": 50
+      },
+      "recommendedEntryLevel": 40,
+      "environment": "Bioluminescent mushrooms, violet crystals, ancient trees",
+      "hubs": [
+        "Lunargrove",
+        "Shardwatch"
+      ],
+      "enemyFamilies": [
+        "Shard sprites",
+        "corrupted treants",
+        "crystal beasts",
+        "cultists"
+      ],
+      "dungeonConcept": "The Lunar Root",
+      "bossConcept": "The Shardheart",
+      "materials": [
+        "Violet crystal",
+        "bark",
+        "luminous moss"
+      ],
+      "progressionConcept": "Advanced class abilities; shard hazards",
+      "exitConcept": "Mountain trail into snowline",
+      "nextBiomeId": "frostbound_peaks",
+      "status": "planned"
+    },
+    {
+      "id": "frostbound_peaks",
+      "displayName": "Frostbound Peaks",
+      "levelRange": {
+        "min": 50,
+        "max": 60
+      },
+      "recommendedEntryLevel": 50,
+      "environment": "Snowfields, icy caves, alpine forts, pine forest",
+      "hubs": [
+        "Frostgate",
+        "High Hearth"
+      ],
+      "enemyFamilies": [
+        "Ice wolves",
+        "frost giants",
+        "ice elementals",
+        "mountain raiders"
+      ],
+      "dungeonConcept": "Citadel of Rime",
+      "bossConcept": "Skarn the Glacier King",
+      "materials": [
+        "Ice",
+        "granite",
+        "snow",
+        "fur"
+      ],
+      "progressionConcept": "Advanced dungeon mechanics; cold as optional hazard",
+      "exitConcept": "Mountain descent or mountain transport to jungle",
+      "nextBiomeId": "verdant_ruins",
+      "status": "planned"
+    },
+    {
+      "id": "verdant_ruins",
+      "displayName": "Verdant Ruins",
+      "levelRange": {
+        "min": 60,
+        "max": 70
+      },
+      "recommendedEntryLevel": 60,
+      "environment": "Tropical canopy, waterfalls, vine-covered temples",
+      "hubs": [
+        "Canopy Reach",
+        "Mossgate"
+      ],
+      "enemyFamilies": [
+        "Raptors",
+        "giant insects",
+        "vine guardians",
+        "temple sentinels"
+      ],
+      "dungeonConcept": "Temple of the Emerald Coil",
+      "bossConcept": "The Emerald Colossus",
+      "materials": [
+        "Vines",
+        "wet stone",
+        "broad leaves"
+      ],
+      "progressionConcept": "World events; exploration",
+      "exitConcept": "Basalt foothills and scorched forest",
+      "nextBiomeId": "ashen_wastes",
+      "status": "planned"
+    },
+    {
+      "id": "ashen_wastes",
+      "displayName": "Ashen Wastes",
+      "levelRange": {
+        "min": 70,
+        "max": 80
+      },
+      "recommendedEntryLevel": 70,
+      "environment": "Lava rivers, volcanic crags, ash storms, infernal fortress",
+      "hubs": [
+        "Emberwatch",
+        "Blackforge"
+      ],
+      "enemyFamilies": [
+        "Fire elementals",
+        "ash hounds",
+        "demons",
+        "molten golems"
+      ],
+      "dungeonConcept": "The Cinder Crucible",
+      "bossConcept": "Vulkarr the Ash Tyrant",
+      "materials": [
+        "Basalt",
+        "obsidian",
+        "lava",
+        "scorched metal"
+      ],
+      "progressionConcept": "Legendary quest chains; avoidable lava hazards",
+      "exitConcept": "Blackened road into ruined kingdom",
+      "nextBiomeId": "hollow_kingdom",
+      "status": "planned"
+    },
+    {
+      "id": "hollow_kingdom",
+      "displayName": "Hollow Kingdom",
+      "levelRange": {
+        "min": 80,
+        "max": 90
+      },
+      "recommendedEntryLevel": 80,
+      "environment": "Gothic ruins, dead orchards, graveyards, purple fog",
+      "hubs": [
+        "Last Lantern",
+        "Hollowgate"
+      ],
+      "enemyFamilies": [
+        "Skeletons",
+        "wraiths",
+        "necromancers",
+        "cursed knights"
+      ],
+      "dungeonConcept": "The Empty Throne",
+      "bossConcept": "The Hollow Regent",
+      "materials": [
+        "Weathered stone",
+        "iron",
+        "dead wood"
+      ],
+      "progressionConcept": "Raid introduction; curse mechanics",
+      "exitConcept": "Rift sanctuary with portal",
+      "nextBiomeId": "shattered_realm",
+      "status": "planned"
+    },
+    {
+      "id": "shattered_realm",
+      "displayName": "The Shattered Realm",
+      "levelRange": {
+        "min": 90,
+        "max": 100
+      },
+      "recommendedEntryLevel": 90,
+      "environment": "Floating islands, broken reality, void crystals, celestial ruins",
+      "hubs": [
+        "Riftwatch",
+        "Last Bastion"
+      ],
+      "enemyFamilies": [
+        "Void beasts",
+        "rift sentinels",
+        "fractured constructs",
+        "dimensional horrors"
+      ],
+      "dungeonConcept": "The Fractured Crown",
+      "bossConcept": "The Rift Sovereign",
+      "materials": [
+        "Floating rock",
+        "violet energy",
+        "crystalline ruins"
+      ],
+      "progressionConcept": "Endgame; gear progression; raids",
+      "exitConcept": "Return portals and endgame routes",
+      "nextBiomeId": null,
+      "status": "planned"
+    }
+  ]
+}
