@@ -208,10 +208,11 @@ public class ContentLoaderTests
                 { "items": [
                   { "id": 1, "name": "Pelt", "class": "junk", "stackSize": 5 },
                   { "id": 2, "name": "Sword", "class": "weapon", "slot": "mainHand", "stackSize": 3 },
-                  { "id": 3, "name": "Shield", "class": "armor", "slot": "offHand", "weapon": { "minDamage": 1, "maxDamage": 2 } },
+                  { "id": 3, "name": "Shield", "class": "armor", "slot": "offHand", "kind": "sword", "weapon": { "minDamage": 1, "maxDamage": 2 } },
                   { "id": 4, "name": "Sack", "class": "container", "slot": "bag", "bagSlots": 99 },
                   { "id": 5, "name": "Relic", "class": "quest", "sellPrice": 10 },
-                  { "id": 6, "name": "Potion", "class": "consumable", "useSpell": 77 }
+                  { "id": 6, "name": "Potion", "class": "consumable", "useSpell": 77 },
+                  { "id": 7, "name": "Door", "class": "armor", "slot": "chest", "kind": "shield" }
                 ] }
                 """);
             File.WriteAllText(Path.Combine(root.FullName, "loot.json"), """
@@ -240,6 +241,9 @@ public class ContentLoaderTests
             var ex = Assert.Throws<ContentException>(() => ContentLoader.Load(root.FullName));
             Assert.Contains(ex.Errors, e => e.Contains("equippable items do not stack"));
             Assert.Contains(ex.Errors, e => e.Contains("only mainHand and twoHand items have a weapon section"));
+            Assert.Contains(ex.Errors, e => e.Contains("item 2 'Sword': mainHand and twoHand items, and only they, need a weapon kind"));
+            Assert.Contains(ex.Errors, e => e.Contains("item 3 'Shield': mainHand and twoHand items, and only they, need a weapon kind"));
+            Assert.Contains(ex.Errors, e => e.Contains("only offHand items can be shields"));
             Assert.Contains(ex.Errors, e => e.Contains("bags need bagSlots"));
             Assert.Contains(ex.Errors, e => e.Contains("quest items cannot be sold"));
             Assert.Contains(ex.Errors, e => e.Contains("uses spell 77, which does not exist"));

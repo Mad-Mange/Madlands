@@ -302,6 +302,9 @@ public static class ContentLoader
                 bool weaponSlot = item.Slot is InventoryType.MainHand or InventoryType.TwoHand;
                 if (weaponSlot && item.Weapon is null) Error($"{where}: a {item.Slot} item needs a weapon section");
                 if (!weaponSlot && item.Weapon is not null) Error($"{where}: only mainHand and twoHand items have a weapon section");
+                bool weaponKind = item.Kind is not (ItemKind.None or ItemKind.Shield);
+                if (weaponSlot != weaponKind) Error($"{where}: mainHand and twoHand items, and only they, need a weapon kind (sword, axe, mace, dagger, staff)");
+                if (item.Kind == ItemKind.Shield && item.Slot != InventoryType.OffHand) Error($"{where}: only offHand items can be shields");
                 if (item.Weapon is { } w && (w.MinDamage < 0 || w.MaxDamage < w.MinDamage || w.SpeedMs < 1000 || w.SpeedMs > 5000))
                     Error($"{where}: weapon needs 0 <= minDamage <= maxDamage and speedMs in 1000..5000");
                 if (item.IsBag != (item.Class == ItemClass.Container)) Error($"{where}: containers (class container) and bags (slot bag) go together");

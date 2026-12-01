@@ -440,6 +440,8 @@ public sealed class ItemDefinition
     public ItemClass Class { get; set; } = ItemClass.Junk;
     /// <summary>Where it is equipped; none = not equippable.</summary>
     public InventoryType Slot { get; set; } = InventoryType.None;
+    /// <summary>Weapons need one (sword, axe, mace, dagger, staff); an off-hand item may be a shield.</summary>
+    public ItemKind Kind { get; set; } = ItemKind.None;
     public int RequiredLevel { get; set; }
     /// <summary>Class ids that may equip or use it; empty = everyone.</summary>
     public List<int> Classes { get; set; } = new();

@@ -342,8 +342,15 @@ namespace Madlands.Client
             var title = Line(card, ItemName(item, count), "tip-title");
             ItemIcons.SetQuality(title, item.Quality, text: true);
 
+            // "Two-Hand ... Staff": the slot on the left, what the item is on the right.
             string slot = SlotName(item);
-            if (slot.Length > 0) Line(card, slot, "tip-line");
+            if (item.Kind != ItemKind.None)
+            {
+                var row = Row(card);
+                Line(row, slot, "tip-line");
+                Line(row, Loc.T("itemKind." + item.Kind), "tip-line");
+            }
+            else if (slot.Length > 0) Line(card, slot, "tip-line");
             if (item.IsWeapon)
             {
                 var row = Row(card);

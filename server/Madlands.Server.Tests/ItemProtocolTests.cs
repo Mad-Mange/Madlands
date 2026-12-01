@@ -122,7 +122,7 @@ public class ItemProtocolTests
         var axe = new ItemInfo
         {
             Id = 1020, Name = "Palisade Breaker", Description = "Big.", Icon = 1020, DisplayId = 2009, Quality = ItemQuality.Uncommon,
-            Class = ItemClass.Weapon, InventoryType = InventoryType.TwoHand, RequiredLevel = 5, AllowedClasses = new byte[] { 1, 3 },
+            Class = ItemClass.Weapon, InventoryType = InventoryType.TwoHand, Kind = ItemKind.Axe, RequiredLevel = 5, AllowedClasses = new byte[] { 1, 3 },
             StackSize = 1, BuyPrice = 0, SellPrice = 110, MinDamage = 13, MaxDamage = 20, SpeedMs = 3200,
         };
         axe.Stats.Add(new ItemStat { Stat = StatType.Strength, Value = 3 });
@@ -156,6 +156,8 @@ public class ItemProtocolTests
         Assert.Equal(3, item.GetStat(StatType.Strength));
         Assert.True(item.AllowsClass(3));
         Assert.False(item.AllowsClass(2));
+        Assert.Equal(ItemKind.Axe, item.Kind);
+        Assert.Equal(ItemKind.None, copy.Items[1].Kind);
         Assert.Equal(6, copy.Items[1].BagSlots);
         Assert.True(copy.Items[1].AllowsClass(2));
 

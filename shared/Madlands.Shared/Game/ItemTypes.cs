@@ -55,6 +55,18 @@ namespace Madlands.Shared.Game
         Bag = 16,
     }
 
+    /// <summary>What a weapon or off-hand item is (the word on the right of a tooltip's slot line).</summary>
+    public enum ItemKind : byte
+    {
+        None = 0,
+        Sword = 1,
+        Axe = 2,
+        Mace = 3,
+        Dagger = 4,
+        Staff = 5,
+        Shield = 6,
+    }
+
     /// <summary>The character's equipment slots (slots of <see cref="ItemPos.Equipment"/>).</summary>
     public enum EquipSlot : byte
     {
@@ -223,6 +235,8 @@ namespace Madlands.Shared.Game
         public ItemQuality Quality;
         public ItemClass Class;
         public InventoryType InventoryType;
+        /// <summary>Sword, staff, shield ...; None for everything else.</summary>
+        public ItemKind Kind;
         public byte RequiredLevel;
         /// <summary>Class ids that may use it; empty = everyone.</summary>
         public byte[] AllowedClasses = new byte[0];
@@ -286,6 +300,7 @@ namespace Madlands.Shared.Game
             w.WriteInt(SpeedMs);
             w.WriteUInt(UseSpell);
             w.WriteByte(BagSlots);
+            w.WriteByte((byte)Kind);
         }
 
         public static ItemInfo Read(ref PacketReader r)
@@ -314,6 +329,7 @@ namespace Madlands.Shared.Game
             i.SpeedMs = r.ReadInt();
             i.UseSpell = r.ReadUInt();
             i.BagSlots = r.ReadByte();
+            i.Kind = (ItemKind)r.ReadByte();
             return i;
         }
     }

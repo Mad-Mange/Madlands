@@ -91,6 +91,19 @@
             "default": "none",
             "description": "Where it is equipped. mainHand and twoHand need a weapon section; offHand is a shield or held item; bag needs bagSlots."
           },
+          "kind": {
+            "enum": [
+              "none",
+              "sword",
+              "axe",
+              "mace",
+              "dagger",
+              "staff",
+              "shield"
+            ],
+            "default": "none",
+            "description": "What it is, shown beside the slot in tooltips. mainHand and twoHand items need a weapon kind; an offHand item may be a shield."
+          },
           "requiredLevel": {
             "type": "integer",
             "minimum": 0

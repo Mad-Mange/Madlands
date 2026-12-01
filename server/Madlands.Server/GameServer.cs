@@ -810,6 +810,7 @@ public sealed class GameServer : IDisposable
                 Quality = i.Quality,
                 Class = i.Class,
                 InventoryType = i.Slot,
+                Kind = i.Kind,
                 RequiredLevel = (byte)Math.Clamp(i.RequiredLevel, 0, 255),
                 AllowedClasses = i.Classes.Select(c => (byte)c).ToArray(),
                 StackSize = (ushort)i.StackSize,
