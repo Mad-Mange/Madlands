@@ -1,6 +1,7 @@
 """
 More creatures for Hollowmere, sculpted like the heroes: quadrupeds on one parametric skeleton (boar,
-bear and crocodile; Gloomjaw comes from Tripo on the same skeleton, tripo.py), a spider and a floating crystal elemental (shardling).
+bear, crocodile and the Coppergate pit pony, a mount with a saddle; Gloomjaw comes from Tripo on the same skeleton,
+tripo.py), a spider and a floating crystal elemental (shardling).
 Same clip names and rotation conventions as creatures.py.
 """
 
@@ -71,6 +72,14 @@ QUADS = {
         colors=dict(Fur="#4b5a34", FurLight="#a6a070", Dark="#26301a", Band="#38452a", Tusk="#e8e2c6"),
         walk=(22, 25, 1, 0.01), run=(32, 40, 2, 0.02), walk_speed=1.0, run_speed=3.0,
     ),
+    # A sturdy highland pit pony, saddled: a mount (its Saddle bone is where the rider sits). Its gallop looks right at a
+    # rider's mounted speed (7 m/s running, 60% faster).
+    "Pony": dict(
+        height=1.05, hip=1.03, length=1.3, width=0.58, depth=0.7, leg_x=0.16, leg_r=0.088, sprawl=0.0,
+        neck=(0.26, 0.3), head_len=0.52, head_drop=0.22, jaw_drop=0.08, tail=(0.35, 0.62), head="horse", hump=1.0,
+        colors=dict(Fur="#7a4a2c", FurLight="#a5764e", Dark="#2a1d16", Saddle="#4e321e", Blanket="#9a3420", Trim="#c9a640"),
+        walk=(20, 34, 2, 0.02), run=(34, 62, 5, 0.06), walk_speed=1.8, run_speed=11.0, slim=0.72, bulk=0.95, saddle=True,
+    ),
 }
 
 
@@ -118,7 +127,29 @@ def quad_skeleton(s):
             (leg + "LowerLeg." + side, knee, ankle, leg + "UpperLeg." + side),
             (leg + "Paw." + side, ankle, tip, leg + "LowerLeg." + side),
         ]
+    if s.get("saddle"):
+        # Where a rider sits: the top of the saddle. The client puts the rider's hips here every frame.
+        seat = saddle_seat(s)
+        bones.append(("Saddle", seat, (seat[0], seat[1], seat[2] + 0.15), "Spine"))
     return bones
+
+
+def saddle_y(s):
+    """How far along the back the saddle sits: just behind the withers."""
+    _, cy, _ = quad_points(s)
+    return cy + 0.4 * s["length"]
+
+
+SADDLE_HEIGHT = 0.07
+
+
+def saddle_seat(s):
+    """The top of the saddle, in the middle of its seat."""
+    y = saddle_y(s)
+    origin = Vector((0, y, _spine_z(s, y)))
+    surface = sc.Star(trunk_sdf(s), (0, 0, (s["height"] + s["hip"]) / 2), limit=2.0)
+    top = origin + Vector((0, 0, surface.reach(origin, (0, 0, 1))))
+    return (0.0, y, top.z + SADDLE_HEIGHT)
 
 
 def quad_gait(s, t, phases, swing, lift, flex, bob):
@@ -273,6 +304,17 @@ def _head_sdf(s, base):
     """The head from the neck's end: a boar's long wedge with jowls and a flat snout, or a bear's round skull and muzzle."""
     x0, y0, z0 = base
     l = s["head_len"]
+    if s["head"] == "horse":
+        # A long face sloping down to a soft muzzle, the broad cheeks behind it, the poll on top.
+        d = s["head_drop"]
+        tip = (0, y0 - l + 0.05, z0 - d)
+        return sc.union(
+            sc.ellipsoid((0, y0 - 0.07, z0 + 0.03), (0.1, 0.13, 0.11)),
+            sc.cone((0, y0 - 0.08, z0 - 0.01), tip, 0.1, 0.065),
+            sc.ellipsoid((0.065, y0 - 0.15, z0 - 0.07), (0.05, 0.1, 0.09)),
+            sc.ellipsoid((-0.065, y0 - 0.15, z0 - 0.07), (0.05, 0.1, 0.09)),
+            sc.ellipsoid((0, tip[1] - 0.005, tip[2] - 0.02), (0.07, 0.075, 0.07)),
+            k=0.04)
     if s["head"] == "boar":
         return sc.union(
             sc.ellipsoid((0, y0 - 0.06, z0 + 0.02), (0.15, 0.17, 0.16)),
@@ -310,6 +352,7 @@ def sculpted_quad_body(name, s):
     neck_end = (0, cy - nl, H + rise)
     rng = random.Random(len(name))
     boar = s["head"] == "boar"
+    horse = s["head"] == "horse"
 
     # The trunk and neck, swept along the spine from behind the rump into the head.
     trunk = trunk_sdf(s)
@@ -347,7 +390,13 @@ def sculpted_quad_body(name, s):
         sc.grid_mesh(mb, leg_rows, m["Fur"], leg_weigh, closed=True,
                      inside=lambda c, pts=pts: min(pts, key=lambda q: (q - c).length))
         r = s["leg_r"]
-        if boar:
+        if horse:
+            # A round hoof, wider at the ground.
+            ax, ay, az = ankle
+            hoof = sc.cone((ax, ay - r * 0.05, r * 1.4), (ax, ay - r * 0.2, 0.0), r * 0.78, r * 1.0)
+            hoof = sc.intersect(hoof, sc.Shape(lambda q: -q[:, 2]))
+            sc.star_mesh(mb, sc.Star(hoof, (ax, ay - r * 0.12, r * 0.6), limit=0.4), m["Dark"], paw_bone, 6, 10)
+        elif boar:
             # A split hoof: two rounded toes under the ankle and a dewclaw behind.
             ax, ay, az = ankle
             hoof = sc.union(sc.ellipsoid((ax, ay - r * 0.1, r * 0.75), (r * 0.6, r * 0.6, r * 0.6)),
@@ -375,21 +424,37 @@ def sculpted_quad_body(name, s):
     head = _head_sdf(s, neck_end)
     x0, y0, z0 = neck_end
     l = s["head_len"]
-    center = (0, y0 - l * (0.35 if boar else 0.4), z0 - 0.03)
+    drop = s["head_drop"]
+    center = (0, y0 - l * 0.4, z0 - drop * 0.38) if horse else (0, y0 - l * (0.35 if boar else 0.4), z0 - 0.03)
 
     def head_material(c):
+        if horse:
+            return m["Dark"] if c.y < y0 - l + 0.1 else None
         if boar:
             return m["Dark"] if c.y < y0 - l + 0.035 else (m["FurLight"] if c.z < z0 - 0.12 else None)
         if c.y < y0 - l * 0.9 and c.z > z0 - 0.09:
             return m["Dark"]
         return m["FurLight"] if c.y < y0 - l * 0.5 else None
     sc.star_mesh(mb, sc.Star(head, center, limit=1.0), m["Fur"], "Head", 16, 24, material_at=head_material)
-    jaw_from = Vector((0, y0 - l * 0.25, z0 - (0.13 if boar else 0.14)))
-    jaw_to = Vector((0, y0 - l * (0.85 if boar else 0.9), z0 - (0.14 if boar else 0.13)))
-    jaw = sc.chain([tuple(jaw_from), tuple(jaw_to)], [0.08 if boar else 0.1, 0.05 if boar else 0.06])
-    sc.sweep_mesh(mb, jaw, [jaw_from, jaw_from.lerp(jaw_to, 0.5), jaw_to], 8, m["FurLight"], "Jaw")
+    if horse:
+        jaw_from = Vector((0, y0 - 0.16, z0 - 0.12))
+        jaw_to = Vector((0, y0 - l + 0.08, z0 - drop - 0.045))
+        jaw = sc.chain([tuple(jaw_from), tuple(jaw_to)], [0.07, 0.045])
+        sc.sweep_mesh(mb, jaw, [jaw_from, jaw_from.lerp(jaw_to, 0.5), jaw_to], 8, m["Fur"], "Jaw")
+    else:
+        jaw_from = Vector((0, y0 - l * 0.25, z0 - (0.13 if boar else 0.14)))
+        jaw_to = Vector((0, y0 - l * (0.85 if boar else 0.9), z0 - (0.14 if boar else 0.13)))
+        jaw = sc.chain([tuple(jaw_from), tuple(jaw_to)], [0.08 if boar else 0.1, 0.05 if boar else 0.06])
+        sc.sweep_mesh(mb, jaw, [jaw_from, jaw_from.lerp(jaw_to, 0.5), jaw_to], 8, m["FurLight"], "Jaw")
     for sx in (1, -1):
-        if boar:
+        if horse:
+            mb.sphere((sx * 0.088, y0 - 0.15, z0 + 0.0), 0.022, eye, "Head", segments=6, rings=4, smooth=True)
+            # Upright ears on the poll; nostrils in the muzzle.
+            ear = [(sx * 0.035, y0 - 0.03, z0 + 0.11), (sx * 0.08, y0 - 0.01, z0 + 0.09), (sx * 0.06, y0 - 0.07, z0 + 0.1),
+                   (sx * 0.075, y0 - 0.02, z0 + 0.25)]
+            mb.hull(ear, m["Fur"], "Head")
+            mb.sphere((sx * 0.035, y0 - l + 0.0, z0 - drop - 0.005), 0.016, eye, "Head", segments=5, rings=3)
+        elif boar:
             mb.sphere((sx * 0.105, y0 - l * 0.38, z0 + 0.06), 0.022, eye, "Head", segments=6, rings=4, smooth=True)
             # Ears: pointed and leaning out; nostrils in the snout; tusks curling up out of the jaw.
             ear = [(sx * 0.09, y0 - 0.02, z0 + 0.14), (sx * 0.15, y0 + 0.02, z0 + 0.13), (sx * 0.12, y0 - 0.04, z0 + 0.12),
@@ -406,7 +471,14 @@ def sculpted_quad_body(name, s):
     # The tail.
     tl, tdrop = s["tail"]
     tr = depth * 0.08
-    if boar:
+    if horse:
+        # A short dock and long hair falling from it.
+        root = Vector((0, hy + 0.04 * L, Hh))
+        mid = Vector((0, hy + tl * 0.5, Hh - tdrop * 0.5))
+        end = Vector((0, hy + tl, Hh - tdrop))
+        mb.tube([(root, 0.05), (mid, 0.065)], m["Dark"], "Tail1", sides=6, smooth=True)
+        mb.tube([(mid, 0.065), (mid.lerp(end, 0.5), 0.075), (end, 0.02)], m["Dark"], "Tail2", sides=6, smooth=True)
+    elif boar:
         curl = [(0, hy + 0.04 * L, Hh + 0.02), (0, hy + 0.08 * L + 0.04, Hh - 0.04), (0.03, hy + 0.08 * L + 0.08, Hh - 0.12), (0.0, hy + 0.08 * L + 0.06, Hh - 0.2)]
         mb.tube([(curl[0], 0.03), (curl[1], 0.022)], m["Fur"], "Tail1", sides=5, smooth=True)
         mb.tube([(curl[1], 0.022), (curl[2], 0.016), (curl[3], 0.006)], m["Fur"], "Tail2", sides=5, smooth=True)
@@ -415,7 +487,18 @@ def sculpted_quad_body(name, s):
     else:
         mb.tube([((0, hy + 0.04 * L, Hh), tr * 1.6), ((0, hy + 0.08 * L + tl * 0.6, Hh - tdrop), tr)], m["Fur"], "Tail1", sides=6, smooth=True)
 
-    # Fur on top: a bristly dark ridge down a boar's back, shaggy tufts on a bear's haunches.
+    # Fur on top: a pony's mane down its neck and forelock, a bristly dark ridge down a boar's back, shaggy tufts on a
+    # bear's haunches.
+    if horse:
+        for i in range(14):
+            y = neck_end[1] + 0.06 + (cy + 0.12 * L - neck_end[1] - 0.06) * i / 13
+            p = top_at(y) - Vector((0, 0, 0.015))
+            bone = "Neck" if y < cy else "Chest"
+            for side in (1, -1):
+                tufts(mb, [p + Vector((side * 0.015, 0, 0))], m["Dark"], bone, rng, size=0.13, sweep=(side * 0.45, 0.45, 0.25))
+        tufts(mb, [(0, y0 - 0.06, z0 + 0.12)], m["Dark"], "Head", rng, size=0.1, sweep=(0, -0.7, -0.2))
+    if s.get("saddle"):
+        _saddle(mb, s, m, surface)
     if boar:
         for i in range(12):
             y = cy + 0.02 + (hy - cy) * 0.75 * i / 11
@@ -431,6 +514,38 @@ def sculpted_quad_body(name, s):
             p = origin + d * (surface.reach(origin, d) - 0.02)
             tufts(mb, [p], m["FurLight"], "Hips", rng, size=0.08, sweep=(math.cos(a) * 0.4, 0.7, 0.2))
     return mb.finish()
+
+
+def _saddle(mb, s, m, surface):
+    """A saddle blanket in Coppergate's copper-red with a gold edge, the leather saddle on it, and the stirrups."""
+    ys = saddle_y(s)
+
+    def cap(half, angle, lift, mat, steps=6):
+        pts = []
+        for y in (ys - half, ys - half * 0.4, ys + half * 0.4, ys + half):
+            origin = Vector((0, y, _spine_z(s, y)))
+            for i in range(steps):
+                a = math.radians(90 - angle + 2 * angle * i / (steps - 1))
+                d = Vector((math.cos(a), 0, math.sin(a)))
+                p = origin + d * surface.reach(origin, d)
+                pts += [p - d * 0.01, p + d * lift]
+        mb.hull(pts, mat, "Spine")
+
+    cap(0.25, 78, 0.022, m["Trim"])
+    cap(0.235, 74, 0.03, m["Blanket"])
+    cap(0.17, 52, SADDLE_HEIGHT, m["Saddle"])
+    seat = Vector(saddle_seat(s))
+    # The pommel in front of the rider and the cantle behind.
+    mb.sphere((0, ys - 0.16, seat.z + 0.02), (0.07, 0.04, 0.05), m["Saddle"], "Spine", segments=6, rings=4, smooth=True)
+    mb.sphere((0, ys + 0.16, seat.z + 0.03), (0.09, 0.035, 0.06), m["Saddle"], "Spine", segments=6, rings=4, smooth=True)
+    for sx in (1, -1):
+        origin = Vector((0, ys, _spine_z(s, ys)))
+        a = math.radians(90 - 60 * sx)
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        top = origin + d * (surface.reach(origin, d) + 0.03)
+        foot = Vector((sx * (s["width"] * 0.55), ys, s["hip"] * 0.45))
+        mb.tube([(top, 0.012), (foot + Vector((0, 0, 0.05)), 0.012)], m["Saddle"], "Spine", sides=4)
+        mb.hull([foot + Vector((dx, dy, dz)) for dx in (-0.03, 0.03) for dy in (-0.05, 0.05) for dz in (0.0, 0.04)], m["Trim"], "Spine")
 
 
 # ---------------------------------------------------------------- crocodiles

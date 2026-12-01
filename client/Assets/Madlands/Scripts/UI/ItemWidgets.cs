@@ -455,7 +455,8 @@ namespace Madlands.Client
         public static string SlotName(ItemInfo item)
         {
             if (item.InventoryType != InventoryType.None) return Loc.T("slot." + item.InventoryType);
-            return item.Class == ItemClass.Consumable ? Loc.T("itemClass.consumable") : item.Class == ItemClass.TradeGoods ? Loc.T("itemClass.tradeGoods") : "";
+            return item.Class == ItemClass.Consumable ? Loc.T("itemClass.consumable") : item.Class == ItemClass.TradeGoods ? Loc.T("itemClass.tradeGoods")
+                : item.Class == ItemClass.Mount ? Loc.T("itemClass.mount") : "";
         }
 
         public static string StatName(StatType stat)

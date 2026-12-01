@@ -298,6 +298,8 @@ public static class ContentLoader
                 if (item.RequiredLevel < 0 || item.RequiredLevel > levels.MaxLevel) Error($"{where}: requiredLevel must be in 0..{levels.MaxLevel}");
                 foreach (var id in item.Classes.Where(id => !classIds.Contains(id))) Error($"{where} is limited to class {id}, which does not exist");
                 if (item.Class == ItemClass.Quest && item.SellPrice > 0) Error($"{where}: quest items cannot be sold (sellPrice 0)");
+                if (item.Class == ItemClass.Mount && (item.UseSpell == 0 || item.IsEquippable || item.StackSize != 1))
+                    Error($"{where}: a mount item has a use spell, does not stack and is not worn");
 
                 bool weaponSlot = item.Slot is InventoryType.MainHand or InventoryType.TwoHand;
                 if (weaponSlot && item.Weapon is null) Error($"{where}: a {item.Slot} item needs a weapon section");
@@ -314,6 +316,11 @@ public static class ContentLoader
                 if (item.UseSpell != 0)
                 {
                     if (!spellsById.TryGetValue(item.UseSpell, out var spell)) Error($"{where} uses spell {item.UseSpell}, which does not exist");
+                    else if (item.Class == ItemClass.Mount)
+                    {
+                        if (spell.Aura is null || !spell.Aura.Effects.Any(e => e.Type == AuraEffectType.Mount))
+                            Error($"{where}: a mount item's use spell {item.UseSpell} must give a mount aura");
+                    }
                     else if (spell.CastTimeMs != 0) Error($"{where}: its use spell {item.UseSpell} must be instant");
                     if (item.IsEquippable) Error($"{where}: equippable items cannot have a use spell (yet)");
                 }
@@ -570,7 +577,15 @@ public static class ContentLoader
 
             if (s.Aura is { } aura)
             {
-                if (aura.DurationMs <= 0) Error($"{where}: aura durationMs must be positive");
+                bool mount = aura.Effects.Any(e => e.Type == AuraEffectType.Mount);
+                if (mount)
+                {
+                    // Riding lasts until dismissed and never into a fight: cast out of combat on yourself, gone in combat.
+                    if (aura.DurationMs != 0 || !aura.BreakOnCombat || !s.Has(SpellFlags.NotInCombat) || s.Has(SpellFlags.HarmfulAura)
+                        || s.Target is not (SpellTarget.Self or SpellTarget.None) || aura.DisplayId < 100)
+                        Error($"{where}: a mount aura has durationMs 0 and breakOnCombat, a self spell flagged notInCombat, and a mount's displayId (100 or more)");
+                }
+                else if (aura.DurationMs <= 0) Error($"{where}: aura durationMs must be positive");
                 if (aura.MaxStacks < 1 || aura.MaxStacks > 255) Error($"{where}: aura maxStacks must be in 1..255");
                 if (aura.Effects.Count == 0) Error($"{where}: aura has no effects");
                 bool periodic = aura.Effects.Any(e => e.Type is AuraEffectType.PeriodicDamage or AuraEffectType.PeriodicHeal or AuraEffectType.PeriodicEnergize

@@ -34,6 +34,8 @@ namespace Madlands.Client
         private float _verticalVelocity;
         private Vector3 _airHorizontalVelocity;
         private bool _autorun;
+        /// <summary>When -autorunafter starts running (after a mount's cast, say); negative: not waiting.</summary>
+        private float _autorunAt = -1f;
         private bool _airSprint;
 
         public MovementState State => _state;
@@ -63,7 +65,9 @@ namespace Madlands.Client
             player._camera = camera;
             player._state = spawn;
             player._yaw = spawn.Yaw;
-            player._autorun = network.Settings != null && network.Settings.AutoRun;
+            player._autorun = network.Settings != null && network.Settings.AutoRun && network.Settings.AutoRunAfter <= 0f;
+            player._autorunAt = network.Settings != null && network.Settings.AutoRun && network.Settings.AutoRunAfter > 0f
+                ? Time.time + network.Settings.AutoRunAfter : -1f;
             return player;
         }
 
@@ -86,6 +90,11 @@ namespace Madlands.Client
             bool lmb = mouse != null && _camera != null && _camera.LeftHeld;
             bool Held(GameAction action) => keys && KeyBindings.IsHeld(action);
 
+            if (_autorunAt >= 0f && Time.time >= _autorunAt)
+            {
+                _autorun = true;
+                _autorunAt = -1f;
+            }
             if (keys)
             {
                 if (KeyBindings.WasPressed(GameAction.AutoRun)) _autorun = !_autorun;

@@ -16,6 +16,8 @@ namespace Madlands.Client
         StrafeRight,
         Fall,
         Sit,
+        /// <summary>Astride a mount (the mount runs; the rider sits).</summary>
+        Ride,
     }
 
     /// <summary>
@@ -29,7 +31,7 @@ namespace Madlands.Client
         private const float FadeSpeed = 1f / 0.15f;
 
         /// <summary>Ground speed in m/s at which each locomotion clip looks right at normal speed.</summary>
-        private readonly float[] _nominalSpeed = { 0f, 1.7f, 6.2f, 3.6f, 5.6f, 5.6f, 0f, 0f };
+        private readonly float[] _nominalSpeed = { 0f, 1.7f, 6.2f, 3.6f, 5.6f, 5.6f, 0f, 0f, 0f };
 
         private readonly PlayableGraph _graph;
         private readonly AnimationLayerMixerPlayable _layers;

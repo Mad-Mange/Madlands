@@ -64,6 +64,9 @@ x = east, z = north, meters. Water level 30 m (the tarn and the stream; all of i
 | 87 | Lorekeeper Anselm Hart | Amberwatch, by the shrine | The walking stone, the slate cores, the Old Seal |
 | 88 | Quartermaster Ivo Brandt | Amberwatch, the stores | Stolen copper; general goods (greater potions) |
 | 89 | Hetta Lark | Amberwatch, the mess fire | Innkeeper: food and drink, choose Amberwatch as home |
+| 103 | Ostler Bryn Halloway | Coppergate, the stable corner by the west gate | The pit ponies: feed for them, and a pony of your own (the mount) |
+
+Two of his pit ponies (creature 104, display 193) stand by him; the same pony is the mount (ADR 0017).
 
 ## Creatures
 
@@ -116,6 +119,7 @@ apart, the orcs closer round their fires on purpose; named foes stand away from 
 | 85 | The Breaker's Guard | 29 | Foreman Hadda | Hadda | 82 |
 | 86 | Kragg the Breaker | 30 | Foreman Hadda | Hadda | 83, 84, 85 (a group) |
 | 87 | A Quiet Mountain | 30 | Foreman Hadda | Captain Rhosyn | 86 |
+| 88 | Feed for the Pit Ponies | 21 | Ostler Bryn | Bryn | 62; gather spilt feed sacks; rewards the Coppergate Pit Pony (the zone's mount) |
 
 Experience: 20 to 30 takes 367 500 (the table goes on as before, each level 100 more than the last step's growth: 25 200
 for 20 to 21 up to 49 500 for 29 to 30). The quests give 277 000 (3 400-21 600 each), their objectives' creatures about 24 000 more
@@ -129,7 +133,8 @@ the deep pit and the crags give the zone's chests: Highland Strongboxes (object 
 ## Gathering and chests
 
 Copper Veins (object 7, the `CopperVein` model) in the upper works give copper ore to whoever still needs it for Dagna.
-Broken Seal-Stones (object 8, only for "Seal-Stones") lie round the Old Seal in the deep pit. Highland Strongboxes
+Broken Seal-Stones (object 8, only for "Seal-Stones") lie round the Old Seal in the deep pit. Spilled Feed Sacks (object 10,
+the `Sacks` model, only for "Feed for the Pit Ponies") lie round the feed cart the boars ran off the trade road below Coppergate. Highland Strongboxes
 (object 9) in the woods (pool 12), the upper works and Splitrock (13), the crags and the deep pit (14).
 
 ## Building it

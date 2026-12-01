@@ -60,8 +60,9 @@ namespace Madlands.Client
         public bool HideHud;
         /// <summary>A HUD arrangement for this run only (-hudlayout, the interface editor's text): pictures; never saved.</summary>
         public string HudLayout;
-        /// <summary>Test runs: run forward from the start (-autorun), holding sprint (-sprint).</summary>
+        /// <summary>Test runs: run forward from the start (-autorun) or after some seconds in the world (-autorunafter), holding sprint (-sprint).</summary>
         public bool AutoRun;
+        public float AutoRunAfter;
         public bool HoldSprint;
         /// <summary>Class name or id for characters created by -autoconnect.</summary>
         public string ClassName;
@@ -181,6 +182,11 @@ namespace Madlands.Client
                         break;
                     case "-autorun":
                         s.AutoRun = true;
+                        break;
+                    case "-autorunafter" when next != null:
+                        s.AutoRun = true;
+                        s.AutoRunAfter = float.Parse(next, CultureInfo.InvariantCulture);
+                        i++;
                         break;
                     case "-sprint":
                         s.HoldSprint = true;

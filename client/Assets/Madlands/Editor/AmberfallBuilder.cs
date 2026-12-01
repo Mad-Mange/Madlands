@@ -117,8 +117,10 @@ namespace Madlands.Client.Editor
             RhosynAshford = 86, AnselmHart = 87, IvoBrandt = 88, HettaLark = 89;
         private const int AmberwoodBoar = 90, CragBear = 91, OldRustbristle = 92, CopperbackCrawler = 93, BroodmotherKesh = 94,
             SplitrockRaider = 95, SplitrockShaman = 96, GrukkaIronhide = 97, Slatebound = 98, OreboundColossus = 99,
-            DeepstoneGolem = 100, SplitrockIronguard = 101, KraggTheBreaker = 102;
-        private const int CopperVeinObject = 7, SealStoneObject = 8, HighlandStrongbox = 9;
+            DeepstoneGolem = 100, SplitrockIronguard = 101, KraggTheBreaker = 102, OstlerHalloway = 103, PitPony = 104;
+        private const int CopperVeinObject = 7, SealStoneObject = 8, HighlandStrongbox = 9, FeedSackObject = 10;
+        /// <summary>Where the boars ran the feed cart off the trade road ("Feed for the Pit Ponies").</summary>
+        private static readonly Vector2 FeedCart = new Vector2(-232f, 9f);
 
         private static ZoneKit _kit;
 
@@ -400,6 +402,9 @@ namespace Madlands.Client.Editor
             Place("Barrel", parent, c.x + 8f, c.y + 19f, 0f);
             Place("Barrel", parent, c.x - 9f, c.y + 18f, 0f);
             Place("Sacks", parent, c.x + 16f, c.y + 14f, 0f, 1f, Collide.None);
+            // The stable corner by the west gate, behind the foreman's hall: feed, a water barrel and the ostler's ponies.
+            Place("Sacks", parent, c.x - 25f, c.y + 19f, 30f, 1f, Collide.None);
+            Place("Barrel", parent, c.x - 31f, c.y + 8f, 0f);
             Place("Signpost", parent, c.x - CoppergateRadius - 7f, c.y - 4f, 270f, 1f, Collide.Trunk, trunkRadius: 0.1f);
             Place("Signpost", parent, c.x + CoppergateRadius + 7f, c.y + 4f, 90f, 1f, Collide.Trunk, trunkRadius: 0.1f);
         }
@@ -560,6 +565,9 @@ namespace Madlands.Client.Editor
             Place("LanternPost", parent, WestGate.x + 6f, WestGate.y - 5f, 90f, 1f, Collide.Trunk, trunkRadius: 0.15f);
             Place("LanternPost", parent, WestGate.x + 6f, WestGate.y + 5f, 90f, 1f, Collide.Trunk, trunkRadius: 0.15f);
             Place("Signpost", parent, WestGate.x + 9f, WestGate.y - 7f, 90f, 1f, Collide.Trunk, trunkRadius: 0.1f);
+            // The feed cart, run off the trade road with its sacks spilt round it.
+            Place("OreCart", parent, FeedCart.x, FeedCart.y, 75f);
+            Place("Sacks", parent, FeedCart.x + 2f, FeedCart.y - 2.5f, 40f, 1f, Collide.None);
             // The East Pass: a barricade of carts and crates where the road to Sunscar is closed.
             Place("OreCart", parent, EastGate.x + 6f, EastGate.y - 3f, 20f);
             Place("Crate", parent, EastGate.x + 7f, EastGate.y + 3f, 40f);
@@ -661,6 +669,9 @@ namespace Madlands.Client.Editor
             _kit.Spawn(DagnaCopperhand, c.x + 17f, c.y - 12f, 300f);
             _kit.Spawn(MabliStout, c.x - 2f, c.y + 14f, 180f);
             _kit.Spawn(OttisVarn, c.x + 9f, c.y + 5f, 200f);
+            _kit.Spawn(OstlerHalloway, c.x - 22f, c.y + 13f, 120f);
+            _kit.Spawn(PitPony, c.x - 27f, c.y + 17f, 200f);
+            _kit.Spawn(PitPony, c.x - 28f, c.y + 10f, 160f);
             // Amberwatch.
             var a = Amberwatch;
             _kit.Spawn(RhosynAshford, a.x + 1f, a.y + 7f, 180f);
@@ -739,6 +750,13 @@ namespace Madlands.Client.Editor
             {
                 var at = Clear(At(KraggsFloor + new Vector2(0f, 18f), i * 36f + Range(rng, -12f, 12f), Range(rng, 12f, 24f)));
                 _kit.ObjectSpawn(SealStoneObject, at.x, at.y, Range(rng, 0f, 360f));
+            }
+            // Feed sacks spilt along the trade road below Coppergate, round the cart the boars ran off it.
+            for (int i = 0; i < 9; i++)
+            {
+                float an = i * 40f + Range(rng, -12f, 12f);
+                var at = Clear(At(FeedCart, an, Range(rng, 6f, 22f)));
+                _kit.ObjectSpawn(FeedSackObject, at.x, at.y, Range(rng, 0f, 360f));
             }
             void Box(int pool, Vector2 at, Vector2 facing)
             {

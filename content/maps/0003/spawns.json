@@ -99,6 +99,9 @@
     { "creature": 101, "x": -243.31, "z": -260.10, "yawDegrees": 359, "wanderRadius": 1.5, "respawnSeconds": 0 },
     { "creature": 101, "x": -234.94, "z": -285.67, "yawDegrees": 242, "wanderRadius": 1.5, "respawnSeconds": 0 },
     { "creature": 101, "x": -223.01, "z": -259.81, "yawDegrees": 129, "wanderRadius": 1.5, "respawnSeconds": 0 },
-    { "creature": 102, "x": -262.00, "z": -285.00, "yawDegrees": 22, "wanderRadius": 1, "respawnSeconds": 0 }
+    { "creature": 102, "x": -262.00, "z": -285.00, "yawDegrees": 22, "wanderRadius": 1, "respawnSeconds": 0 },
+    { "creature": 103, "x": -142.00, "z": -17.00, "yawDegrees": 120, "wanderRadius": 0, "respawnSeconds": 0 },
+    { "creature": 104, "x": -148.00, "z": -20.00, "yawDegrees": 160, "wanderRadius": 0, "respawnSeconds": 0 },
+    { "creature": 104, "x": -147.00, "z": -13.00, "yawDegrees": 200, "wanderRadius": 0, "respawnSeconds": 0 }
   ]
 }

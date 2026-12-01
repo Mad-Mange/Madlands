@@ -166,7 +166,11 @@ public class ContentLoaderTests
                 { "spells": [
                   { "id": 1, "name": "Attack", "target": "self", "flags": ["autoAttack"] },
                   { "id": 2, "name": "Broken", "effects": [ { "type": "applyAura" } ] },
-                  { "id": 3, "name": "Costly", "cost": 10, "effects": [ { "type": "schoolDamage", "min": 5, "max": 1 } ] }
+                  { "id": 3, "name": "Costly", "cost": 10, "effects": [ { "type": "schoolDamage", "min": 5, "max": 1 } ] },
+                  { "id": 4, "name": "Battle Pony", "target": "self", "effects": [ { "type": "applyAura" } ],
+                    "aura": { "durationMs": 0, "displayId": 193, "effects": [ { "type": "mount" } ] } },
+                  { "id": 5, "name": "Endless", "target": "self", "effects": [ { "type": "applyAura" } ],
+                    "aura": { "durationMs": 0, "effects": [ { "type": "modSpeed", "amount": 10 } ] } }
                 ] }
                 """);
             File.WriteAllText(Path.Combine(root.FullName, "creatures.json"),
@@ -185,6 +189,8 @@ public class ContentLoaderTests
             Assert.Contains(ex.Errors, e => e.Contains("classes.json"));
             Assert.Contains(ex.Errors, e => e.Contains("autoAttack spell targets an enemy"));
             Assert.Contains(ex.Errors, e => e.Contains("applyAura needs an aura"));
+            Assert.Contains(ex.Errors, e => e.Contains("spell 4 'Battle Pony'") && e.Contains("a mount aura has durationMs 0 and breakOnCombat"));
+            Assert.Contains(ex.Errors, e => e.Contains("spell 5 'Endless'") && e.Contains("aura durationMs must be positive"));
             Assert.Contains(ex.Errors, e => e.Contains("a cost needs a powerType"));
             Assert.Contains(ex.Errors, e => e.Contains("0 <= min <= max"));
             Assert.Contains(ex.Errors, e => e.Contains("faction 99, which does not exist"));
@@ -212,7 +218,8 @@ public class ContentLoaderTests
                   { "id": 4, "name": "Sack", "class": "container", "slot": "bag", "bagSlots": 99 },
                   { "id": 5, "name": "Relic", "class": "quest", "sellPrice": 10 },
                   { "id": 6, "name": "Potion", "class": "consumable", "useSpell": 77 },
-                  { "id": 7, "name": "Door", "class": "armor", "slot": "chest", "kind": "shield" }
+                  { "id": 7, "name": "Door", "class": "armor", "slot": "chest", "kind": "shield" },
+                  { "id": 8, "name": "Wooden Horse", "class": "mount", "stackSize": 2 }
                 ] }
                 """);
             File.WriteAllText(Path.Combine(root.FullName, "loot.json"), """
@@ -244,6 +251,7 @@ public class ContentLoaderTests
             Assert.Contains(ex.Errors, e => e.Contains("item 2 'Sword': mainHand and twoHand items, and only they, need a weapon kind"));
             Assert.Contains(ex.Errors, e => e.Contains("item 3 'Shield': mainHand and twoHand items, and only they, need a weapon kind"));
             Assert.Contains(ex.Errors, e => e.Contains("only offHand items can be shields"));
+            Assert.Contains(ex.Errors, e => e.Contains("item 8 'Wooden Horse': a mount item has a use spell, does not stack and is not worn"));
             Assert.Contains(ex.Errors, e => e.Contains("bags need bagSlots"));
             Assert.Contains(ex.Errors, e => e.Contains("quest items cannot be sold"));
             Assert.Contains(ex.Errors, e => e.Contains("uses spell 77, which does not exist"));

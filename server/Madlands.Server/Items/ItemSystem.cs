@@ -86,7 +86,10 @@ public sealed class ItemSystem
         Flush(player);
     }
 
-    /// <summary>Uses a consumable: casts its spell like a known spell and takes one from the stack if the cast happened.</summary>
+    /// <summary>
+    /// Uses a consumable: casts its spell like a known spell and takes one from the stack if the cast happened. A mount is
+    /// never used up, and using it while riding it gets off.
+    /// </summary>
     public void Use(Player player, ItemPos pos, EntityGuid target, byte castId, long now)
     {
         if (pos.IsEquipment || player.Inventory.Get(pos) is not { } stack)
@@ -115,7 +118,13 @@ public sealed class ItemSystem
             UseHomeStone(player, castId, now);
             return;
         }
-        // Use spells are instant (content validation), so success means the spell went off.
+        if (item.Class == ItemClass.Mount)
+        {
+            if (_map.Auras.Find(player, item.UseSpell) is { } riding) _map.Auras.Remove(player, riding, now);
+            else _map.Spells.TryCast(player, item.UseSpell, target, castId, now, ignoreKnown: true);
+            return;
+        }
+        // Other use spells are instant (content validation), so success means the spell went off.
         if (_map.Spells.TryCast(player, item.UseSpell, target, castId, now, ignoreKnown: true) != CastResult.Success) return;
         player.Inventory.Consume(pos);
         Flush(player);

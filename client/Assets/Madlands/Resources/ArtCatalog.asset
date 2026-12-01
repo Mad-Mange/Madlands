@@ -57,6 +57,8 @@ MonoBehaviour:
     Prefab: {fileID: 919132149155446097, guid: 2cab8747a8b879448b85f2d62e2742e4, type: 3}
   - Name: Leech
     Prefab: {fileID: 919132149155446097, guid: 774da600560476248b8c3e090a9f7540, type: 3}
+  - Name: Pony
+    Prefab: {fileID: 919132149155446097, guid: 39f1da83f4a73004298abae18ed0f673, type: 3}
   - Name: Shardling
     Prefab: {fileID: 919132149155446097, guid: b6c4ef9e728290b48b37d609e5954bbb, type: 3}
   - Name: Spider
@@ -289,6 +291,9 @@ MonoBehaviour:
     Name: Jump
     Clip: {fileID: 1079665108409675491, guid: 9ac31807a136f524589dc842a3daefa2, type: 3}
   - Set: HumanoidAnimations
+    Name: Ride
+    Clip: {fileID: 6768017912671426680, guid: 9ac31807a136f524589dc842a3daefa2, type: 3}
+  - Set: HumanoidAnimations
     Name: Run
     Clip: {fileID: -7551964380084998518, guid: 9ac31807a136f524589dc842a3daefa2, type: 3}
   - Set: HumanoidAnimations
@@ -432,6 +437,24 @@ MonoBehaviour:
   - Set: Leech
     Name: Walk
     Clip: {fileID: 8349542763059015795, guid: 774da600560476248b8c3e090a9f7540, type: 3}
+  - Set: Pony
+    Name: Attack
+    Clip: {fileID: 4723146814002874508, guid: 39f1da83f4a73004298abae18ed0f673, type: 3}
+  - Set: Pony
+    Name: Death
+    Clip: {fileID: -982115091633673366, guid: 39f1da83f4a73004298abae18ed0f673, type: 3}
+  - Set: Pony
+    Name: Hit
+    Clip: {fileID: -5578746458225771231, guid: 39f1da83f4a73004298abae18ed0f673, type: 3}
+  - Set: Pony
+    Name: Idle
+    Clip: {fileID: -8945691123924629249, guid: 39f1da83f4a73004298abae18ed0f673, type: 3}
+  - Set: Pony
+    Name: Run
+    Clip: {fileID: -7551964380084998518, guid: 39f1da83f4a73004298abae18ed0f673, type: 3}
+  - Set: Pony
+    Name: Walk
+    Clip: {fileID: 8349542763059015795, guid: 39f1da83f4a73004298abae18ed0f673, type: 3}
   - Set: Shardling
     Name: Run
     Clip: {fileID: -7551964380084998518, guid: b6c4ef9e728290b48b37d609e5954bbb, type: 3}
@@ -662,6 +685,8 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: cf014142b1afacd45bfd25e5d60d9057, type: 3}
   - Name: ItemIcon3025
     Texture: {fileID: 2800000, guid: b6b6ca1a4470b7248be1d33a4c9d07ea, type: 3}
+  - Name: ItemIcon3026
+    Texture: {fileID: 2800000, guid: ac2ffa2b2126ea44abfa170efee77170, type: 3}
   - Name: ItemIcon4001
     Texture: {fileID: 2800000, guid: bc413e301f1f4b24fb6d59a36aac721a, type: 3}
   - Name: ItemIcon4002
@@ -694,6 +719,8 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: 603e6a2b952ddf74b9d644464ead88de, type: 3}
   - Name: ItemIcon6001
     Texture: {fileID: 2800000, guid: c2b75bf99c3b1eb4fa26614b88da204c, type: 3}
+  - Name: ItemIcon6002
+    Texture: {fileID: 2800000, guid: 3a50319f0ff64084e9f18e5d224ba775, type: 3}
   - Name: ItemKnightShield
     Texture: {fileID: 2800000, guid: 7c0d979ae4699fd44986614b821536b9, type: 3}
   - Name: ItemOrnateMace
@@ -846,3 +873,5 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: 8c01390a1faa62143bf629077f413264, type: 3}
   - Name: SpellIcon418
     Texture: {fileID: 2800000, guid: b190c30dda78fd64e8cf0cfb6ca70727, type: 3}
+  - Name: SpellIcon514
+    Texture: {fileID: 2800000, guid: c5833013a13918747ae497f390e7879a, type: 3}

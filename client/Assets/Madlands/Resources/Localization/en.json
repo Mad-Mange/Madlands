@@ -261,6 +261,7 @@
   "hud.xpRested": "Level {0}   {1} / {2} XP   (rested {3})",
   "itemClass.consumable": "Consumable",
   "itemClass.tradeGoods": "Trade Goods",
+  "itemClass.mount": "Mount",
   "itemKind.Sword": "Sword",
   "itemKind.Axe": "Axe",
   "itemKind.Mace": "Mace",

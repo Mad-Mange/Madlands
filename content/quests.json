@@ -2474,6 +2474,37 @@
         "xp": 5400,
         "money": 400
       }
+    },
+    {
+      "id": 88,
+      "title": "Feed for the Pit Ponies",
+      "level": 21,
+      "minLevel": 20,
+      "giver": 103,
+      "ender": 103,
+      "requires": [
+        62
+      ],
+      "details": "The feed cart from the Rainshadow road never made it. The boars ran it off the track below the town, and now my oats are lying in the heather for every pig in the highlands.\n\nBring me six sacks of oats from along the road, before the boars eat the lot. Do that, and one of my ponies is yours. She will carry you further in a day than your boots will in two.",
+      "summary": "Gather 6 Sacks of Pony Oats along the trade road west of Coppergate for Ostler Bryn Halloway.",
+      "progress": "Oats. Six sacks. The ponies are watching the gate.",
+      "completion": "Six, and dry. You have a pony's thanks, which is worth more than a Korrin's.\n\nHere: take Bramble. She knows the roads, she is not afraid of the dark, and she will not bite you unless you deserve it. Call her with the whistle, and send her home the same way.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3026,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 8100,
+        "money": 300,
+        "items": [
+          {
+            "item": 6002
+          }
+        ]
+      }
     }
   ]
 }

@@ -245,6 +245,11 @@ public enum AuraEffectType
     PeriodicFunnel,
     /// <summary>The holder (a creature) runs away from the caster and cannot act.</summary>
     Fear,
+    /// <summary>
+    /// The holder rides: the aura lasts until it is dismissed (durationMs 0), ends in combat, and casting anything else
+    /// ends it; one mount at a time. Its speed comes from a modSpeed beside it, its look from the aura's displayId.
+    /// </summary>
+    Mount,
 }
 
 public sealed class AuraEffectDefinition

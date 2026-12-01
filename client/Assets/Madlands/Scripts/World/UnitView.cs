@@ -64,13 +64,24 @@ namespace Madlands.Client
         private Transform _conversationTarget;
         private float _conversationTurn;
         private bool _conversationMovement;
+        // Riding (SetMount): the mount's model and clips, the bone the rider sits on, and how high that lifts the rider.
+        private Transform _mount;
+        private DisplayModel _mountModel;
+        private UnitAnimator _mountAnimator;
+        private Transform _saddle;
+        private Transform _hips;
+        private uint _mountDisplay;
+        private float _lift;
 
         public EntityGuid Guid { get; private set; }
         public uint DisplayId { get; private set; }
         public DisplayShape Shape { get; private set; }
         public bool IsLocal { get; private set; }
-        public Vector3 HeadPosition => transform.position + Vector3.up * (Shape.Height + 0.35f);
-        public Vector3 ChestPosition => transform.position + Vector3.up * (Shape.Height * (_dead ? 0.2f : 0.6f));
+        public Vector3 HeadPosition => transform.position + Vector3.up * (Shape.Height + 0.35f + _lift);
+        public Vector3 ChestPosition => transform.position + Vector3.up * (Shape.Height * (_dead ? 0.2f : 0.6f) + _lift);
+        public bool Mounted => _mount != null;
+        /// <summary>How far a rider sits above where it would stand (0 on foot): nameplates and the camera rise with it.</summary>
+        public float RideLift => _lift;
 
         /// <summary>Visually faces the local player while this NPC's dialog is open; null restores its server facing.</summary>
         public void SetConversationTarget(Transform target) => _conversationTarget = IsLocal ? null : target;
@@ -97,7 +108,54 @@ namespace Madlands.Client
             return view;
         }
 
-        private void OnDestroy() => _animator?.Destroy();
+        private void OnDestroy()
+        {
+            _animator?.Destroy();
+            _mountAnimator?.Destroy();
+        }
+
+        /// <summary>
+        /// Seats the unit on a mount (a creature display with a Saddle bone, AuraLooks) or, with 0, gets it off. The mount
+        /// walks and gallops with the unit's movement; the rider plays Ride with its hips on the saddle.
+        /// </summary>
+        public void SetMount(uint displayId)
+        {
+            if (displayId == _mountDisplay) return;
+            if (_mount != null)
+            {
+                _mountAnimator?.Destroy();
+                Destroy(_mount.gameObject);
+                _mount = null;
+                _mountModel = null;
+                _mountAnimator = null;
+                _saddle = null;
+            }
+            _mountDisplay = displayId;
+            _lift = 0f;
+            _visual.localPosition = Vector3.zero;
+            if (displayId == 0) return;
+            _mount = new GameObject("Mount").transform;
+            _mount.SetParent(transform, false);
+            EntityVisuals.Create(_mount, displayId, out _mountModel);
+            if (_mountModel != null && _mountModel.Animator != null && _mountModel.Clips.Count > 0)
+                _mountAnimator = new UnitAnimator(_mountModel.Animator, _mountModel.Clips, false, _mountModel.WalkSpeed, _mountModel.RunSpeed);
+            _saddle = _mountModel?.Bone("Saddle");
+            if (_hips == null && _model != null) _hips = _model.Bone("Hips");
+        }
+
+        /// <summary>Puts the rider's hips on the saddle, wherever the mount's stride has carried it this frame.</summary>
+        private void SeatRider()
+        {
+            _mount.localRotation = _visual.localRotation;
+            _visual.localPosition = Vector3.zero;
+            if (_saddle == null || _hips == null)
+            {
+                _lift = 0f;
+                return;
+            }
+            _visual.position += _saddle.position - _hips.position;
+            _lift = _visual.localPosition.y;
+        }
 
         public void PlayHit()
         {
@@ -181,6 +239,14 @@ namespace Madlands.Client
             else if (left) loco = walking ? Locomotion.Walk : Locomotion.StrafeLeft;
             else if (right) loco = walking ? Locomotion.Walk : Locomotion.StrafeRight;
             else loco = _sitting ? Locomotion.Sit : Locomotion.Idle;
+            if (_mount != null)
+            {
+                // The mount does the moving (it has no backward or sideways gaits: it walks them); the rider sits.
+                var gait = loco is Locomotion.RunBack or Locomotion.StrafeLeft or Locomotion.StrafeRight ? Locomotion.Walk
+                    : loco == Locomotion.Sit ? Locomotion.Idle : loco;
+                _mountAnimator?.SetLocomotion(gait, speed);
+                if (!_dead) loco = Locomotion.Ride;
+            }
             _animator.SetLocomotion(loco, speed);
         }
 
@@ -243,7 +309,7 @@ namespace Madlands.Client
         private void HoldArmsOut()
         {
             if (_model.ArmsOut <= 0f) return;
-            bool holding = !_dead && !_sitting && !_animator.ActionPlaying;
+            bool holding = !_dead && !_sitting && _mount == null && !_animator.ActionPlaying;
             _armsOut = Mathf.MoveTowards(_armsOut, holding ? 1f : 0f, Time.deltaTime * 5f);
             if (_armsOut <= 0f) return;
             float angle = _model.ArmsOut * Mathf.SmoothStep(0f, 1f, _armsOut);
@@ -393,6 +459,11 @@ namespace Madlands.Client
                 _animator.Update(Time.deltaTime);
                 _turn = Mathf.MoveTowards(_turn, _dead ? 0f : _turnTarget, Time.deltaTime * 240f);
                 _visual.localRotation = Quaternion.Euler(0f, _turn + _conversationTurn, 0f);
+                if (_mount != null)
+                {
+                    _mountAnimator?.Update(Time.deltaTime);
+                    SeatRider();
+                }
                 HoldArmsOut();
                 TurnWeaponForward();
                 SteadyWarriorWeapon();

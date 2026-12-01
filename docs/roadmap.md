@@ -268,7 +268,9 @@ Every phase ends in something playable and tested. Architectural decisions are i
 ## Phase 8 – Bigger world and operations
 
 - [ ] Several zones, seamless transitions and flight paths
-- [ ] Mounts, graveyards and hearthstone
+- [x] Mounts (2026-12-02, [ADR 0017](adr/0017-mounts.md)): riding is an aura (+60%, until dismissed, off in combat or
+      when casting), the mount an item; the Coppergate Pit Pony from "Feed for the Pit Ponies" in Amberfall
+- [ ] Graveyards and hearthstone
 - [ ] **Splitting the monolith** into login and one or more world servers along the module boundaries
 - [ ] Layering when a zone fills up
 - [ ] Monitoring (Prometheus/Grafana), backups and a launcher/patcher (Addressables)

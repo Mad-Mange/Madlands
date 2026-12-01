@@ -1343,6 +1343,19 @@ def sit(t):
     return pose
 
 
+def ride(t):
+    """Astride a mount (the client sets the hips on its saddle): thighs forward and apart down its flanks, knees bent,
+    a slight lean forward, the hands together in front on the reins; a little sway."""
+    b = cycle(t)
+    pose = {}
+    legs(pose, "Left", -52, 78, 12, spread=32)
+    legs(pose, "Right", -52, 78, 12, spread=32)
+    pose["Spine"] = [("X", 7 + 0.8 * b)]
+    pose["Chest"] = [("X", 2)]
+    arms(pose, ([("Y", 72), ("X", -28)], [("Z", -78)]), ([("Y", 72), ("X", -28)], [("Z", -78)]))
+    return pose
+
+
 def build_animations():
     """The Brightvale skeleton with every humanoid clip (no mesh)."""
     arm = lp.armature("Armature", skeleton(RACES["BrightvaleHuman"]))
@@ -1362,4 +1375,5 @@ def build_animations():
     lp.keyframe_action(arm, "Hit", hit())
     lp.keyframe_action(arm, "Death", death())
     lp.sample_action(arm, "Sit", 60, sit, loop=True)
+    lp.sample_action(arm, "Ride", 60, ride, loop=True)
     return arm

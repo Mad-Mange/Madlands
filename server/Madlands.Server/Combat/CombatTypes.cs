@@ -33,7 +33,11 @@ public sealed class Aura
     public float AbsorbRemaining;
 
     public int DurationMs => Definition.DurationMs;
-    public int RemainingMs(long now) => (int)Math.Max(0, ExpiresMs - now);
+    /// <summary>Lasts until it is removed (a mount): durationMs 0.</summary>
+    public bool IsPermanent => Definition.DurationMs <= 0;
+    public bool IsMount => Has(AuraEffectType.Mount);
+    /// <summary>Time left; 0 for a permanent aura (as on the wire, where duration 0 means no timer).</summary>
+    public int RemainingMs(long now) => IsPermanent ? 0 : (int)Math.Max(0, ExpiresMs - now);
 
     public bool Has(AuraEffectType type)
     {

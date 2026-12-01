@@ -47,6 +47,11 @@ public sealed class AuraSystem
             }
         }
 
+        // One mount at a time: a new one replaces the old.
+        if (def.Effects.Any(e => e.Type == AuraEffectType.Mount))
+            for (int i = target.Auras.Count - 1; i >= 0; i--)
+                if (i < target.Auras.Count && target.Auras[i].IsMount && target.Auras[i].Spell.Id != spell.Id) Remove(target, target.Auras[i], now);
+
         if (aura is null)
         {
             if (target.Auras.Count >= MaxAurasPerUnit) return null;
@@ -59,7 +64,7 @@ public sealed class AuraSystem
             aura.CasterLevel = caster.Level;
             aura.Stacks = Math.Min(aura.Stacks + 1, def.MaxStacks);
         }
-        aura.ExpiresMs = now + def.DurationMs;
+        aura.ExpiresMs = def.DurationMs > 0 ? now + def.DurationMs : long.MaxValue;
         for (int i = 0; i < def.Effects.Count; i++)
         {
             var e = def.Effects[i];
@@ -109,6 +114,19 @@ public sealed class AuraSystem
         if (!unit.Auras.Remove(aura)) return;
         if (aura.AffectsStats) unit.RecalculateStats();
         _map.SendAuraUpdate(unit, aura, removed: true, now);
+    }
+
+    /// <summary>Takes the unit off its mount (casting, attacking). True if it was riding.</summary>
+    public bool Dismount(Unit unit, long now)
+    {
+        bool rode = false;
+        for (int i = unit.Auras.Count - 1; i >= 0; i--)
+        {
+            if (i >= unit.Auras.Count || !unit.Auras[i].IsMount) continue;
+            Remove(unit, unit.Auras[i], now);
+            rode = true;
+        }
+        return rode;
     }
 
     /// <summary>Removes up to <paramref name="count"/> harmful auras, newest first (Cleanse). Returns how many went.</summary>

@@ -505,6 +505,9 @@ namespace Madlands.Client
         public const uint DeepstoneGolemDisplay = 190;
         public const uint IronguardDisplay = 191;
         public const uint KraggDisplay = 192;
+        /// <summary>The Coppergate pit pony: the mount (an aura's displayId) and the ponies in the stable.</summary>
+        public const uint PitPonyDisplay = 193;
+        public const uint OstlerDisplay = 194;
 
         /// <summary>The model file whose clips every humanoid race plays (retargeted by Unity).</summary>
         public const string HumanoidClips = "HumanoidAnimations";
@@ -695,6 +698,9 @@ namespace Madlands.Client
                     return Scaled(Creature(parent, displayId, "Crocodile", 1.0f, walkSpeed: 1f, runSpeed: 3f, out model), model, 1.2f);
                 case BoarDisplay:
                     return Creature(parent, displayId, "Boar", 0.7f, walkSpeed: 1.1f, runSpeed: 3.8f, out model);
+                case PitPonyDisplay:
+                    // Saddled, its gallop timed for a rider's mounted speed (UnitView.SetMount puts the rider on its Saddle bone).
+                    return Creature(parent, displayId, "Pony", 0.6f, walkSpeed: 1.8f, runSpeed: 11f, out model);
                 case SpiderDisplay:
                     return Scaled(Creature(parent, displayId, "Spider", 0.8f, walkSpeed: 1.2f, runSpeed: 3.5f, out model), model, 1.3f);
                 case BearDisplay:
@@ -989,6 +995,14 @@ namespace Madlands.Client
                     model.SetHidden("BeardMetal", true);
                     Dress(model, chest: "#4a6a3a", arms: "#4a6a3a", legs: "#3a4a2a", hair: "#d8c89a");
                     Wear(model, "#e8e2d0", "Apron");
+                    return shape;
+                case OstlerDisplay:
+                    // Ostler Bryn Halloway: a Korrin stable hand in a leather jerkin and a straw hat.
+                    shape = Humanoid(parent, "Korrin", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#6a4a2e", arms: "#6a4a2e", legs: "#3e3226", hair: "#8a5a2a");
+                    Wear(model, "#7a5634", "Jerkin", "BeltFlaps");
+                    Wear(model, "#c9a640", "StrawHat");
                     return shape;
                 case HighlandTraderDisplay:
                     // Trader Ottis Varn: a long maroon coat for the road and a broad hat.

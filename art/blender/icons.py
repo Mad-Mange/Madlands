@@ -1338,11 +1338,49 @@ def highland_item(item_id):
             mb.box((0.0, -0.08, z), (0.5, 0.02, 0.03), slate)
         mb.box((0.0, -0.08, 0.44), (0.05, 0.02, 0.26), glow)
         mb.box((0.0, -0.08, 0.44), (0.20, 0.02, 0.05), glow)
+    elif item_id == 3026:  # a sack of oats, tied at the neck, a few grains spilt in front
+        burlap = lp.material("ItemBurlap", "#b39a68")
+        burlap_dark = lp.material("ItemBurlapDark", "#8a7448")
+        oats = lp.material("ItemOats", "#e6c766")
+        mb.sphere((0, 0, 0.34), (0.32, 0.26, 0.32), burlap, segments=10, rings=7)
+        mb.frustum((0, 0, 0.58), (0, 0, 0.74), 0.13, 0.09, burlap, sides=10)
+        mb.frustum((0, 0, 0.62), (0, 0, 0.66), 0.145, 0.145, burlap_dark, sides=10)
+        mb.sphere((0, 0, 0.8), (0.12, 0.1, 0.07), oats, segments=8, rings=4)
+        for _ in range(9):
+            mb.sphere((rng.uniform(-0.3, 0.3), rng.uniform(-0.34, -0.22), rng.uniform(0.02, 0.08)), (0.035, 0.02, 0.018), oats, segments=5, rings=3)
     return [mb.finish()]
 
 
-for highland_id in (3019, 3020, 3021, 3022, 3023, 3024, 3025):
+for highland_id in (3019, 3020, 3021, 3022, 3023, 3024, 3025, 3026):
     ICONS["ItemIcon" + str(highland_id)] = (lambda highland_id=highland_id: highland_item(highland_id), 20.0, 14.0)
+
+
+def pony_head():
+    """The Coppergate pit pony (its whistle and the summoning): a chestnut head in profile, dark mane, the copper-red bridle."""
+    mb = lp.MeshBuilder("PonyHead")
+    sk = Sketch(mb)
+    coat = lp.material("PonyCoat", "#9a5a30")
+    coat_light = lp.material("PonyCoatLight", "#c98a52")
+    mane = lp.material("PonyMane", "#2e2018")
+    bridle = lp.material("PonyBridle", "#a8361e")
+    brass = lp.material("PonyBrass", "#e0b44a")
+    dark = lp.material("PonyEye", "#160e0a")
+    sk.poly([(0.42, 0.06), (0.46, 0.42), (0.36, 0.72), (0.26, 0.86), (0.12, 0.88), (0.30, 0.74), (0.38, 0.42), (0.32, 0.06)], mane, 0)
+    sk.poly([(0.30, 0.04), (0.38, 0.40), (0.30, 0.70), (0.22, 0.84), (0.25, 0.99), (0.12, 0.85), (0.02, 0.80), (-0.18, 0.64),
+             (-0.36, 0.42), (-0.44, 0.31), (-0.41, 0.22), (-0.28, 0.21), (-0.12, 0.30), (0.02, 0.30), (0.0, 0.04)], coat, 1)
+    sk.poly([(-0.36, 0.42), (-0.44, 0.31), (-0.41, 0.22), (-0.28, 0.21), (-0.24, 0.30), (-0.30, 0.40)], coat_light, 2)
+    sk.poly([(0.10, 0.84), (0.16, 0.80), (0.04, 0.70), (-0.02, 0.74)], mane, 2)
+    sk.circle(-0.04, 0.62, 0.035, dark, 3)
+    sk.circle(-0.38, 0.30, 0.018, dark, 3)
+    sk.line((-0.06, 0.74), (-0.16, 0.30), 0.035, bridle, 3)
+    sk.line((-0.34, 0.44), (-0.12, 0.52), 0.035, bridle, 3)
+    sk.line((-0.06, 0.60), (0.12, 0.66), 0.035, bridle, 3)
+    sk.circle(-0.12, 0.40, 0.03, brass, 4)
+    return [mb.finish()]
+
+
+ICONS["ItemIcon6002"] = (pony_head, 0.0, 0.0)
+ICONS["SpellIcon514"] = (pony_head, 0.0, 0.0)
 
 
 def render(name):

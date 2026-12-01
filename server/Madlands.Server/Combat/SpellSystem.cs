@@ -54,6 +54,9 @@ public sealed class SpellSystem
         var result = Check(caster, spell, target, now, starting: true);
         if (result != CastResult.Success) return Fail(caster, spellId, castId, result, false);
 
+        // Anything but summoning a mount is done on foot.
+        if (!IsMount(spell)) _map.Auras.Dismount(caster, now);
+
         if (spell.Has(SpellFlags.AutoAttack))
         {
             Combat.StartAutoAttack(caster, target!, now);
@@ -77,6 +80,9 @@ public sealed class SpellSystem
         Execute(caster, spell, target, castId, now);
         return CastResult.Success;
     }
+
+    /// <summary>A spell whose aura is a mount (riding, not fighting or casting).</summary>
+    public static bool IsMount(SpellDefinition spell) => spell.Aura is { } aura && aura.Effects.Any(e => e.Type == AuraEffectType.Mount);
 
     /// <summary>Finishes a cast whose time is up.</summary>
     public void UpdateCasting(Unit caster, long now)

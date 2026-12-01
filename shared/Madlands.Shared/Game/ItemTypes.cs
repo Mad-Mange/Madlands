@@ -25,6 +25,8 @@ namespace Madlands.Shared.Game
         /// <summary>Only drops for players who need it for a quest; cannot be sold.</summary>
         Quest = 5,
         TradeGoods = 6,
+        /// <summary>Summons a mount (its use spell, which may take a cast); never used up.</summary>
+        Mount = 7,
     }
 
     /// <summary>Where an item can be equipped (None = it cannot).</summary>

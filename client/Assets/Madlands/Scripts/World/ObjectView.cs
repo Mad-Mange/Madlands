@@ -32,6 +32,8 @@ namespace Madlands.Client
             // Amberfall: copper veins in the mine's walls, the broken Old Seal's stones.
             { 5, new Display { Model = "CopperVein", Shape = new DisplayShape { Radius = 0.7f, Height = 0.8f }, Scale = 0.6f } },
             { 6, new Display { Model = "RuinPillar", Shape = new DisplayShape { Radius = 0.5f, Height = 1.1f }, Scale = 0.3f } },
+            // A spilt feed sack ("Feed for the Pit Ponies").
+            { 7, new Display { Model = "Sacks", Shape = new DisplayShape { Radius = 0.5f, Height = 0.6f }, Scale = 0.8f } },
         };
 
         /// <summary>How far an open lid swings back, and how fast (degrees per second).</summary>

@@ -45,6 +45,7 @@ ASSETS = {
     "Boar": ("Creatures", lambda: beasts.build_quad("Boar"), True),
     "Bear": ("Creatures", lambda: beasts.build_quad("Bear"), True),
     "Crocodile": ("Creatures", lambda: beasts.build_quad("Crocodile"), True),
+    "Pony": ("Creatures", lambda: beasts.build_quad("Pony"), True),
     "Spider": ("Creatures", beasts.build_spider, True),
     "Shardling": ("Creatures", beasts.build_shardling, True),
     "Leech": ("Creatures", beasts.build_leech, True),

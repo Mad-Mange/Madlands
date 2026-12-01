@@ -101,7 +101,8 @@ namespace Madlands.Client
                 if (scroll != 0f) _distance = Mathf.Clamp(_distance * (scroll > 0 ? 0.88f : 1.12f), minDistance, maxDistance);
             }
 
-            var pivot = _target.transform.position + Vector3.up * pivotHeight;
+            // A rider sits higher: the camera looks at the rider, not at the saddle.
+            var pivot = _target.transform.position + Vector3.up * (pivotHeight + (_target.View != null ? _target.View.RideLift : 0f));
             var rotation = Quaternion.Euler(_pitch, _yaw, 0f);
             float distance = _distance;
             if (Physics.SphereCast(pivot, 0.25f, rotation * Vector3.back, out var hit, _distance, ~0, QueryTriggerInteraction.Ignore)

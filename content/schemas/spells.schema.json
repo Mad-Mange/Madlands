@@ -259,7 +259,8 @@
                         "periodicEnergize",
                         "periodicDrain",
                         "periodicFunnel",
-                        "fear"
+                        "fear",
+                        "mount"
                       ]
                     },
                     "amount": {

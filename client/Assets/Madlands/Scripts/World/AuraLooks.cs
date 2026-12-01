@@ -9,11 +9,14 @@ namespace Madlands.Client
     /// <summary>
     /// How units look under auras that change them (<see cref="SpellInfo.AuraDisplayId"/>, set in content): Crystal Prison
     /// (display 1) encases its prisoner in a see-through crystal of the spell school's color, crystals breaking out of the
-    /// ground around it. A look grows in when the aura comes and shatters when it goes. Owned by <see cref="SpellEffects"/>.
+    /// ground around it; it grows in when the aura comes and shatters when it goes. A display of 100 or more is a mount: the
+    /// creature display the unit rides (<see cref="UnitView.SetMount"/>). Owned by <see cref="SpellEffects"/>.
     /// </summary>
     public sealed class AuraLooks
     {
         public const uint Crystal = 1;
+        /// <summary>Displays from here on are mounts (creature displays).</summary>
+        public const uint FirstMount = 100;
 
         private const float GrowSeconds = 0.25f;
         /// <summary>How opaque the crystal shell is: the prisoner shows through it.</summary>
@@ -21,7 +24,9 @@ namespace Madlands.Client
 
         private sealed class Look
         {
+            /// <summary>The crystal; for a mount, the rider's view (it goes when the view does).</summary>
             public Transform Body;
+            public UnitView Rider;
             public Transform Shell;
             public Color Color;
             public float Start;
@@ -55,7 +60,7 @@ namespace Madlands.Client
             float now = Time.time;
             foreach (var look in _looks.Values)
             {
-                if (look.Body == null) continue;
+                if (look.Body == null || look.Rider != null) continue;
                 float grow = Mathf.Clamp01((now - look.Start) / GrowSeconds);
                 look.Body.localScale = Vector3.one * Mathf.Lerp(0.55f, 1f, 1f - (1f - grow) * (1f - grow));
                 // A slow shimmer, so the prison reads as crystal and not as a box of glass.
@@ -67,7 +72,7 @@ namespace Madlands.Client
 
         public void Clear()
         {
-            foreach (var look in _looks.Values) if (look.Body != null) Object.Destroy(look.Body.gameObject);
+            foreach (var look in _looks.Values) Take(look, shatter: false);
             _looks.Clear();
             _dirty.Clear();
         }
@@ -85,12 +90,7 @@ namespace Madlands.Client
                 if (pair.Key.Unit == unit && !_wanted.ContainsKey(pair.Key.Display)) _gone.Add(pair.Key);
             foreach (var key in _gone)
             {
-                var look = _looks[key];
-                if (look.Body != null)
-                {
-                    Shatter(look);
-                    Object.Destroy(look.Body.gameObject);
-                }
+                Take(_looks[key], shatter: true);
                 _looks.Remove(key);
             }
 
@@ -108,8 +108,26 @@ namespace Madlands.Client
             }
         }
 
+        /// <summary>Takes a look away: gets a rider off its mount, or shatters (or just removes) a crystal.</summary>
+        private static void Take(Look look, bool shatter)
+        {
+            if (look.Rider != null)
+            {
+                look.Rider.SetMount(0);
+                return;
+            }
+            if (look.Body == null) return;
+            if (shatter) Shatter(look);
+            Object.Destroy(look.Body.gameObject);
+        }
+
         private static Look Build(UnitView view, uint display, Color color)
         {
+            if (display >= FirstMount)
+            {
+                view.SetMount(display);
+                return new Look { Body = view.transform, Rider = view, Start = Time.time };
+            }
             if (display != Crystal) return null;
             float height = Mathf.Max(1f, view.Shape.Height);
             float radius = Mathf.Max(0.35f, view.Shape.Radius);

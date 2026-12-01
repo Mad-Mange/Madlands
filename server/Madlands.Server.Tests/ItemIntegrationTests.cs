@@ -18,6 +18,7 @@ public class ItemIntegrationTests
     private const uint WornShortsword = 1001, RecruitsTunic = 1101, ReedwalkerBoots = 1202, SlimyLegWraps = 2001, BoneCharm = 3001;
     private const uint Hearthbread = 4001, MinorHealingDraught = 4003, SmallLinenPouch = 5001;
     private const uint CroakerQuest = 1, BoneCharmQuest = 2, TalkQuest = 5, ScoutQuest = 6;
+    private const uint PitPonyItem = 6002, PitPonySpell = 514, AttackSpell = 1;
     private const byte Warrior = 1;
 
     private sealed class Session : IDisposable
@@ -107,6 +108,39 @@ public class ItemIntegrationTests
         var session = new Session(realm, realm.Enter(account, character));
         session.Pump(() => session.Client.State == ClientState.InWorld && session.Client.Inventory.All.Any());
         return (realm, session);
+    }
+
+    [Fact]
+    public async Task A_pit_pony_is_ridden_after_its_cast_and_comes_off_for_a_second_use_an_attack_and_combat()
+    {
+        var (realm, s) = await StartAsync(null, At(TrainingDummy, 0, 2));
+        await using var _ = realm;
+        using var __ = s;
+        var c = s.Client;
+        s.Command(".level 20");
+        s.Command($".additem {PitPonyItem}");
+        s.Pump(() => s.Count(PitPonyItem) == 1);
+
+        // A cast, then riding until dismissed: 60% faster, and the whistle is never used up.
+        c.UseItem(s.Find(PitPonyItem), c.LocalGuid);
+        s.Pump(() => c.Self.HasAura(PitPonySpell) && c.Self.Values.SpeedPercent == 160);
+        Assert.True(c.Self.Auras.First(a => a.SpellId == PitPonySpell).IsPermanent);
+        Assert.Equal(1, s.Count(PitPonyItem));
+        c.UseItem(s.Find(PitPonyItem), c.LocalGuid);
+        s.Pump(() => !c.Self.HasAura(PitPonySpell) && c.Self.Values.SpeedPercent == 100);
+
+        // Attacking gets you off, and a fight keeps you off.
+        c.UseItem(s.Find(PitPonyItem), c.LocalGuid);
+        s.Pump(() => c.Self.HasAura(PitPonySpell));
+        var dummy = s.Find("Training Dummy");
+        c.SetTarget(dummy.Guid);
+        c.CastSpell(AttackSpell, dummy.Guid);
+        s.Pump(() => !c.Self.HasAura(PitPonySpell) && c.Self.Values.SpeedPercent == 100);
+        s.Pump(() => c.Self.Values.Has(UnitFlags.InCombat));
+        int errors = s.CastErrors.Count;
+        c.UseItem(s.Find(PitPonyItem), c.LocalGuid);
+        s.Pump(() => s.CastErrors.Count > errors);
+        Assert.Equal(CastResult.InCombat, s.CastErrors[^1]);
     }
 
     [Fact]

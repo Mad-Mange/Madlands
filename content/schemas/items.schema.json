@@ -65,7 +65,8 @@
               "consumable",
               "container",
               "quest",
-              "tradeGoods"
+              "tradeGoods",
+              "mount"
             ]
           },
           "slot": {

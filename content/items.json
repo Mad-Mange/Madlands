@@ -3,6 +3,8 @@
   "items": [
     { "id": 6001, "name": "Home Stone", "icon": 6001, "quality": "common", "class": "quest", "useSpell": 509,
       "description": "Use: Return to your home. Speak to an innkeeper to choose your home. 15 min cooldown." },
+    { "id": 6002, "name": "Coppergate Pit Pony", "icon": 6002, "quality": "rare", "class": "mount", "requiredLevel": 20, "useSpell": 514,
+      "description": "Use: Summons a sure-footed pit pony from the Coppergate stable to ride, 60% faster than running. Use it again to get off." },
     {
       "id": 1001, "name": "Worn Shortsword", "icon": 1001, "displayId": 2001, "quality": "common",
       "class": "weapon", "slot": "mainHand", "kind": "sword", "buyPrice": 45, "sellPrice": 11,
@@ -297,6 +299,7 @@
     {"id": 3023, "name": "Grukka's Orders", "icon": 3023, "quality": "common", "class": "quest", "stackSize": 1},
     {"id": 3024, "name": "Slate Core", "icon": 3024, "quality": "common", "class": "quest", "stackSize": 10},
     {"id": 3025, "name": "Seal-Stone Fragment", "icon": 3025, "quality": "common", "class": "quest", "stackSize": 10},
+    {"id": 3026, "name": "Sack of Pony Oats", "icon": 3026, "quality": "common", "class": "quest", "stackSize": 10},
     {"id": 4014, "name": "Greater Healing Potion", "icon": 4003, "quality": "common", "class": "consumable", "requiredLevel": 22, "stackSize": 5, "buyPrice": 420, "sellPrice": 105, "useSpell": 512, "description": "Use: Restores 380 to 460 health."},
     {"id": 4015, "name": "Greater Mana Potion", "icon": 4004, "quality": "common", "class": "consumable", "requiredLevel": 22, "stackSize": 5, "buyPrice": 420, "sellPrice": 105, "useSpell": 513, "description": "Use: Restores 400 to 480 mana."}
   ]
