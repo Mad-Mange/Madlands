@@ -785,6 +785,7 @@ public sealed class GameServer : IDisposable
                 PowerType = s.PowerType,
                 Cost = s.Cost,
                 AuraDurationMs = s.Aura?.DurationMs ?? 0,
+                AuraDisplayId = s.Aura?.DisplayId ?? 0,
                 ProjectileSpeed = s.ProjectileSpeed,
                 LearnLevel = (byte)Math.Min(learnLevels.GetValueOrDefault(s.Id, 0), 255),
                 // A wind-up that hits everyone around the caster can be dodged: the client rings the area while it is cast.

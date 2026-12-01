@@ -38,6 +38,8 @@ namespace Madlands.Shared.Game
         /// while it is cast, so it can be dodged (0: no warning). Comes from the spell's area effects.
         /// </summary>
         public float TelegraphRadius;
+        /// <summary>How a unit under the spell's aura looks (a crystal around it ...); 0 = no change. Client lookup id.</summary>
+        public uint AuraDisplayId;
 
         public bool Has(SpellFlags flag) => (Flags & flag) != 0;
         public bool IsAutoAttack => (Flags & SpellFlags.AutoAttack) != 0;
@@ -63,6 +65,7 @@ namespace Madlands.Shared.Game
             w.WriteFloat(ProjectileSpeed);
             w.WriteByte(LearnLevel);
             w.WriteFloat(TelegraphRadius);
+            w.WriteUInt(AuraDisplayId);
         }
 
         public static SpellInfo Read(ref PacketReader r)
@@ -86,6 +89,7 @@ namespace Madlands.Shared.Game
             s.ProjectileSpeed = r.ReadFloat();
             s.LearnLevel = r.ReadByte();
             s.TelegraphRadius = r.ReadFloat();
+            s.AuraDisplayId = r.ReadUInt();
             return s;
         }
     }

@@ -24,6 +24,9 @@ cooldown, a group buff or heal, another way to hold a foe (Concussion Blow, Deep
   spell's enemy target (Intimidating Roar, Shrieking Terror). With `breakOnDamage`, direct damage ends them.
 - **Crowd control that breaks on damage**: a `stun` aura with `breakOnDamage` is a long hold that any hit ends
   (Crystal Prison).
+- **How a held unit looks**: an aura's `displayId` changes how its holder looks while it lasts (the client's
+  `AuraLooks`): 1 encases it in a see-through crystal of the spell school's color that shatters when the aura ends
+  (Crystal Prison).
 - **Heal the caster from an attack**: an effect may target the `caster` while the spell hits an enemy (Wailing Coil).
 
 ## Balance

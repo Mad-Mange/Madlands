@@ -68,6 +68,9 @@ namespace Madlands.Client
         private readonly List<Projectile> _projectiles = new List<Projectile>();
         private readonly List<Fader> _faders = new List<Fader>();
 
+        /// <summary>Crystal Prison's crystal and other auras that change how a unit looks.</summary>
+        private readonly AuraLooks _auraLooks = new AuraLooks();
+
         private GameClient Client => network.Client;
         private WorldView World => network.WorldView;
 
@@ -97,6 +100,7 @@ namespace Madlands.Client
         {
             Client.SpellLaunched += OnLaunched;
             Client.CombatEventReceived += OnCombatEvent;
+            Client.AurasChanged += _auraLooks.MarkChanged;
             network.LeftWorld += (_, __) => ClearAll();
         }
 
@@ -325,6 +329,7 @@ namespace Madlands.Client
 
         private void Update()
         {
+            _auraLooks.Update(Client, World);
             float dt = Time.deltaTime;
             for (int i = _projectiles.Count - 1; i >= 0; i--)
             {
@@ -372,6 +377,7 @@ namespace Madlands.Client
             foreach (var f in _faders) if (f.Body != null) Destroy(f.Body.gameObject);
             _projectiles.Clear();
             _faders.Clear();
+            _auraLooks.Clear();
         }
     }
 }

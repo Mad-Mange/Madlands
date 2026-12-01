@@ -1110,9 +1110,10 @@ namespace Madlands.Client
                     if (model == null) return shape;
                     model.Tint("StoneDark", Hex(deep ? "#24262c" : "#3a3d44"));
                     model.Tint("Stone", Hex(deep ? "#3e4148" : "#5e626a"));
-                    // Deep orange: a glow takes its tint as it is, and a paler copper reads as bone.
-                    model.Tint("CrystalGlow", Hex(colossus ? "#d0581a" : "#b8481a"));
-                    model.Tint("CoreGlow", Hex("#ff8a2a"));
+                    // A glow's tint is its light as it is (no gamma), so it shows far paler than its hex: #d0581a came out
+                    // peach (243, 166, 98). These show as copper, about (205, 92, 26) and the Colossus' (228, 108, 30).
+                    model.Tint("CrystalGlow", Hex(colossus ? "#b42303" : "#8e1902"));
+                    model.Tint("CoreGlow", Hex("#e84707"));
                     return shape;
                 }
                 default:

@@ -210,7 +210,7 @@
       "school": "arcane", "target": "enemy", "rangeMax": 30, "castTimeMs": 1500, "powerType": "mana", "cost": 35,
       "flags": ["requiresFacing", "harmfulAura"],
       "effects": [ { "type": "applyAura" } ],
-      "aura": { "durationMs": 20000, "breakOnDamage": true, "effects": [ { "type": "stun" } ] }
+      "aura": { "durationMs": 20000, "breakOnDamage": true, "displayId": 1, "effects": [ { "type": "stun" } ] }
     },
     {
       "id": 213, "name": "Shardfall", "icon": 213,

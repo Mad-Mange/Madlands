@@ -302,6 +302,11 @@
               "breakOnDamage": {
                 "type": "boolean",
                 "description": "Removed when the holder takes direct damage; periodic ticks do not count (fear)."
+              },
+              "displayId": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "How the holder looks while the aura lasts (client lookup id; 1 = encased in a crystal of the spell school's color). 0 = unchanged."
               }
             }
           }

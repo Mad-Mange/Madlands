@@ -268,6 +268,8 @@ public sealed class AuraDefinition
     public bool BreakOnCombat { get; set; }
     /// <summary>Removed when the holder takes direct damage (periodic ticks do not count): fear.</summary>
     public bool BreakOnDamage { get; set; }
+    /// <summary>How the holder looks while it lasts (client lookup id, like a creature's displayId); 0 = unchanged.</summary>
+    public uint DisplayId { get; set; }
     public List<AuraEffectDefinition> Effects { get; set; } = new();
 }
 
