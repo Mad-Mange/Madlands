@@ -148,6 +148,15 @@ def run_scenario(cfg, run_id, scenario, session, mode, max_actions, deadline, co
         obs = execute("goto", {"location": scenario["start"]})
         record({"step": "setup-start", "source": "setup", "action": "goto", "params": {"location": scenario["start"]},
                 "ok": obs.get("ok"), "result": obs.get("result"), "screenshot": obs.get("screenshot"), "seq": obs.get("seq")})
+        # Setup actions (trusted, the scenario file): what a player would have done before the scenario starts, like
+        # putting on the gear the GM lines gave. They run in every mode, so the explorer starts as the script would.
+        for i, step in enumerate(scenario.get("setup_actions", [])):
+            step = dict(step)
+            name = step.pop("action")
+            params = playtest.validate_action(name, step, scenario["locations"], script=True)
+            obs = execute(name, params)
+            record({"step": f"setup-action-{i + 1}", "source": "setup", "action": name, "params": params,
+                    "ok": obs.get("ok"), "result": obs.get("result"), "screenshot": obs.get("screenshot"), "seq": obs.get("seq")})
 
         scripted = mode == "scripted" or dry_run or scenario.get("scripted_only", False)
         explorer = None if scripted else _Explorer(cfg, run_id, scenario, ex_dir / "codex", deadline, costs)

@@ -113,7 +113,8 @@ Imp (summon, the pet bar's orders and reactions through `pet_command`, Shadow Bo
 Pass into Rotwood Marsh (map 2, docs/Biomes), walks the causeway to Reedwatch, does Herbalist Brin's first quest with
 `quest` and fights leeches and bog spiders; `fenhold` takes the troll quests at Fenhold, fights a Mudgut troll and
 a bonecaster at the Gorging Pit and looks at Blackwater's Shard Pool (levels 15-20). Each has a goal for the AI explorer, a class, GM setup
-lines, a start location and a script for `--mode scripted`. `all` plays world, combat, ui and navigation.
+lines, a start location, `setup_actions` (allowlisted actions run in every mode before play starts, such as putting on
+the gear the GM lines gave, so the explorer starts as dressed as the script would) and a script for `--mode scripted`. `all` plays world, combat, ui and navigation.
 
 **Developer GM menu** (`docs/GMMenu/README.md`): scenario scripts, never Codex, may also use `gm_command`
 (a menu command by its stable id, with arguments, through the client's GM command service, the same path

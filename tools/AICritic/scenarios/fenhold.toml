@@ -19,19 +19,19 @@ setup = [".level 16", ".additem 1321", ".additem 1335", ".additem 1340", ".addit
 start = "fenhold"
 max_actions = 38
 
-[[script]]
+[[setup_actions]]
 action = "equip"
 name = "Coven-Breaker Blade"
-[[script]]
+[[setup_actions]]
 action = "equip"
 name = "Ironjaw-Scale Hauberk"
-[[script]]
+[[setup_actions]]
 action = "equip"
 name = "Mudgut-Hide Leggings"
-[[script]]
+[[setup_actions]]
 action = "equip"
 name = "Sergeant's Spaulders"
-[[script]]
+[[setup_actions]]
 action = "equip"
 name = "Fenhold Militia Shield"
 # Up to the fire, where Vane stands, and over to Halvard (west of the straight lines to avoid the fire and the crates).

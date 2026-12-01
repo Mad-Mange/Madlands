@@ -548,7 +548,7 @@ namespace Madlands.Client
                     break;
                 }
                 case "attack":
-                    yield return StartCoroutine(Attack(player, Mathf.Clamp(c.seconds, 1f, 12f), o));
+                    yield return StartCoroutine(Attack(player, Mathf.Clamp(c.seconds, 1f, 20f), o));
                     break;
                 case "cast":
                 {

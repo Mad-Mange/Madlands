@@ -12,12 +12,12 @@ the marsh reads as a flooded forest with a safe road through it, whether the que
 whether foes are visible and readable in the fog and water, and whether the hub is clearly a safe place with people to
 talk to. The leech is a new model; the spiders and the coven reuse older models with new colors."""
 class = "warrior"
-# Arriving from Hollowmere means arriving with its gear: the weapon from Gloomjaw's hoard (equipped by the script).
+# Arriving from Hollowmere means arriving with its gear: the weapon from Gloomjaw's hoard (put on before the scenario starts: setup_actions).
 setup = [".level 11", ".additem 1280"]
 start = "east_pass"
 max_actions = 40
 
-[[script]]
+[[setup_actions]]
 action = "equip"
 name = "Gloomjaw's Tooth"
 [[script]]

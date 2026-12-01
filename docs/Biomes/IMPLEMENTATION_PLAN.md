@@ -87,7 +87,11 @@ The slice carried a character to about 12-13; the cap is 20. Two more acts on th
 - [x] AICritic: the `fenhold` scenario (Vane's and Halvard's quests, the track to the wallows, a troll and a bonecaster at
       the pit, a look at the Shard Pool; scripted run 20261201-015646: every step passes). `rotwood`'s walk to Stillpool
       goes round the regenerated marsh trees' stilt roots (every step passes again, run 20261201-014540)
-- [ ] An AICritic review (Codex) of the new acts
+- [x] An AICritic review (Codex) of the new acts (run 20261201-074345, AI mode: IMPROVE 5.55). Fixed from it: the explorer
+      fought in the starting gear because only the script put on what the GM lines gave (scenarios now have
+      `setup_actions`, run in every mode), fights outlasted the 12 s `attack` (now up to 20 s, ending when the foe dies),
+      the bonecasters' Bog Bolt and the acolytes' Rot Bolt hit twice as hard as a melee foe of their level (now about
+      1.6 times), the Mudgut Troll's damage, and the quest tracker letting nameplates show through (opaque now)
 
 ## Later (not this round)
 

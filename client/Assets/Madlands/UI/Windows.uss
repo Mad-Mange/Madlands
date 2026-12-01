@@ -562,7 +562,8 @@
     top: 250px;
     width: 310px;
     padding: 2px 10px 8px 10px;
-    background-color: rgba(6, 8, 14, 0.72);
+    /* Opaque: in linear color space a nameplate's bright name behind even a dark, mostly opaque panel shows through. */
+    background-color: rgb(12, 14, 22);
     border-radius: 5px;
 }
 

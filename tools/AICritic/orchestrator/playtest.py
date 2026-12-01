@@ -35,7 +35,7 @@ ACTIONS = {
     "goto": {"location": ("location", True, None, None)},
     "target_nearest": {},
     "target": {"name": ("name", True, None, None)},
-    "attack": {"seconds": ("num", False, (1, 12), 6)},
+    "attack": {"seconds": ("num", False, (1, 20), 6)},
     "cast": {"slot": ("int", True, (1, 12), None)},
     "interact": {"name": ("name", True, None, None)},
     "interact_object": {},
@@ -59,7 +59,7 @@ ACTION_HELP = {
     "goto": "teleport to a named location (list below)",
     "target_nearest": "target the nearest attackable creature",
     "target": "target the nearest unit or object with this exact name (from the observation)",
-    "attack": "fight the target (or the nearest enemy) for seconds 1-12: face it, melee, cast spells",
+    "attack": "fight the target (or the nearest enemy) for seconds 1-20 (stops when it dies): face it, melee, cast spells",
     "cast": "press action bar button slot 1-12",
     "interact": "talk to / use the nearest unit or object with this exact name (fails if the server refuses, e.g. too far away)",
     "interact_object": "use the nearest object within 6 m (gather, open a chest)",
@@ -216,13 +216,14 @@ def load_scenario(name):
     scenario.setdefault("name", name)
     if scenario.get("start") not in locations:
         raise ValueError(f"scenario {name}: start '{scenario.get('start')}' is not a known location")
-    for i, step in enumerate(scenario.get("script", [])):
-        step = dict(step)
-        action = step.pop("action")
-        try:
-            validate_action(action, step, locations, script=True)
-        except ActionError as e:
-            raise ValueError(f"scenario {name}, script step {i + 1}: {e}") from None
+    for key in ("setup_actions", "script"):
+        for i, step in enumerate(scenario.get(key, [])):
+            step = dict(step)
+            action = step.pop("action")
+            try:
+                validate_action(action, step, locations, script=True)
+            except ActionError as e:
+                raise ValueError(f"scenario {name}, {key} step {i + 1}: {e}") from None
     return scenario
 
 
