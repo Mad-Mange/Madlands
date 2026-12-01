@@ -14,7 +14,8 @@ namespace Madlands.Client
     /// The bags (B) and the character sheet (C). Items move WoW-style: click (or press) a slot to pick
     /// its item up, click another slot to put it down, swap or stack; drop it outside the windows to
     /// destroy it (after asking). Right-click uses, equips, unequips or sells. Every move is only a
-    /// request: the slots show what the server's InventoryUpdate says.
+    /// request: the slots show what the server's InventoryUpdate says. The backpack and the bags make one
+    /// grid in one window; pointing at a bag in the bag slots marks the grid slots it holds.
     /// </summary>
     public sealed class InventoryUi
     {
@@ -45,6 +46,7 @@ namespace Madlands.Client
         private ItemPos? _held;
         private ItemPos _pendingDestroy;
         private int _builtLayout = -1;
+        private byte _markedContainer;
         private int _heldFrame;
         private bool _besideDialog;
 
@@ -63,7 +65,13 @@ namespace Madlands.Client
             var bagSlots = new VisualElement { pickingMode = PickingMode.Ignore };
             bagSlots.AddToClassList("bag-slots");
             for (var slot = EquipSlot.Bag1; slot <= EquipSlot.Bag4; slot++)
-                bagSlots.Add(MakeSlot(ItemPos.Equip(slot), Loc.T("bags.bag"), "small").Root);
+            {
+                byte container = ItemPos.ContainerOf(slot);
+                var bag = MakeSlot(ItemPos.Equip(slot), Loc.T("bags.bag"), "small").Root;
+                bag.RegisterCallback<PointerEnterEvent>(_ => MarkContainer(container));
+                bag.RegisterCallback<PointerLeaveEvent>(_ => MarkContainer(0));
+                bagSlots.Add(bag);
+            }
             bagHeader.Add(bagSlots);
             _bags.Body.Add(bagHeader);
             _bagContainers = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -192,32 +200,50 @@ namespace Madlands.Client
             if (_character.IsOpen) RefreshStats();
         }
 
+        /// <summary>One grid for everything carried: the backpack's slots, then each bag's in bag-slot order.</summary>
         private void BuildBagContainers()
         {
             var inventory = _client.Inventory;
             foreach (var pos in _bagSlotPositions) _slots.Remove(pos);
             _bagSlotPositions.Clear();
             _bagContainers.Clear();
+            var grid = new VisualElement { pickingMode = PickingMode.Ignore };
+            grid.AddToClassList("item-grid");
             int layout = 0;
             for (byte c = ItemPos.Backpack; c < ItemPos.ContainerCount; c++)
             {
                 int size = inventory.ContainerSize(c);
                 if (c >= ItemPos.FirstBag) layout = layout * 64 + size;
-                if (size == 0) continue;
-                string name = c == ItemPos.Backpack ? Loc.T("bags.backpack")
-                    : _client.Data.GetItem(inventory.Equipped(ItemPos.BagSlotOf(c)).ItemId)?.Name ?? Loc.T("bags.bag");
-                GameWindow.Text(_bagContainers, name, "section-title");
-                var grid = new VisualElement { pickingMode = PickingMode.Ignore };
-                grid.AddToClassList("item-grid");
                 for (byte s = 0; s < size; s++)
                 {
                     var pos = new ItemPos(c, s);
                     grid.Add(MakeSlot(pos, null, null).Root);
                     _bagSlotPositions.Add(pos);
                 }
-                _bagContainers.Add(grid);
             }
+            _bagContainers.Add(grid);
             _builtLayout = layout;
+            MarkContainer(_markedContainer);
+        }
+
+        /// <summary>Marks the slots of bag slot 1-4 as if the pointer were on it (-markbag, screenshots).</summary>
+        public void MarkBag(int bagSlot)
+        {
+            if (bagSlot < 1 || bagSlot > GameConstants.BagSlotCount) return;
+            byte container = ItemPos.ContainerOf((EquipSlot)((int)EquipSlot.Bag1 + bagSlot - 1));
+            if (_markedContainer != container) MarkContainer(container);
+        }
+
+        /// <summary>Marks the grid slots of one bag (0: none), while the pointer is on that bag's slot.</summary>
+        private void MarkContainer(byte container)
+        {
+            _markedContainer = container;
+            foreach (var pos in _bagSlotPositions)
+            {
+                if (!_slots.TryGetValue(pos, out var view)) continue;
+                view.Root.EnableInClassList("bag-member", container != 0 && pos.Container == container);
+                view.Root.EnableInClassList("bag-other", container != 0 && pos.Container != container);
+            }
         }
 
         private void RefreshStats()

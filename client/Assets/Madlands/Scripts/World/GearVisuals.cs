@@ -73,6 +73,60 @@ namespace Madlands.Client
             { 3701, new Look("#4a5a35", "WardenCloak") },
         };
 
+        /// <summary>The gear icon (art/blender/icons.py, GearX) of a modeled piece.</summary>
+        private static readonly Dictionary<string, string> PieceIcons = new Dictionary<string, string>
+        {
+            { "Tabard", "GearTabard" }, { "Coat", "GearCoat" }, { "Jerkin", "GearJerkin" }, { "Harness", "GearHarness" },
+            { "RobeSkirt", "GearRobe" }, { "Breastplate", "GearBreastplate" }, { "Greaves", "GearGreaves" },
+            { "Gauntlets", "GearGauntlets" }, { "Sash", "GearSash" }, { "Hood", "GearHood" }, { "BoneHood", "GearHood" },
+            { "StrawHat", "GearHat" }, { "Helm", "GearHelm" }, { "HornedHelm", "GearHelm" }, { "LeatherPads", "GearPads" },
+            { "FurMantle", "GearMantle" }, { "Pauldrons", "GearPauldrons" }, { "SpikedPauldrons", "GearSpikedPauldrons" },
+            { "WardenCloak", "GearCloak" },
+        };
+
+        /// <summary>The garment a slot's icon shows when the item has no modeled piece (only its color).</summary>
+        private static string SlotIcon(InventoryType slot)
+        {
+            switch (slot)
+            {
+                case InventoryType.Chest: return "GearTunic";
+                case InventoryType.Legs: return "GearTrousers";
+                case InventoryType.Feet: return "GearBoots";
+                case InventoryType.Hands: return "GearGloves";
+                case InventoryType.Waist: return "GearBelt";
+                case InventoryType.Wrists: return "GearBracers";
+                case InventoryType.Head: return "GearHood";
+                case InventoryType.Shoulders: return "GearPads";
+                case InventoryType.Back: return "GearCloak";
+                default: return null;
+            }
+        }
+
+        /// <summary>
+        /// The bag icon of a piece of armor without a picture of its own: a grey garment (its first modeled piece, or
+        /// its slot's) to tint with the color it is worn in, so bags show at a glance what each piece is and looks like.
+        /// </summary>
+        public static bool TryGetIcon(ItemInfo item, out string icon, out Color color)
+        {
+            icon = null;
+            color = Color.white;
+            if (item == null || item.Class != ItemClass.Armor || !Looks.TryGetValue(item.DisplayId, out var look)) return false;
+            if (look.Pieces.Length > 0 && PieceIcons.TryGetValue(look.Pieces[0].Name, out var piece))
+            {
+                icon = piece;
+                color = look.Pieces[0].Color;
+            }
+            else
+            {
+                icon = SlotIcon(item.InventoryType);
+                color = look.Color;
+            }
+            // Brighten dark cloth so the piece reads on the dark slot; the hue stays.
+            Color.RGBToHSV(color, out float h, out float s, out float v);
+            color = Color.HSVToRGB(h, s * 0.9f, Mathf.Max(v, 0.78f));
+            return icon != null;
+        }
+
         /// <summary>Head pieces the hair would poke through.</summary>
         private static readonly HashSet<string> HidesHair = new HashSet<string> { "Hood", "BoneHood", "Helm", "HornedHelm", "MinerHelm", "OilskinHat" };
 

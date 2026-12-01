@@ -261,6 +261,7 @@ namespace Madlands.Client
 
         /// <summary>Shows the tooltip of an item in the open bags (scripted screenshot runs).</summary>
         public void ShowItemTooltip(uint itemId) => _inventory.ShowTooltipFor(itemId);
+        public void MarkBag(int bagSlot) => _inventory.MarkBag(bagSlot);
 
         /// <summary>Opens a window by name (bags, character, questlog): used by scripted screenshot runs.</summary>
         public void OpenWindow(string name)

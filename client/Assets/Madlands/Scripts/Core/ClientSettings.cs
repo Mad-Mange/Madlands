@@ -82,6 +82,8 @@ namespace Madlands.Client
         public bool AutoGather;
         /// <summary>An item id whose tooltip is shown once the bags are open.</summary>
         public uint TooltipItem;
+        /// <summary>A bag slot (1-4) whose slots are marked in the bags, as if the pointer were on it (screenshots).</summary>
+        public int MarkBag;
         /// <summary>Item ids to equip from the bags once the -exec lines ran.</summary>
         public uint[] Equip = new uint[0];
         /// <summary>Items to put onto action bar buttons (button 1-24, item id) once in the world.</summary>
@@ -235,6 +237,10 @@ namespace Madlands.Client
                         break;
                     case "-tooltip" when next != null:
                         uint.TryParse(next, NumberStyles.Integer, CultureInfo.InvariantCulture, out s.TooltipItem);
+                        i++;
+                        break;
+                    case "-markbag" when next != null:
+                        int.TryParse(next, NumberStyles.Integer, CultureInfo.InvariantCulture, out s.MarkBag);
                         i++;
                         break;
                 }

@@ -349,6 +349,15 @@
     flex-direction: row;
 }
 
+/* Pointing at a bag in the bag slots: its slots in the grid (which holds the backpack and every bag) light up, the rest fade. */
+.item-slot.bag-member {
+    border-color: rgb(255, 236, 170);
+}
+
+.item-slot.bag-other {
+    opacity: 0.3;
+}
+
 .money {
     flex-direction: row;
     align-items: center;

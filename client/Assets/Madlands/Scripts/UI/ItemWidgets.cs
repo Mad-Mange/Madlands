@@ -59,15 +59,23 @@ namespace Madlands.Client
         {
             var label = icon.Q<Label>();
             Texture2D picture = null;
+            var tint = Color.white;
             var catalog = ArtCatalog.Instance;
             if (item != null && catalog != null)
             {
-                // Items without their own picture (art/blender/icons.py) fall back to the held model's.
+                // Items without their own picture (art/blender/icons.py) fall back to the held model's, and armor
+                // to a grey garment in the color it is worn in.
                 picture = catalog.GetIcon("ItemIcon" + item.Icon);
                 if (picture == null && HeldIcons.TryGetValue(item.DisplayId, out var name)) picture = catalog.GetIcon(name);
+                if (picture == null && GearVisuals.TryGetIcon(item, out var gear, out var gearColor))
+                {
+                    picture = catalog.GetIcon(gear);
+                    if (picture != null) tint = gearColor;
+                }
             }
-            // Slots are reused: clear the previous image and restore the fallback label as needed.
+            // Slots are reused: clear the previous image and tint and restore the fallback label as needed.
             icon.style.backgroundImage = picture != null ? new StyleBackground(picture) : new StyleBackground(StyleKeyword.None);
+            icon.style.unityBackgroundImageTintColor = new StyleColor(tint);
             if (item == null)
             {
                 icon.style.backgroundColor = new StyleColor(new Color(0.2f, 0.2f, 0.25f));
@@ -76,7 +84,9 @@ namespace Madlands.Client
             }
             Color.RGBToHSV(BaseColor(item), out float h, out float s, out float v);
             float shift = ((item.Id * 37) % 11) / 11f - 0.5f;
-            icon.style.backgroundColor = new StyleColor(Color.HSVToRGB(Mathf.Repeat(h + shift * 0.06f, 1f), s, Mathf.Clamp01(v * (0.9f + 0.2f * shift))));
+            // A tinted garment sits on a darker tile, so its color stands out.
+            float dim = tint != Color.white ? 0.55f : 1f;
+            icon.style.backgroundColor = new StyleColor(Color.HSVToRGB(Mathf.Repeat(h + shift * 0.06f, 1f), s * dim, Mathf.Clamp01(v * dim * (0.9f + 0.2f * shift))));
             if (label != null) label.text = picture != null ? "" : SpellIcons.Initials(item.Name);
         }
 

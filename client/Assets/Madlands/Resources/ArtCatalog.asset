@@ -486,6 +486,52 @@ MonoBehaviour:
     Name: Death
     Clip: {fileID: -982115091633673366, guid: 1349b8834a4180845a1bddfa10eb3f74, type: 3}
   Icons:
+  - Name: GearBelt
+    Texture: {fileID: 2800000, guid: fcfe50ee865c94d4f839d3f73f09dc34, type: 3}
+  - Name: GearBoots
+    Texture: {fileID: 2800000, guid: 5c6c182df447e0845ba50a9d93a463af, type: 3}
+  - Name: GearBracers
+    Texture: {fileID: 2800000, guid: b2b3c3ca303ba3542a2066c3c97cccd1, type: 3}
+  - Name: GearBreastplate
+    Texture: {fileID: 2800000, guid: 64cd3532e23e4f5478ef1950b7adcbdd, type: 3}
+  - Name: GearCloak
+    Texture: {fileID: 2800000, guid: 9f461641f4459bb43aa54bcea7f5ad1c, type: 3}
+  - Name: GearCoat
+    Texture: {fileID: 2800000, guid: f464e88880d7e324798cbc11bfb50ecf, type: 3}
+  - Name: GearGauntlets
+    Texture: {fileID: 2800000, guid: a487e2292e6ea8c4c9e4c5b80eb4c31c, type: 3}
+  - Name: GearGloves
+    Texture: {fileID: 2800000, guid: e789e5255abc8ce46b9f888ae4492fbd, type: 3}
+  - Name: GearGreaves
+    Texture: {fileID: 2800000, guid: 77b797ffbb020594d8a6276e24ccc124, type: 3}
+  - Name: GearHarness
+    Texture: {fileID: 2800000, guid: 1d1ed40d43e46a7489be10c7874aef0b, type: 3}
+  - Name: GearHat
+    Texture: {fileID: 2800000, guid: b2f0c77bb9f12dd428eab3e452f1b577, type: 3}
+  - Name: GearHelm
+    Texture: {fileID: 2800000, guid: 34f7e0303289e2348a2a4db4325e838c, type: 3}
+  - Name: GearHood
+    Texture: {fileID: 2800000, guid: 7a78baa112c0e1043819e6f5b4dbd8e5, type: 3}
+  - Name: GearJerkin
+    Texture: {fileID: 2800000, guid: 2dfd1e058f5182a4898971e3bdc6d40e, type: 3}
+  - Name: GearMantle
+    Texture: {fileID: 2800000, guid: f0f3386dd43fcd342801ee3703141aa5, type: 3}
+  - Name: GearPads
+    Texture: {fileID: 2800000, guid: 08814d629d1a2cc4f89eb94d8be90e96, type: 3}
+  - Name: GearPauldrons
+    Texture: {fileID: 2800000, guid: 35ab4d0039d2b964da0cf3205d77cb4d, type: 3}
+  - Name: GearRobe
+    Texture: {fileID: 2800000, guid: 79bc20a9ea26f75419f290748b8cfd46, type: 3}
+  - Name: GearSash
+    Texture: {fileID: 2800000, guid: 96f34d057fb719249a63b4cec4de3f05, type: 3}
+  - Name: GearSpikedPauldrons
+    Texture: {fileID: 2800000, guid: 8fee1b00544da5f4ea879f168f4aed34, type: 3}
+  - Name: GearTabard
+    Texture: {fileID: 2800000, guid: ef0a49f573e5f6742a1195a8baf6818b, type: 3}
+  - Name: GearTrousers
+    Texture: {fileID: 2800000, guid: f4101c32d2cad0545b76d4aa56f2d59f, type: 3}
+  - Name: GearTunic
+    Texture: {fileID: 2800000, guid: 0cdebe87c7726234cbe99e60f8cede78, type: 3}
   - Name: IconGoods
     Texture: {fileID: 2800000, guid: 04b8fbda5f0ad8d42bd241dacdd77a93, type: 3}
   - Name: IconInn
@@ -512,12 +558,54 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: 2b8c26ba0d97a924c9a00baa85e90080, type: 3}
   - Name: ItemIcon1103
     Texture: {fileID: 2800000, guid: 79c91947085930d4a97cfff93cd1ec41, type: 3}
+  - Name: ItemIcon1203
+    Texture: {fileID: 2800000, guid: 8b186650163cf864cb3ded9056051f3a, type: 3}
+  - Name: ItemIcon1222
+    Texture: {fileID: 2800000, guid: 10a9877db9aacef459fce098be048739, type: 3}
+  - Name: ItemIcon1223
+    Texture: {fileID: 2800000, guid: bc978a42129b12f468a06e3ed3ca769a, type: 3}
+  - Name: ItemIcon1226
+    Texture: {fileID: 2800000, guid: af4aa00181f69e94eb98e5f15bf36ce7, type: 3}
+  - Name: ItemIcon1227
+    Texture: {fileID: 2800000, guid: d0da0e179c4e2b7488a442357e76f483, type: 3}
+  - Name: ItemIcon1228
+    Texture: {fileID: 2800000, guid: 0c8674deffda9bd4fb903ed4d8773958, type: 3}
+  - Name: ItemIcon1240
+    Texture: {fileID: 2800000, guid: 207f2d518f98c8245816422a043b6df4, type: 3}
+  - Name: ItemIcon1243
+    Texture: {fileID: 2800000, guid: 709ba53c1f670ea4181afd5be843ddf0, type: 3}
+  - Name: ItemIcon1254
+    Texture: {fileID: 2800000, guid: 29be23e5e3b562847a2a386c892a0a6e, type: 3}
+  - Name: ItemIcon1264
+    Texture: {fileID: 2800000, guid: 70dbe5f5dc983564a9f89daabb3cbda4, type: 3}
+  - Name: ItemIcon1273
+    Texture: {fileID: 2800000, guid: 8bcb0c2e829ee23489f20a1facc3f8ed, type: 3}
+  - Name: ItemIcon1283
+    Texture: {fileID: 2800000, guid: 2fdc33e3b273a1b419757d3490277185, type: 3}
   - Name: ItemIcon1301
     Texture: {fileID: 2800000, guid: 6967898e83dba50459a7a6bdb5bcb8be, type: 3}
   - Name: ItemIcon1302
     Texture: {fileID: 2800000, guid: cc35457cdda4fba49b19097c9b7f2deb, type: 3}
   - Name: ItemIcon1303
     Texture: {fileID: 2800000, guid: fa75d8fc8b4c8a14e942fb5900a91f0c, type: 3}
+  - Name: ItemIcon1315
+    Texture: {fileID: 2800000, guid: c35cdfc23bd320b42967bfb412527d3f, type: 3}
+  - Name: ItemIcon1323
+    Texture: {fileID: 2800000, guid: 36e85c2dbc371084683f7b4bf46e2418, type: 3}
+  - Name: ItemIcon1324
+    Texture: {fileID: 2800000, guid: ccc012759e6349d4fa5e9d1ff80ee5fe, type: 3}
+  - Name: ItemIcon1334
+    Texture: {fileID: 2800000, guid: cc760583317264d449e4e832cc6a1bd8, type: 3}
+  - Name: ItemIcon1339
+    Texture: {fileID: 2800000, guid: 978664cdf5a3e244593d101344542f7c, type: 3}
+  - Name: ItemIcon1348
+    Texture: {fileID: 2800000, guid: 6e1ddb066acb5ad4d8825bedf8e611c2, type: 3}
+  - Name: ItemIcon1352
+    Texture: {fileID: 2800000, guid: 9fdc4c5711b2ce54eb37ae50313487e6, type: 3}
+  - Name: ItemIcon1362
+    Texture: {fileID: 2800000, guid: 6c09051997dff8541be06a88c7b482f6, type: 3}
+  - Name: ItemIcon1365
+    Texture: {fileID: 2800000, guid: 393c39e425394ff44b6ff18d6155d5f6, type: 3}
   - Name: ItemIcon2002
     Texture: {fileID: 2800000, guid: b0892794dfc53384fa09023ecab66b04, type: 3}
   - Name: ItemIcon2004

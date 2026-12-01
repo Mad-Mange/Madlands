@@ -821,6 +821,343 @@ for item_icon in (1101, 1102, 1103, 1301, 1302, 1303, 5001, 5002, 5003, 5004):
     ICONS["ItemIcon" + str(item_icon)] = (lambda item_icon=item_icon: clothing_icon(item_icon), 0.0, 0.0)
 
 
+GEAR_KINDS = ("Tunic", "Jerkin", "Harness", "Tabard", "Robe", "Coat", "Breastplate", "Trousers", "Greaves", "Boots", "Gloves",
+              "Gauntlets", "Belt", "Sash", "Bracers", "Hood", "Helm", "Hat", "Pads", "Mantle", "Pauldrons", "SpikedPauldrons", "Cloak")
+
+
+def gear_icon(kind):
+    """
+    Worn armor in grey: the client tints these with the color the piece is worn in (GearVisuals), so a new piece
+    of gear needs no picture of its own. White cloth takes the color as it is, the darker greys make its seams,
+    straps and plates.
+    """
+    mb = lp.MeshBuilder("GearIcon")
+    sk = Sketch(mb)
+    cloth = lp.material("GearCloth", "#f4f4f4")
+    shade = lp.material("GearShade", "#b4b4b4")
+    trim = lp.material("GearTrim", "#5c5c5c")
+    light = lp.material("GearLight", "#ffffff")
+    metal = lp.material("GearMetal", "#d0d0d0")
+
+    def rect(x, z, w, h, mat, layer=1):
+        sk.poly([(x - w / 2, z - h / 2), (x + w / 2, z - h / 2), (x + w / 2, z + h / 2), (x - w / 2, z + h / 2)], mat, layer)
+
+    def tunic(hem=0.56, mat=cloth, layer=0):
+        sk.poly([(-0.15, 0.90), (-0.33, 0.86), (-0.48, 0.65), (-0.34, 0.53), (-0.25, 0.62), (-hem / 2, 0.08),
+                 (hem / 2, 0.08), (0.25, 0.62), (0.34, 0.53), (0.48, 0.65), (0.33, 0.86), (0.15, 0.90), (0, 0.78)], mat, layer)
+
+    def pad(cx, flip, mat, layer=0, spikes=False, lames=0):
+        """A shoulder piece seen from the front: a dome over the arm, flaring out."""
+        f = -1 if flip else 1
+        pts = [(cx - 0.20 * f, 0.36), (cx - 0.22 * f, 0.56), (cx - 0.10 * f, 0.72), (cx + 0.06 * f, 0.74),
+               (cx + 0.20 * f, 0.62), (cx + 0.26 * f, 0.40), (cx + 0.14 * f, 0.30)]
+        sk.poly(pts, mat, layer)
+        for k in range(lames):
+            z = 0.42 + k * 0.09
+            sk.line((cx - 0.19 * f, z), (cx + 0.22 * f, z - 0.05), 0.03, trim, layer + 1)
+        if spikes:
+            for x, z in ((cx - 0.02 * f, 0.72), (cx + 0.14 * f, 0.66)):
+                sk.poly([(x - 0.05, z - 0.02), (x + 0.05, z - 0.02), (x + 0.04 * f, z + 0.22)], metal, layer + 2)
+
+    if kind == "Tunic":
+        tunic()
+        sk.poly([(-0.15, 0.90), (0, 0.76), (0.15, 0.90), (0.10, 0.90), (0, 0.83), (-0.10, 0.90)], shade, 1)
+        rect(0, 0.46, 0.48, 0.06, trim)
+        rect(0, 0.46, 0.09, 0.09, metal, 2)
+    elif kind == "Jerkin":
+        sk.poly([(-0.18, 0.90), (-0.36, 0.82), (-0.34, 0.40), (-0.30, 0.10), (0.30, 0.10), (0.34, 0.40),
+                 (0.36, 0.82), (0.18, 0.90), (0, 0.72)], cloth)
+        sk.poly([(-0.20, 0.92), (-0.38, 0.84), (-0.30, 0.74), (-0.10, 0.80), (0, 0.70), (0.10, 0.80), (0.30, 0.74),
+                 (0.38, 0.84), (0.20, 0.92), (0, 0.80)], light, 1)
+        for z in (0.62, 0.52, 0.42):
+            sk.line((-0.06, z), (0.06, z - 0.06), 0.025, trim, 2)
+            sk.line((0.06, z), (-0.06, z - 0.06), 0.025, trim, 2)
+        rect(0, 0.28, 0.64, 0.06, trim)
+        for x in (-0.22, 0.0, 0.22):
+            sk.poly([(x - 0.08, 0.25), (x + 0.08, 0.25), (x + 0.06, 0.02), (x - 0.06, 0.02)], shade, 2)
+    elif kind == "Harness":
+        tunic(0.50)
+        sk.line((-0.22, 0.84), (0.20, 0.20), 0.07, trim, 1)
+        sk.line((0.22, 0.84), (-0.20, 0.20), 0.07, trim, 1)
+        sk.circle(0, 0.52, 0.06, metal, 2)
+        rect(0, 0.24, 0.50, 0.06, trim)
+    elif kind == "Tabard":
+        tunic(0.56, shade)
+        sk.poly([(-0.16, 0.86), (0.16, 0.86), (0.17, 0.02), (0, -0.06), (-0.17, 0.02)], cloth, 1)
+        sk.radial(0, 0.56, 0.11, 0.05, 4, light, 2)
+        rect(0, 0.36, 0.50, 0.05, trim, 2)
+    elif kind == "Robe":
+        # Long to the feet, flaring, with wide bell sleeves and a sash.
+        sk.poly([(-0.12, 0.98), (-0.26, 0.94), (-0.34, 0.76), (-0.48, 0.40), (-0.34, 0.36), (-0.22, 0.60), (-0.38, -0.14),
+                 (0.38, -0.14), (0.22, 0.60), (0.34, 0.36), (0.48, 0.40), (0.34, 0.76), (0.26, 0.94), (0.12, 0.98),
+                 (0, 0.86)], cloth)
+        sk.poly([(-0.48, 0.40), (-0.34, 0.36), (-0.30, 0.44), (-0.44, 0.50)], shade, 1)
+        sk.poly([(0.48, 0.40), (0.34, 0.36), (0.30, 0.44), (0.44, 0.50)], shade, 1)
+        sk.poly([(-0.38, -0.14), (0.38, -0.14), (0.36, -0.06), (-0.36, -0.06)], trim, 1)
+        rect(0, 0.56, 0.44, 0.07, trim)
+        sk.poly([(-0.02, 0.54), (0.06, 0.54), (0.10, 0.26), (0.02, 0.28)], trim, 1)
+        sk.line((0, 0.84), (0, -0.08), 0.03, shade, 1)
+    elif kind == "Coat":
+        # A long coat open at the front, with a high collar and tails split at the back.
+        sk.poly([(-0.14, 0.96), (-0.32, 0.90), (-0.46, 0.64), (-0.34, 0.54), (-0.26, 0.62), (-0.36, -0.10),
+                 (-0.03, -0.04), (0, 0.10), (0.03, -0.04), (0.36, -0.10), (0.26, 0.62), (0.34, 0.54), (0.46, 0.64),
+                 (0.32, 0.90), (0.14, 0.96), (0, 0.82)], cloth)
+        sk.poly([(-0.18, 1.02), (-0.22, 0.84), (-0.06, 0.70), (0, 0.82), (0.06, 0.70), (0.22, 0.84), (0.18, 1.02)], shade, 1)
+        sk.line((-0.05, 0.70), (-0.08, 0.02), 0.035, shade, 1)
+        sk.line((0.05, 0.70), (0.08, 0.02), 0.035, shade, 1)
+        for z in (0.62, 0.50, 0.38):
+            sk.circle(-0.12, z, 0.025, metal, 2, steps=8)
+            sk.circle(0.12, z, 0.025, metal, 2, steps=8)
+        rect(0, 0.44, 0.58, 0.06, trim)
+    elif kind == "Breastplate":
+        sk.poly([(-0.16, 0.90), (-0.40, 0.84), (-0.42, 0.60), (-0.30, 0.42), (-0.30, 0.22), (0.30, 0.22),
+                 (0.30, 0.42), (0.42, 0.60), (0.40, 0.84), (0.16, 0.90), (0, 0.82)], cloth)
+        sk.line((0, 0.80), (0, 0.26), 0.035, shade, 1)
+        sk.arc(0, 0.92, 0.20, 0.14, 200, 340, trim, 1)
+        rect(0, 0.22, 0.62, 0.06, trim)
+        for k, x in enumerate((-0.20, 0.0, 0.20)):
+            sk.poly([(x - 0.10, 0.19), (x + 0.10, 0.19), (x + 0.09, 0.04), (x - 0.09, 0.04)], shade if k % 2 else cloth, 1)
+        for x in (-0.32, 0.32):
+            sk.circle(x, 0.66, 0.025, metal, 2, steps=8)
+    elif kind in ("Trousers", "Greaves"):
+        sk.poly([(-0.29, 0.86), (0.29, 0.86), (0.27, 0.50), (0.34, 0.08), (0.08, 0.08), (0, 0.47), (-0.08, 0.08),
+                 (-0.34, 0.08), (-0.27, 0.50)], cloth if kind == "Trousers" else shade)
+        rect(0, 0.80, 0.57, 0.08, trim)
+        rect(0, 0.80, 0.08, 0.08, metal, 2)
+        if kind == "Greaves":
+            for x in (-0.20, 0.20):
+                sk.poly([(x - 0.12, 0.44), (x + 0.12, 0.44), (x + 0.13, 0.08), (x - 0.13, 0.08)], cloth, 1)
+                sk.ellipse(x, 0.45, 0.10, 0.07, cloth, 2)
+                sk.line((x, 0.38), (x, 0.12), 0.025, shade, 2)
+    elif kind == "Boots":
+        sk.poly([(-0.20, 0.90), (0.17, 0.90), (0.17, 0.45), (0.36, 0.34), (0.42, 0.12), (-0.27, 0.12), (-0.26, 0.24),
+                 (-0.20, 0.39)], cloth)
+        rect(-0.015, 0.79, 0.38, 0.10, shade)
+        rect(0.07, 0.13, 0.69, 0.08, trim)
+        for z in (0.62, 0.52, 0.42): rect(-0.02, z, 0.20, 0.025, trim)
+    elif kind in ("Gloves", "Gauntlets"):
+        sk.poly([(-0.24, 0.10), (0.19, 0.10), (0.22, 0.37), (0.36, 0.48), (0.34, 0.59), (0.22, 0.57), (0.19, 0.82),
+                 (0.10, 0.88), (0.04, 0.68), (-0.02, 0.92), (-0.12, 0.88), (-0.14, 0.67), (-0.22, 0.82), (-0.30, 0.76),
+                 (-0.28, 0.48)], cloth)
+        if kind == "Gloves":
+            rect(-0.03, 0.18, 0.47, 0.10, trim)
+            rect(-0.03, 0.18, 0.10, 0.10, metal, 2)
+        else:
+            sk.poly([(-0.34, 0.0), (0.26, 0.0), (0.22, 0.30), (-0.30, 0.30)], shade, 1)
+            for z in (0.40, 0.50):
+                sk.line((-0.26, z), (0.20, z + 0.02), 0.03, trim, 1)
+            for x in (-0.20, -0.06, 0.08):
+                sk.line((x, 0.64), (x, 0.78), 0.03, trim, 1)
+    elif kind == "Belt":
+        sk.poly([(-0.48, 0.52), (0.48, 0.52), (0.46, 0.36), (-0.46, 0.36)], cloth)
+        sk.poly([(-0.12, 0.58), (0.12, 0.58), (0.12, 0.30), (-0.12, 0.30)], metal, 1)
+        sk.poly([(-0.07, 0.53), (0.07, 0.53), (0.07, 0.35), (-0.07, 0.35)], trim, 2)
+        for x in (0.22, 0.32, 0.42):
+            sk.circle(x, 0.44, 0.022, trim, 1, steps=8)
+        sk.poly([(0.30, 0.38), (0.40, 0.38), (0.42, 0.14), (0.32, 0.14)], cloth, 1)
+    elif kind == "Sash":
+        sk.poly([(-0.48, 0.62), (0.48, 0.62), (0.46, 0.44), (-0.46, 0.44)], cloth)
+        sk.circle(0.10, 0.53, 0.10, shade, 1)
+        sk.poly([(0.06, 0.46), (0.16, 0.46), (0.30, 0.04), (0.18, 0.06)], cloth, 2)
+        sk.poly([(0.10, 0.46), (0.18, 0.46), (0.06, 0.02), (-0.04, 0.06)], cloth, 2)
+        sk.line((-0.40, 0.53), (0.0, 0.53), 0.02, shade, 1)
+    elif kind == "Bracers":
+        for x in (-0.20, 0.20):
+            sk.poly([(x - 0.16, 0.80), (x + 0.16, 0.80), (x + 0.13, 0.14), (x - 0.13, 0.14)], cloth)
+            for z in (0.66, 0.46, 0.28):
+                sk.line((x - 0.14, z), (x + 0.14, z), 0.03, shade, 1)
+            sk.line((x - 0.14, 0.78), (x + 0.14, 0.78), 0.04, trim, 1)
+    elif kind == "Hood":
+        sk.poly([(0, 0.96), (0.26, 0.80), (0.38, 0.50), (0.44, 0.10), (-0.44, 0.10), (-0.38, 0.50), (-0.26, 0.80)], cloth)
+        sk.ellipse(0, 0.46, 0.20, 0.26, trim, 1)
+        sk.poly([(-0.44, 0.10), (0.44, 0.10), (0.30, 0.24), (-0.30, 0.24)], shade, 1)
+    elif kind == "Helm":
+        sk.arc(0, 0.40, 0.42, 0.0, 0, 180, cloth, steps=16)
+        sk.poly([(-0.42, 0.40), (0.42, 0.40), (0.38, 0.10), (0.12, 0.08), (0.06, 0.30), (-0.06, 0.30), (-0.12, 0.08),
+                 (-0.38, 0.10)], cloth)
+        rect(0, 0.36, 0.64, 0.07, trim)
+        sk.poly([(-0.04, 0.82), (0.04, 0.82), (0.04, 0.10), (-0.04, 0.10)], shade, 1)
+        sk.line((-0.36, 0.42), (0.36, 0.42), 0.03, shade, 2)
+    elif kind == "Hat":
+        sk.ellipse(0, 0.34, 0.50, 0.12, shade)
+        sk.poly([(-0.26, 0.38), (-0.22, 0.66), (-0.10, 0.76), (0.10, 0.76), (0.22, 0.66), (0.26, 0.38)], cloth, 1)
+        rect(0, 0.44, 0.52, 0.07, trim, 2)
+    elif kind in ("Pads", "Pauldrons", "SpikedPauldrons"):
+        lames = 0 if kind == "Pads" else 2
+        pad(-0.24, False, cloth, 0, kind == "SpikedPauldrons", lames)
+        pad(0.24, True, cloth, 0, kind == "SpikedPauldrons", lames)
+        if kind == "Pads":
+            for x in (-0.24, 0.24):
+                sk.line((x - 0.14, 0.50), (x + 0.14, 0.50), 0.03, trim, 1)
+    elif kind == "Mantle":
+        pts = []
+        for i in range(15):
+            a = math.radians(180 - 180 * i / 14)
+            r = 0.48 if i % 2 == 0 else 0.40
+            pts.append((math.cos(a) * r, 0.30 + math.sin(a) * r * 0.9))
+        sk.poly(pts, cloth)
+        sk.ellipse(0, 0.62, 0.16, 0.10, trim, 1)
+        for x in (-0.30, -0.12, 0.12, 0.30):
+            sk.line((x, 0.40), (x * 1.1, 0.60), 0.025, shade, 1)
+    elif kind == "Cloak":
+        sk.poly([(-0.14, 0.92), (0.14, 0.92), (0.28, 0.62), (0.42, 0.06), (0.14, 0.12), (0, 0.04), (-0.14, 0.12),
+                 (-0.42, 0.06), (-0.28, 0.62)], cloth)
+        for x in (-0.20, 0.0, 0.20):
+            sk.line((x * 0.5, 0.80), (x, 0.10), 0.03, shade, 1)
+        sk.circle(0, 0.86, 0.07, metal, 2)
+        sk.poly([(-0.16, 0.94), (0.16, 0.94), (0.12, 0.84), (-0.12, 0.84)], trim, 1)
+    return [mb.finish()]
+
+
+for gear_kind in GEAR_KINDS:
+    ICONS["Gear" + gear_kind] = (lambda gear_kind=gear_kind: gear_icon(gear_kind), 0.0, 0.0)
+
+
+# Rings, necklaces and trinkets (no worn model to color them by): one picture each, by item id.
+JEWELS = {
+    1222: ("signet", "#a8936a", "#5a4a32"),      # Tarnished Signet
+    1264: ("signet", "#e2b657", "#7a5a2a"),      # Signet of the Quarry
+    1315: ("signet", "#c8d0d8", "#4a6a3a"),      # Mirecross Signet
+    1339: ("band", "#f0c860", "#fff0b0"),        # Mender's Band
+    1228: ("thorn", "#6b5236", None),            # Hollow Thorn Band
+    1254: ("thorn", "#7a5a3a", "#6a9a4a"),       # Thornwood Band
+    1324: ("gem", "#8a8f96", "#7ac850"),         # Bloatback's Gullet Ring
+    1362: ("gem", "#c8d0d8", "#a070e0"),         # Coven-Hunter's Ring
+    1223: ("pendant", "#c8d0d8", "#7fd0f0"),     # Shard-Etched Pendant
+    1352: ("pendant", "#8a8f96", "#6ad24a"),     # Rotshard Pendant
+    1243: ("pearls", "#c8d0d8", "#f4e8db"),      # Pearl-Strung Pendant
+    1273: ("amulet", "#e2b657", "#ff9a3a"),      # Shardcore Amulet
+    1334: ("teeth", "#705038", "#ead9aa"),       # Ironjaw Tooth Necklace
+    1226: ("moonshard", "#e2b657", "#a6e7f0"),   # Glinting Moonshard
+    1240: ("lure", "#d84a3a", "#f4f0e0"),        # Pell's Lucky Lure
+    1283: ("heart", "#e2b657", "#5aa8e8"),       # Heart of the Mere
+    1365: ("heart", "#8a8f96", "#2f7a52"),       # Heart of Blackwater
+    1323: ("eye", "#d8c8a0", "#9a5ae0"),         # Eye of the Sunken Coven
+    1348: ("bone", "#e8dcc0", "#a070e0"),        # Hexbone Talisman
+    1203: ("bracers", "#b8a06a", "#6a8a4a"),     # Reedwoven Bracers
+}
+
+
+def jewel_icon(item_id):
+    kind, metal_hex, accent_hex = JEWELS[item_id]
+    mb = lp.MeshBuilder("Jewel")
+    metal = lp.material("JewelMetal%d" % item_id, metal_hex)
+    accent = lp.material("JewelAccent%d" % item_id, accent_hex or metal_hex)
+    shine = lp.material("JewelShine", "#ffffff")
+    dark = lp.material("JewelDark", "#2a2230")
+
+    def loop(cx, cz, radius, thickness, mat, steps=18, depth=0.0):
+        path = [((cx + math.sin(2 * math.pi * i / steps) * radius, depth, cz + math.cos(2 * math.pi * i / steps) * radius),
+                 thickness) for i in range(steps + 1)]
+        mb.tube(path, mat, sides=8, cap_a=False, cap_b=False)
+
+    def gem(cx, cz, r, mat):
+        mb.hull([(cx, -r * 0.9, cz), (cx - r, 0, cz), (cx + r, 0, cz), (cx, 0, cz + r * 1.2), (cx, 0, cz - r),
+                 (cx, r * 0.5, cz)], mat)
+        mb.sphere((cx - r * 0.3, -r * 0.8, cz + r * 0.35), r * 0.22, shine, segments=6, rings=4)
+
+    def chain(bottom, top=0.96, width=0.34):
+        mb.tube([((-width, 0.02, top), 0.018), ((-width * 0.55, 0.02, (top + bottom) / 2 + 0.06), 0.018),
+                 ((0, 0.02, bottom), 0.018), ((width * 0.55, 0.02, (top + bottom) / 2 + 0.06), 0.018),
+                 ((width, 0.02, top), 0.018)], metal, sides=5)
+
+    if kind in ("signet", "band", "thorn", "gem"):
+        loop(0, 0.38, 0.30, 0.07 if kind != "band" else 0.09, metal)
+        if kind == "band":
+            loop(0, 0.38, 0.30, 0.03, accent, depth=-0.075)
+        elif kind == "signet":
+            mb.frustum((0, 0.06, 0.74), (0, -0.07, 0.74), 0.16, 0.16, metal, sides=10)
+            mb.frustum((0, -0.07, 0.74), (0, -0.085, 0.74), 0.11, 0.11, accent, sides=10)
+        elif kind == "gem":
+            for x in (-0.07, 0.07):
+                mb.frustum((x, 0, 0.66), (x * 1.4, -0.04, 0.80), 0.025, 0.015, metal, sides=5)
+            gem(0, 0.80, 0.13, accent)
+        else:
+            for i in range(9):
+                a = 2 * math.pi * i / 9 + 0.2
+                base = (math.sin(a) * 0.34, 0, 0.38 + math.cos(a) * 0.34)
+                tip = (math.sin(a) * 0.48, -0.02, 0.38 + math.cos(a) * 0.48)
+                mb.frustum(base, tip, 0.04, 0.0, metal, sides=5)
+            if accent_hex:
+                for a in (0.9, 3.6):
+                    mb.sphere((math.sin(a) * 0.34, -0.06, 0.38 + math.cos(a) * 0.34), (0.09, 0.03, 0.05), accent, segments=6, rings=4)
+    elif kind == "pendant":
+        chain(0.48)
+        mb.sphere((0, 0.0, 0.46), 0.04, metal, segments=6, rings=4)
+        mb.hull([(0, -0.08, 0.40), (-0.13, 0, 0.30), (0.13, 0, 0.30), (0.08, 0, 0.08), (-0.08, 0, 0.08), (0, -0.05, 0.02),
+                 (0, 0.06, 0.25)], accent)
+        mb.hull([(0, -0.09, 0.40), (-0.13, -0.01, 0.30), (0, -0.06, 0.04)], shine)
+    elif kind == "pearls":
+        for i in range(13):
+            t = i / 12
+            x = -0.34 + 0.68 * t
+            z = 0.96 - 0.52 * math.sin(math.pi * t)
+            mb.sphere((x, 0, z), 0.045, accent, segments=6, rings=4)
+        mb.sphere((0, -0.02, 0.30), 0.13, accent, segments=10, rings=7)
+        mb.frustum((0, 0, 0.44), (0, 0, 0.40), 0.05, 0.05, metal, sides=6)
+        mb.sphere((-0.04, -0.13, 0.35), 0.03, shine, segments=6, rings=4)
+    elif kind == "amulet":
+        chain(0.56)
+        mb.frustum((0, 0.04, 0.32), (0, -0.05, 0.32), 0.24, 0.24, metal, sides=12)
+        mb.frustum((0, -0.05, 0.32), (0, -0.06, 0.32), 0.18, 0.18, dark, sides=12)
+        mb.sphere((0, -0.07, 0.32), 0.11, accent, segments=8, rings=6)
+        mb.sphere((-0.04, -0.17, 0.36), 0.03, shine, segments=6, rings=4)
+    elif kind == "teeth":
+        mb.tube([((-0.40, 0, 0.94), 0.022), ((-0.26, 0, 0.62), 0.022), ((0, 0, 0.52), 0.022), ((0.26, 0, 0.62), 0.022),
+                 ((0.40, 0, 0.94), 0.022)], metal, sides=5)
+        for x, z, l in ((-0.24, 0.60, 0.20), (-0.12, 0.54, 0.26), (0, 0.52, 0.34), (0.12, 0.54, 0.26), (0.24, 0.60, 0.20)):
+            mb.tube([((x, -0.01, z), 0.05), ((x * 1.05, -0.01, z - l * 0.6), 0.035), ((x * 1.15 + 0.02, -0.01, z - l), 0.004)],
+                    accent, sides=6)
+    elif kind == "moonshard":
+        lo = lp.material("ShardDark", "#426a96")
+        mb.hull([(-0.22, 0, 0.12), (0.18, 0, 0.08), (0.13, 0, 0.62), (-0.02, 0, 0.84), (0, -0.16, 0.40), (0, 0.16, 0.40)], lo)
+        mb.hull([(-0.22, -0.01, 0.12), (0, -0.16, 0.40), (-0.02, -0.01, 0.84)], accent)
+        for k in range(4):
+            z = 0.20 + k * 0.14
+            mb.tube([((-0.24, -0.02, z), 0.018), ((0, -0.18, z + 0.04), 0.018), ((0.22, -0.02, z + 0.08), 0.018)], metal, sides=5)
+        loop(0, 0.92, 0.06, 0.02, metal, steps=10)
+    elif kind == "lure":
+        mb.sphere((-0.04, 0, 0.52), (0.34, 0.10, 0.15), accent, segments=10, rings=6)
+        mb.sphere((-0.10, -0.02, 0.58), (0.26, 0.09, 0.08), metal, segments=10, rings=5)
+        mb.sphere((-0.26, -0.10, 0.56), 0.035, dark, segments=6, rings=4)
+        mb.hull([(0.28, 0, 0.52), (0.46, 0, 0.66), (0.46, 0, 0.38), (0.30, -0.03, 0.52)], metal)
+        mb.tube([((0.0, 0, 0.38), 0.018), ((0.02, 0, 0.18), 0.018), ((0.14, 0, 0.12), 0.018), ((0.18, 0, 0.24), 0.012)],
+                lp.material("LureHook", "#9aa4ae"), sides=5)
+        loop(-0.40, 0.56, 0.05, 0.016, lp.material("LureHook", "#9aa4ae"), steps=8)
+    elif kind == "heart":
+        mb.sphere((-0.13, 0, 0.56), 0.18, accent, segments=10, rings=7)
+        mb.sphere((0.13, 0, 0.56), 0.18, accent, segments=10, rings=7)
+        mb.hull([(-0.30, 0, 0.54), (0.30, 0, 0.54), (0, 0, 0.12), (0, -0.14, 0.44), (0, 0.12, 0.44)], accent)
+        mb.sphere((-0.16, -0.15, 0.62), 0.045, shine, segments=6, rings=4)
+        mb.tube([((-0.10, 0.06, 0.70), 0.02), ((0, 0.06, 0.86), 0.02), ((0.10, 0.06, 0.70), 0.02)], metal, sides=5)
+        loop(0, 0.90, 0.05, 0.018, metal, steps=10)
+    elif kind == "eye":
+        loop(0, 0.46, 0.30, 0.06, metal)
+        mb.sphere((0, 0, 0.46), 0.25, lp.material("EyeWhite", "#efe8d8"), segments=12, rings=8)
+        mb.sphere((0, -0.21, 0.46), (0.13, 0.04, 0.13), accent, segments=10, rings=6)
+        mb.sphere((0, -0.25, 0.46), (0.05, 0.02, 0.09), dark, segments=8, rings=5)
+        mb.sphere((0, -0.06, 0.62), (0.27, 0.22, 0.10), metal, segments=10, rings=5)
+    elif kind == "bone":
+        mb.tube([((-0.30, 0, 0.14), 0.06), ((0.30, 0, 0.76), 0.06)], metal, sides=8)
+        for x, z in ((-0.30, 0.14), (0.30, 0.76)):
+            mb.sphere((x - 0.05, 0, z + 0.05), 0.08, metal, segments=8, rings=5)
+            mb.sphere((x + 0.05, 0, z - 0.05), 0.08, metal, segments=8, rings=5)
+        mb.frustum((-0.06, 0, 0.39), (0.06, 0, 0.51), 0.085, 0.085, accent, sides=8)
+        mb.tube([((0.0, -0.02, 0.45), 0.015), ((-0.18, -0.02, 0.70), 0.015), ((-0.10, -0.02, 0.92), 0.015)],
+                lp.material("Cord", "#705038"), sides=5)
+    elif kind == "bracers":
+        for x in (-0.20, 0.20):
+            mb.frustum((x, 0, 0.10), (x, 0, 0.84), 0.15, 0.17, metal, sides=10)
+            for z in (0.24, 0.44, 0.64):
+                mb.frustum((x, 0, z - 0.03), (x, 0, z + 0.03), 0.165, 0.165, accent, sides=10)
+    return [mb.finish()]
+
+
+for jewel_id in JEWELS:
+    ICONS["ItemIcon" + str(jewel_id)] = (lambda jewel_id=jewel_id: jewel_icon(jewel_id), 25.0, 12.0)
+ICONS["ItemIcon1227"] = (lambda: fang(charm=True), 0.0, 0.0)  # Wolf-Tooth Charm: the charm the quest's fangs make
+
+
 def render(name):
     builder, yaw, pitch = ICONS[name]
     lp.reset_scene()

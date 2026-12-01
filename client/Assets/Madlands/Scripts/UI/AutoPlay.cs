@@ -48,7 +48,7 @@ namespace Madlands.Client
         {
             var settings = network.Settings;
             if (settings == null || (settings.Exec.Length == 0 && !settings.AutoFight && settings.OpenWindows.Length == 0
-                                     && settings.TalkTo == null && !settings.AutoLoot && !settings.AutoGather && settings.TooltipItem == 0
+                                     && settings.TalkTo == null && !settings.AutoLoot && !settings.AutoGather && settings.TooltipItem == 0 && settings.MarkBag == 0
                                      && settings.Equip.Length == 0 && settings.BarItems.Length == 0 && settings.PressBar.Length == 0 && settings.FaceYaw == null)) return;
             if (!network.InWorld)
             {
@@ -96,6 +96,7 @@ namespace Madlands.Client
             }
             if (settings.TalkTo != null && !_talked && Time.time >= _nextTalkAt) TalkTo(settings);
             if (settings.TooltipItem != 0 && _windowsOpened && Time.time > _enteredAt + 3f) hud.ShowItemTooltip(settings.TooltipItem);
+            if (settings.MarkBag != 0 && _windowsOpened && Time.time > _enteredAt + 3f) hud.MarkBag(settings.MarkBag);
             if (settings.AutoLoot) LootNearby();
             if (settings.AutoGather && Time.time >= _nextGatherAt) GatherNearby();
 
