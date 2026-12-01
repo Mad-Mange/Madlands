@@ -133,7 +133,9 @@
                       "energize",
                       "returnHome",
                       "summonCompanion",
-                      "healthToPower"
+                      "healthToPower",
+                      "interrupt",
+                      "dispel"
                   ]
                 },
                 "targets": {
@@ -194,6 +196,19 @@
                   "type": "integer",
                   "minimum": 1,
                   "description": "summonCompanion: the creature (one with a companion section)."
+                },
+                "lockoutMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 30000,
+                  "description": "interrupt: how long the interrupted spell cannot be cast again."
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10,
+                  "default": 1,
+                  "description": "dispel: how many harmful auras at most."
                 }
               }
             }

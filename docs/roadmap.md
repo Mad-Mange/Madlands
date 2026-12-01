@@ -240,6 +240,9 @@ Every phase ends in something playable and tested. Architectural decisions are i
   Mirecross's creek and Pike's Landing, Fenhold (a forward camp and inn), the Mudgut Wallows and Blackwater Fen with the
   Drowned Abbey and the Shard Pool; 22 quests, five new kinds of foe, three named foes and the Blackwater Heart for a
   group; gear for 13-20, potions, gathered crystal and strongboxes; quest experience scaled to reach the cap
+- [x] Class abilities to level 20 (2026-12-01, [classes.md](classes.md)): a new ability at every even level for all four
+  classes (25 new, each with an icon, and icons for the Warlock's first eight), the spell effects `interrupt` (with a
+  lockout) and `dispel`, fears around the caster
 - [ ] Rotwood to an AICritic PASS (now IMPROVE 6-6.5 with every step passing), then Amberfall Highlands
 - [ ] Replace the other NPC models with Tripo models, one at a time
 - [ ] First deployment to a VPS and playtests with friends (prepared: [deployment.md](deployment.md), Caddy for TLS,

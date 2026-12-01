@@ -338,6 +338,30 @@ public class ContentLoaderTests
     }
 
     /// <summary>
+    /// Every class learns a new ability at every even level up to the cap (docs/classes.md), and every ability a class
+    /// learns has its own illustrated icon in the client (art/blender/icons.py), not just initials.
+    /// </summary>
+    [Fact]
+    public void Every_class_learns_an_ability_every_other_level_and_each_has_an_icon()
+    {
+        var contentRoot = ContentPaths.FindContentRoot(AppContext.BaseDirectory)!;
+        var db = ContentLoader.Load(contentRoot);
+        var icons = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(contentRoot).TrimEnd(Path.DirectorySeparatorChar))!,
+            "client", "Assets", "Madlands", "Art", "Icons");
+        foreach (var cls in db.Classes.Values)
+        {
+            var levels = cls.Spells.Select(s => s.Level).ToHashSet();
+            for (int level = 2; level <= db.Levels.MaxLevel; level += 2)
+                Assert.True(levels.Contains(level), $"{cls.Name} learns nothing at level {level}");
+            foreach (var learned in cls.Spells)
+            {
+                var spell = db.Spells[learned.Spell];
+                Assert.True(File.Exists(Path.Combine(icons, $"SpellIcon{spell.Icon}.png")), $"{cls.Name}'s {spell.Name} has no icon SpellIcon{spell.Icon}.png");
+            }
+        }
+    }
+
+    /// <summary>
     /// Rotwood Marsh is the zone for levels 10 to 20 (docs/zones/rotwood.md): its quests, with the creatures their kill and
     /// collect objectives need, give four fifths of the experience from 10 to 20; the rest comes from what players meet on the
     /// way, chests and rest. Every level from 10 to 20 has quests meant for it.

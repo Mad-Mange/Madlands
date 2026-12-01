@@ -56,6 +56,52 @@
       ],
       "aura": { "durationMs": 10000, "effects": [ { "type": "modSpeed", "amount": -30 } ] }
     },
+    {
+      "id": 110, "name": "Cleave", "icon": 110,
+      "description": "A wide sweep that strikes the target and every other enemy within 5 meters of it.",
+      "school": "physical", "target": "enemy", "rangeMax": 5, "powerType": "rage", "cost": 20, "cooldownMs": 6000,
+      "flags": ["requiresFacing"],
+      "effects": [ { "type": "weaponDamage", "targets": "enemiesNearTarget", "radius": 5, "percent": 65, "bonus": 4, "bonusPerLevel": 1 } ]
+    },
+    {
+      "id": 111, "name": "Pummel", "icon": 111,
+      "description": "A quick blow that interrupts the spell the target is casting: it cannot cast that spell again for 4 seconds. Does not trigger the global cooldown.",
+      "school": "physical", "target": "enemy", "rangeMax": 5, "powerType": "rage", "cost": 10, "cooldownMs": 10000, "gcdMs": 0,
+      "flags": ["requiresFacing"],
+      "effects": [
+        { "type": "weaponDamage", "percent": 0, "bonus": 3, "bonusPerLevel": 0.5 },
+        { "type": "interrupt", "lockoutMs": 4000 }
+      ]
+    },
+    {
+      "id": 112, "name": "Second Wind", "icon": 112,
+      "description": "Catch your breath in the middle of a fight, healing yourself every 2 seconds for 10 seconds. Does not trigger the global cooldown.",
+      "school": "physical", "target": "self", "rangeMax": 0, "cooldownMs": 90000, "gcdMs": 0,
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 10000, "tickMs": 2000, "effects": [ { "type": "periodicHeal", "amount": 6, "perLevel": 1.6 } ] }
+    },
+    {
+      "id": 113, "name": "Crushing Blow", "icon": 113,
+      "description": "A slow, heavy strike that deals 130% of your weapon damage plus a large bonus.",
+      "school": "physical", "target": "enemy", "rangeMax": 5, "powerType": "rage", "cost": 25, "cooldownMs": 6000,
+      "flags": ["requiresFacing"],
+      "effects": [ { "type": "weaponDamage", "percent": 130, "bonus": 12, "bonusPerLevel": 2 } ]
+    },
+    {
+      "id": 114, "name": "Intimidating Roar", "icon": 114,
+      "description": "A terrifying roar that sends enemies within 8 meters fleeing for 6 seconds. Damage breaks the fear.",
+      "school": "physical", "target": "none", "rangeMax": 0, "powerType": "rage", "cost": 20, "cooldownMs": 45000,
+      "flags": ["harmfulAura"],
+      "effects": [ { "type": "applyAura", "targets": "enemiesNearCaster", "radius": 8 } ],
+      "aura": { "durationMs": 6000, "breakOnDamage": true, "effects": [ { "type": "fear" } ] }
+    },
+    {
+      "id": 115, "name": "Berserker Fury", "icon": 115,
+      "description": "Give in to fury: gain 20 rage at once and deal 25% more damage for 15 seconds. Does not trigger the global cooldown.",
+      "school": "physical", "target": "self", "rangeMax": 0, "cooldownMs": 120000, "gcdMs": 0,
+      "effects": [ { "type": "energize", "min": 20, "max": 20, "power": "rage" }, { "type": "applyAura" } ],
+      "aura": { "durationMs": 15000, "effects": [ { "type": "modDamageDone", "amount": 25 } ] }
+    },
 
     {
       "id": 200, "name": "Shard Bolt", "icon": 200,
@@ -111,6 +157,53 @@
       "effects": [ { "type": "applyAura" } ],
       "aura": { "durationMs": 1800000, "effects": [ { "type": "modStat", "stat": "intellect", "amount": 5, "perLevel": 1 } ] }
     },
+    {
+      "id": 210, "name": "Prism Barrier", "icon": 210,
+      "description": "Surrounds you with a barrier of moon crystal that absorbs damage for 30 seconds.",
+      "school": "arcane", "target": "self", "rangeMax": 0, "powerType": "mana", "cost": 40, "cooldownMs": 25000,
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 30000, "effects": [ { "type": "absorb", "amount": 30, "perLevel": 6 } ] }
+    },
+    {
+      "id": 211, "name": "Shatterspell", "icon": 211,
+      "description": "Shatters the spell the target is casting: it cannot cast that spell again for 6 seconds. Does not trigger the global cooldown.",
+      "school": "arcane", "target": "enemy", "rangeMax": 30, "powerType": "mana", "cost": 25, "cooldownMs": 20000, "gcdMs": 0,
+      "effects": [ { "type": "interrupt", "lockoutMs": 6000 } ]
+    },
+    {
+      "id": 212, "name": "Crystal Prison", "icon": 212,
+      "description": "Encases an enemy in moon crystal for up to 20 seconds. It cannot move or act, and any damage shatters the prison.",
+      "school": "arcane", "target": "enemy", "rangeMax": 30, "castTimeMs": 1500, "powerType": "mana", "cost": 35,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 20000, "breakOnDamage": true, "effects": [ { "type": "stun" } ] }
+    },
+    {
+      "id": 213, "name": "Shardfall", "icon": 213,
+      "description": "Calls a rain of frozen shards down on the target, hitting every enemy within 6 meters of it and slowing them by 30% for 4 seconds.",
+      "school": "frost", "target": "enemy", "rangeMax": 30, "castTimeMs": 2000, "powerType": "mana", "cost": 50, "cooldownMs": 10000,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [
+        { "type": "schoolDamage", "targets": "enemiesNearTarget", "radius": 6, "min": 14, "max": 18, "perLevel": 2.5, "coefficient": 0.45 },
+        { "type": "applyAura", "targets": "enemiesNearTarget", "radius": 6 }
+      ],
+      "aura": { "durationMs": 4000, "effects": [ { "type": "modSpeed", "amount": -30 } ] }
+    },
+    {
+      "id": 214, "name": "Moonwell Trance", "icon": 214,
+      "description": "Sink into a trance that restores mana every second for 8 seconds. Taking damage breaks it.",
+      "school": "arcane", "target": "self", "rangeMax": 0, "cooldownMs": 120000,
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 8000, "tickMs": 1000, "breakOnDamage": true, "effects": [ { "type": "periodicEnergize", "amount": 10, "perLevel": 2.2, "power": "mana" } ] }
+    },
+    {
+      "id": 215, "name": "Glacial Lance", "icon": 215,
+      "description": "Hurls a lance of ice that deals heavy frost damage and slows the target by 50% for 4 seconds.",
+      "school": "frost", "target": "enemy", "rangeMax": 30, "castTimeMs": 2500, "powerType": "mana", "cost": 55, "cooldownMs": 12000, "projectileSpeed": 26,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [ { "type": "schoolDamage", "min": 40, "max": 48, "perLevel": 5.5, "coefficient": 1.2 }, { "type": "applyAura" } ],
+      "aura": { "durationMs": 4000, "effects": [ { "type": "modSpeed", "amount": -50 } ] }
+    },
 
     {
       "id": 300, "name": "Mending Light", "icon": 300,
@@ -156,6 +249,51 @@
       "school": "nature", "target": "friend", "rangeMax": 30, "powerType": "mana", "cost": 30,
       "effects": [ { "type": "applyAura" } ],
       "aura": { "durationMs": 1800000, "effects": [ { "type": "modStat", "stat": "stamina", "amount": 6, "perLevel": 1.5 } ] }
+    },
+    {
+      "id": 306, "name": "Cleanse", "icon": 306,
+      "description": "Washes a friendly target clean, removing up to two harmful effects: poisons, curses, bleeds, slows and the like.",
+      "school": "holy", "target": "friend", "rangeMax": 30, "powerType": "mana", "cost": 25,
+      "effects": [ { "type": "dispel", "count": 2 } ]
+    },
+    {
+      "id": 307, "name": "Radiant Pulse", "icon": 307,
+      "description": "Releases a pulse of light that deals holy damage to every enemy within 8 meters.",
+      "school": "holy", "target": "none", "rangeMax": 0, "powerType": "mana", "cost": 40, "cooldownMs": 10000,
+      "effects": [ { "type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 8, "min": 12, "max": 15, "perLevel": 2.2, "coefficient": 0.3 } ]
+    },
+    {
+      "id": 308, "name": "Verdant Surge", "icon": 308,
+      "description": "An instant surge of living green that heals a friendly target.",
+      "school": "nature", "target": "friend", "rangeMax": 30, "powerType": "mana", "cost": 40, "cooldownMs": 15000,
+      "effects": [ { "type": "heal", "min": 30, "max": 36, "perLevel": 6, "coefficient": 0.6 } ]
+    },
+    {
+      "id": 309, "name": "Circle of Light", "icon": 309,
+      "description": "Heals you and every friend within 20 meters.",
+      "school": "holy", "target": "none", "rangeMax": 0, "castTimeMs": 2500, "powerType": "mana", "cost": 70, "cooldownMs": 8000,
+      "effects": [ { "type": "heal", "targets": "alliesNearCaster", "radius": 20, "min": 20, "max": 26, "perLevel": 4, "coefficient": 0.4 } ]
+    },
+    {
+      "id": 310, "name": "Grasping Roots", "icon": 310,
+      "description": "Roots burst from the ground and hold an enemy in place for 8 seconds, dealing nature damage every 2 seconds.",
+      "school": "nature", "target": "enemy", "rangeMax": 30, "castTimeMs": 1500, "powerType": "mana", "cost": 35, "cooldownMs": 15000,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 8000, "tickMs": 2000, "effects": [ { "type": "root" }, { "type": "periodicDamage", "amount": 3, "perLevel": 0.8 } ] }
+    },
+    {
+      "id": 311, "name": "Last Light", "icon": 311,
+      "description": "Calls down the last light of dusk to heal a friendly target for a very large amount at once. Does not trigger the global cooldown.",
+      "school": "holy", "target": "friend", "rangeMax": 30, "powerType": "mana", "cost": 60, "cooldownMs": 180000, "gcdMs": 0,
+      "effects": [ { "type": "heal", "min": 120, "max": 140, "perLevel": 14, "coefficient": 1.0 } ]
+    },
+    {
+      "id": 312, "name": "Dawnward", "icon": 312,
+      "description": "Wraps you and every friend within 20 meters in morning light that absorbs damage for 10 seconds.",
+      "school": "holy", "target": "none", "rangeMax": 0, "powerType": "mana", "cost": 90, "cooldownMs": 120000,
+      "effects": [ { "type": "applyAura", "targets": "alliesNearCaster", "radius": 20 } ],
+      "aura": { "durationMs": 10000, "effects": [ { "type": "absorb", "amount": 40, "perLevel": 7 } ] }
     },
 
     {
@@ -215,6 +353,59 @@
       "school": "shadow", "target": "pet", "rangeMax": 30,
       "effects": [ { "type": "applyAura" } ],
       "aura": { "durationMs": 5000, "tickMs": 1000, "effects": [ { "type": "periodicFunnel", "amount": 8, "perLevel": 2 } ] }
+    },
+    {
+      "id": 408, "name": "Ember Brand", "icon": 408,
+      "description": "Brands the target with imp fire, dealing fire damage at once and more every 3 seconds for 15 seconds.",
+      "school": "fire", "target": "enemy", "rangeMax": 30, "castTimeMs": 1500, "powerType": "mana", "cost": 30,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [ { "type": "schoolDamage", "min": 10, "max": 13, "perLevel": 2, "coefficient": 0.3 }, { "type": "applyAura" } ],
+      "aura": { "durationMs": 15000, "tickMs": 3000, "effects": [ { "type": "periodicDamage", "amount": 4, "perLevel": 1.1 } ] }
+    },
+    {
+      "id": 409, "name": "Wailing Coil", "icon": 409,
+      "description": "A coil of wailing shadow that deals shadow damage, heals you, and makes the target run in terror for 3 seconds.",
+      "school": "shadow", "target": "enemy", "rangeMax": 30, "powerType": "mana", "cost": 40, "cooldownMs": 30000, "projectileSpeed": 22,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [
+        { "type": "schoolDamage", "min": 18, "max": 22, "perLevel": 3.2, "coefficient": 0.4 },
+        { "type": "heal", "targets": "caster", "min": 14, "max": 18, "perLevel": 2.4 },
+        { "type": "applyAura" }
+      ],
+      "aura": { "durationMs": 3000, "effects": [ { "type": "fear" } ] }
+    },
+    {
+      "id": 410, "name": "Shrieking Terror", "icon": 410,
+      "description": "A shriek from the void sends every enemy within 10 meters fleeing in terror for 8 seconds. Damage breaks the terror.",
+      "school": "shadow", "target": "none", "rangeMax": 0, "powerType": "mana", "cost": 45, "cooldownMs": 40000,
+      "flags": ["harmfulAura"],
+      "effects": [ { "type": "applyAura", "targets": "enemiesNearCaster", "radius": 10 } ],
+      "aura": { "durationMs": 8000, "breakOnDamage": true, "effects": [ { "type": "fear" } ] }
+    },
+    {
+      "id": 411, "name": "Ashfall", "icon": 411,
+      "description": "Brings a storm of burning ash down on the target, dealing fire damage to every enemy within 7 meters of it and burning them for 6 more seconds.",
+      "school": "fire", "target": "enemy", "rangeMax": 30, "castTimeMs": 2500, "powerType": "mana", "cost": 60, "cooldownMs": 12000,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [
+        { "type": "schoolDamage", "targets": "enemiesNearTarget", "radius": 7, "min": 15, "max": 19, "perLevel": 2.4, "coefficient": 0.4 },
+        { "type": "applyAura", "targets": "enemiesNearTarget", "radius": 7 }
+      ],
+      "aura": { "durationMs": 6000, "tickMs": 2000, "effects": [ { "type": "periodicDamage", "amount": 3, "perLevel": 0.6 } ] }
+    },
+    {
+      "id": 412, "name": "Infernal Bond", "icon": 412,
+      "description": "Feeds your companion a sliver of your own fire: it deals 40% more damage and heals every 2 seconds for 15 seconds.",
+      "school": "fire", "target": "pet", "rangeMax": 30, "powerType": "mana", "cost": 40, "cooldownMs": 60000,
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 15000, "tickMs": 2000, "effects": [ { "type": "modDamageDone", "amount": 40 }, { "type": "periodicHeal", "amount": 3, "perLevel": 0.8 } ] }
+    },
+    {
+      "id": 413, "name": "Soulflame", "icon": 413,
+      "description": "Burns the target with fire torn from a soul: a slow cast that deals very heavy fire damage.",
+      "school": "fire", "target": "enemy", "rangeMax": 30, "castTimeMs": 3000, "powerType": "mana", "cost": 60, "cooldownMs": 15000, "projectileSpeed": 18,
+      "flags": ["requiresFacing"],
+      "effects": [ { "type": "schoolDamage", "min": 48, "max": 58, "perLevel": 6.2, "coefficient": 1.25 } ]
     },
 
     {

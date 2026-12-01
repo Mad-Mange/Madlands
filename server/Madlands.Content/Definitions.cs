@@ -179,6 +179,10 @@ public enum SpellEffectType
     SummonCompanion,
     /// <summary>Turns min..max (+perLevel) of the caster's health into as much of the effect's power; never the last point (Life Tap).</summary>
     HealthToPower,
+    /// <summary>Stops the spell the target is casting; it cannot cast that spell again for <see cref="SpellEffectDefinition.LockoutMs"/>.</summary>
+    Interrupt,
+    /// <summary>Removes up to <see cref="SpellEffectDefinition.Count"/> harmful auras from a friend, newest first (Cleanse).</summary>
+    Dispel,
 }
 
 public enum EffectTargets
@@ -212,6 +216,10 @@ public sealed class SpellEffectDefinition
     public PowerType Power { get; set; } = PowerType.None;
     /// <summary>SummonCompanion: the creature (one with a companion section).</summary>
     public int Creature { get; set; }
+    /// <summary>Interrupt: how long the interrupted spell stays locked (ms).</summary>
+    public int LockoutMs { get; set; }
+    /// <summary>Dispel: how many auras at most.</summary>
+    public int Count { get; set; } = 1;
 }
 
 public enum AuraEffectType

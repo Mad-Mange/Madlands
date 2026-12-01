@@ -554,6 +554,14 @@ public static class ContentLoader
                         if (s.Target != SpellTarget.Self || e.Power == PowerType.None || e.Min <= 0 || e.Max < e.Min || e.PerLevel < 0)
                             Error($"{where}: healthToPower is a self spell with a power and 0 < min <= max");
                         break;
+                    case SpellEffectType.Interrupt:
+                        if (s.Target != SpellTarget.Enemy || e.Targets != EffectTargets.Target || e.LockoutMs < 0 || e.LockoutMs > 30_000)
+                            Error($"{where}: interrupt hits the spell's enemy target, with lockoutMs in 0..30000");
+                        break;
+                    case SpellEffectType.Dispel:
+                        if (s.Target == SpellTarget.Enemy || e.Targets is EffectTargets.EnemiesNearCaster or EffectTargets.EnemiesNearTarget || e.Count < 1 || e.Count > 10)
+                            Error($"{where}: dispel takes 1..10 harmful auras off friends, never enemies");
+                        break;
                 }
             }
 
@@ -574,12 +582,18 @@ public static class ContentLoader
                         Error($"{where}: {e.Type} needs a positive amount");
                     if (e.Type == AuraEffectType.PeriodicEnergize && e.Power == PowerType.None) Error($"{where}: periodicEnergize needs a power");
                     if (e.Type == AuraEffectType.PeriodicFunnel && s.Target != SpellTarget.Pet) Error($"{where}: periodicFunnel is cast on the companion (target pet)");
-                    if (e.Type is AuraEffectType.Fear or AuraEffectType.PeriodicDrain && (s.Target != SpellTarget.Enemy || !s.Has(SpellFlags.HarmfulAura)))
-                        Error($"{where}: {e.Type} is a harmful aura on an enemy");
+                    if (e.Type is AuraEffectType.Fear or AuraEffectType.PeriodicDrain && (!s.Has(SpellFlags.HarmfulAura) || !AurasOnlyOnEnemies(s)))
+                        Error($"{where}: {e.Type} is a harmful aura on enemies");
                 }
                 if (!s.Effects.Any(e => e.Type == SpellEffectType.ApplyAura)) Error($"{where}: has an aura but no applyAura effect");
             }
         }
+
+        /// <summary>True if every applyAura effect lands on enemies: the spell's enemy target or enemies in an area.</summary>
+        private static bool AurasOnlyOnEnemies(SpellDefinition s) =>
+            s.Effects.Where(e => e.Type == SpellEffectType.ApplyAura).All(e =>
+                e.Targets is EffectTargets.EnemiesNearCaster or EffectTargets.EnemiesNearTarget
+                || e.Targets == EffectTargets.Target && s.Target == SpellTarget.Enemy);
 
         /// <summary>Highest level any biome may recommend (the planned cap, docs/Biomes).</summary>
         public const int PlannedLevelCap = 100;

@@ -111,6 +111,19 @@ public sealed class AuraSystem
         _map.SendAuraUpdate(unit, aura, removed: true, now);
     }
 
+    /// <summary>Removes up to <paramref name="count"/> harmful auras, newest first (Cleanse). Returns how many went.</summary>
+    public int Dispel(Unit unit, int count, long now)
+    {
+        int removed = 0;
+        for (int i = unit.Auras.Count - 1; i >= 0 && removed < count; i--)
+        {
+            if (i >= unit.Auras.Count || !unit.Auras[i].IsHarmful) continue;
+            Remove(unit, unit.Auras[i], now);
+            removed++;
+        }
+        return removed;
+    }
+
     /// <summary>Removes the auras that end when the unit takes direct damage (fear).</summary>
     public void BreakOnDamage(Unit unit, long now)
     {

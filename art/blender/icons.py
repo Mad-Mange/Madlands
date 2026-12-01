@@ -344,6 +344,62 @@ ICONS.update({
 })
 
 
+class Sketch:
+    """Flat shapes facing the camera (x right, z up), stacked in layers: the ability icons are drawn with these."""
+
+    def __init__(self, mb):
+        self.mb = mb
+
+    def poly(self, points, mat, layer=0):
+        self.mb.add([(x, -0.02 * layer, z) for x, z in points], [tuple(range(len(points)))], mat, double_sided=True)
+
+    def line(self, a, b, width, mat, layer=1):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        length = math.hypot(dx, dz)
+        sx, sz = -dz / length * width / 2, dx / length * width / 2
+        self.poly([(a[0] + sx, a[1] + sz), (a[0] - sx, a[1] - sz),
+                   (b[0] - sx, b[1] - sz), (b[0] + sx, b[1] + sz)], mat, layer)
+
+    def radial(self, cx, cz, outer, inner, points, mat, layer=0):
+        self.poly([(cx + math.sin(math.pi * i / points) * (outer if i % 2 == 0 else inner),
+                    cz + math.cos(math.pi * i / points) * (outer if i % 2 == 0 else inner))
+                   for i in range(points * 2)], mat, layer)
+
+    def ring(self, cx, cz, radius, mat, width=0.045, count=20, layer=0):
+        for i in range(count):
+            a, b = i * 2 * math.pi / count, (i + 1) * 2 * math.pi / count
+            self.line((cx + math.sin(a) * radius, cz + math.cos(a) * radius),
+                      (cx + math.sin(b) * radius, cz + math.cos(b) * radius), width, mat, layer)
+
+    def ellipse(self, cx, cz, rx, rz, mat, layer=0, steps=24):
+        self.poly([(cx + math.cos(2 * math.pi * i / steps) * rx, cz + math.sin(2 * math.pi * i / steps) * rz)
+                   for i in range(steps)], mat, layer)
+
+    def circle(self, cx, cz, r, mat, layer=0, steps=24):
+        self.ellipse(cx, cz, r, r, mat, layer, steps)
+
+    def arc(self, cx, cz, outer, inner, a0, a1, mat, layer=0, steps=14):
+        """A curved band between two radii, from angle a0 to a1 (degrees, counterclockwise from +x)."""
+        angles = [math.radians(a0 + (a1 - a0) * i / steps) for i in range(steps + 1)]
+        self.poly([(cx + math.cos(a) * outer, cz + math.sin(a) * outer) for a in angles]
+                  + [(cx + math.cos(a) * inner, cz + math.sin(a) * inner) for a in reversed(angles)], mat, layer)
+
+    def drop(self, cx, cz, r, mat, layer=0):
+        """A drop with its point up, its round end of radius r centered at (cx, cz)."""
+        points = [(cx, cz + r * 2.0)]
+        for i in range(17):
+            a = math.radians(40 - 260 * i / 16)
+            points.append((cx + math.cos(a) * r, cz + math.sin(a) * r))
+        self.poly(points, mat, layer)
+
+    def rotated(self, cx, cz, w, h, angle, mat, layer=0):
+        """A w x h rectangle centered at (cx, cz), turned by angle degrees."""
+        a = math.radians(angle)
+        ca, sa = math.cos(a), math.sin(a)
+        corners = [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+        self.poly([(cx + x * ca - z * sa, cz + x * sa + z * ca) for x, z in corners], mat, layer)
+
+
 def spell_icon(icon):
     """Small, deliberately distinct silhouettes for the player abilities, facing the camera."""
     mb = lp.MeshBuilder("SpellIcon")
@@ -356,26 +412,8 @@ def spell_icon(icon):
     green = lp.material("IconGreen", "#92d36e")
     brown = lp.material("IconBrown", "#99643c")
 
-    def poly(points, mat, layer=0):
-        mb.add([(x, -0.02 * layer, z) for x, z in points], [tuple(range(len(points)))], mat, double_sided=True)
-
-    def line(a, b, width, mat, layer=1):
-        dx, dz = b[0] - a[0], b[1] - a[1]
-        length = math.hypot(dx, dz)
-        sx, sz = -dz / length * width / 2, dx / length * width / 2
-        poly([(a[0] + sx, a[1] + sz), (a[0] - sx, a[1] - sz),
-              (b[0] - sx, b[1] - sz), (b[0] + sx, b[1] + sz)], mat, layer)
-
-    def radial(cx, cz, outer, inner, points, mat, layer=0):
-        poly([(cx + math.sin(math.pi * i / points) * (outer if i % 2 == 0 else inner),
-               cz + math.cos(math.pi * i / points) * (outer if i % 2 == 0 else inner))
-              for i in range(points * 2)], mat, layer)
-
-    def ring(cx, cz, radius, mat, width=0.045, count=20, layer=0):
-        for i in range(count):
-            a, b = i * 2 * math.pi / count, (i + 1) * 2 * math.pi / count
-            line((cx + math.sin(a) * radius, cz + math.cos(a) * radius),
-                 (cx + math.sin(b) * radius, cz + math.cos(b) * radius), width, mat, layer)
+    sk = Sketch(mb)
+    poly, line, radial, ring = sk.poly, sk.line, sk.radial, sk.ring
 
     def sword():
         poly([(-0.23, 0.23), (0.17, 0.76), (0.32, 0.89), (0.29, 0.68), (-0.12, 0.14)], steel)
@@ -468,6 +506,250 @@ def spell_icon(icon):
 
 for spell_id in (1, 100, 101, 102, 103, 104, 200, 201, 202, 203, 204, 205, 300, 301, 302, 303, 304, 305):
     ICONS["SpellIcon" + str(spell_id)] = (lambda spell_id=spell_id: spell_icon(spell_id), 0.0, 0.0)
+
+
+def ability_icon(icon):
+    """The abilities of levels 8 to 20 and the Warlock's: the same flat, outlined style as spell_icon."""
+    mb = lp.MeshBuilder("AbilityIcon")
+    sk = Sketch(mb)
+    steel = lp.material("IconSteel", "#dce8ec")
+    steel_dark = lp.material("IconSteelDark", "#8eabc4")
+    gold = lp.material("IconGold", "#f4c95b")
+    red = lp.material("IconRed", "#e75c4f")
+    blue = lp.material("IconBlue", "#87d7f4")
+    violet = lp.material("IconViolet", "#c6a3f5")
+    green = lp.material("IconGreen", "#92d36e")
+    brown = lp.material("IconBrown", "#99643c")
+    teal = lp.material("IconTeal", "#5fd8c4")
+    ash = lp.material("IconAsh", "#6f6878")
+    night = lp.material("IconNight", "#3b2d52")
+
+    def crystal(mat, x=0.0, z=0.42, scale=1.0, layer=0, tilt=0.0):
+        t = math.radians(tilt)
+        pts = [(0, 0.42), (0.22, 0.09), (0.13, -0.29), (-0.13, -0.29), (-0.22, 0.09)]
+        turn = lambda px, pz: (x + (px * math.cos(t) - pz * math.sin(t)) * scale, z + (px * math.sin(t) + pz * math.cos(t)) * scale)
+        sk.poly([turn(*p) for p in pts], mat, layer)
+        sk.poly([turn(0, 0.42), turn(0, -0.29), turn(-0.22, 0.09)], steel, layer + 1)
+
+    def sword(x0, z0, x1, z1, layer=0, width=0.09):
+        sk.line((x0, z0), (x1, z1), width, steel, layer)
+        dx, dz = x1 - x0, z1 - z0
+        n = math.hypot(dx, dz)
+        ux, uz = dx / n, dz / n
+        gx, gz = x0 + ux * 0.13, z0 + uz * 0.13
+        sk.line((gx - uz * 0.11, gz + ux * 0.11), (gx + uz * 0.11, gz - ux * 0.11), 0.05, gold, layer + 1)
+        sk.line((x0, z0), (gx, gz), 0.06, brown, layer + 1)
+
+    def flame(cx, cz, scale, mat, layer=0):
+        pts = [(-0.32, 0.12), (-0.40, 0.38), (-0.24, 0.71), (-0.12, 0.48), (0.05, 0.93), (0.28, 0.59), (0.35, 0.27), (0.19, 0.10)]
+        sk.poly([(cx + x * scale, cz + (z - 0.45) * scale) for x, z in pts], mat, layer)
+
+    def face(cx, cz, mat, eyes, layer=0, mouth=None):
+        sk.ellipse(cx, cz, 0.27, 0.33, mat, layer)
+        for ex in (-0.1, 0.1):
+            sk.ellipse(cx + ex, cz + 0.07, 0.065, 0.085, eyes, layer + 1)
+        if mouth: sk.ellipse(cx, cz - 0.15, 0.07, 0.1, mouth, layer + 1)
+
+    def plus(cx, cz, size, mat, layer=2, width=0.07):
+        sk.line((cx - size, cz), (cx + size, cz), width, mat, layer)
+        sk.line((cx, cz - size), (cx, cz + size), width, mat, layer)
+
+    # ------------------------------------------------------------------ Warrior
+    if icon == 110:    # Cleave: a broad sweep with an axe through it
+        sk.arc(0, 0.12, 0.62, 0.47, 28, 152, steel)
+        sk.arc(0, 0.12, 0.47, 0.42, 36, 144, steel_dark, 1)
+        sk.line((-0.06, 0.02), (0.14, 0.78), 0.08, brown, 2)
+        sk.poly([(0.10, 0.62), (0.36, 0.78), (0.40, 0.55), (0.32, 0.40), (0.06, 0.48)], steel, 3)
+    elif icon == 111:  # Pummel: a mailed fist cracking a spell
+        sk.radial(0.18, 0.62, 0.30, 0.12, 6, violet)
+        sk.line((0.02, 0.86), (0.30, 0.40), 0.05, steel, 1)
+        sk.poly([(-0.40, 0.10), (0.04, 0.10), (0.08, 0.30), (0.04, 0.46), (-0.38, 0.46), (-0.44, 0.28)], steel, 2)
+        for k in range(4):
+            sk.circle(-0.33 + k * 0.11, 0.46, 0.065, steel, 2, steps=12)
+            sk.line((-0.33 + k * 0.11, 0.42), (-0.33 + k * 0.11, 0.26), 0.025, steel_dark, 3)
+        sk.poly([(-0.44, 0.30), (-0.18, 0.22), (-0.10, 0.28), (-0.40, 0.40)], steel_dark, 3)
+        sk.rotated(-0.18, 0.02, 0.34, 0.16, 0, brown, 2)
+    elif icon == 112:  # Second Wind: wind round a red cross
+        sk.arc(0, 0.45, 0.44, 0.36, 70, 330, blue)
+        sk.arc(0, 0.45, 0.30, 0.23, -60, 200, steel, 1)
+        plus(0, 0.45, 0.14, red, 2, 0.1)
+    elif icon == 113:  # Crushing Blow: a heavy maul coming down
+        sk.line((-0.36, 0.04), (0.10, 0.60), 0.09, brown)
+        sk.rotated(0.14, 0.64, 0.56, 0.30, -40, steel, 1)
+        sk.rotated(0.14, 0.64, 0.56, 0.07, -40, steel_dark, 2)
+        for a in (-10, 20, 50):
+            r = math.radians(a)
+            sk.line((0.14 + math.cos(r) * 0.40, 0.64 + math.sin(r) * 0.40 - 0.30), (0.14 + math.cos(r) * 0.52, 0.64 + math.sin(r) * 0.52 - 0.30), 0.05, gold)
+    elif icon == 114:  # Intimidating Roar: a fanged mouth and waves of sound
+        sk.ellipse(-0.18, 0.45, 0.22, 0.30, red)
+        for x0 in (-0.30, -0.18, -0.06):
+            sk.poly([(x0 - 0.05, 0.70), (x0 + 0.05, 0.70), (x0, 0.56)], steel, 1)
+            sk.poly([(x0 - 0.05, 0.20), (x0 + 0.05, 0.20), (x0, 0.34)], steel, 1)
+        for r in (0.38, 0.52, 0.66):
+            sk.arc(-0.18, 0.45, r, r - 0.06, -40, 40, gold, 1)
+    elif icon == 115:  # Berserker Fury: crossed blades over a red burst
+        sk.radial(0, 0.45, 0.48, 0.24, 9, red)
+        sword(-0.30, 0.10, 0.30, 0.82, 1)
+        sword(0.30, 0.10, -0.30, 0.82, 3)
+    # ------------------------------------------------------------------ Shardmage
+    elif icon == 210:  # Prism Barrier: a hexagon of crystal light round a shard
+        hexagon = [(math.cos(math.radians(30 + 60 * i)) * 0.46, 0.45 + math.sin(math.radians(30 + 60 * i)) * 0.46) for i in range(6)]
+        sk.poly(hexagon, blue)
+        sk.poly([(x * 0.78, 0.45 + (z - 0.45) * 0.78) for x, z in hexagon], violet, 1)
+        crystal(steel, z=0.40, scale=0.55, layer=2)
+    elif icon == 211:  # Shatterspell: a spell crystal breaking apart
+        sk.poly([(-0.04, 0.88), (-0.26, 0.55), (-0.16, 0.16), (-0.06, 0.48)], violet)
+        sk.poly([(0.06, 0.86), (0.08, 0.50), (0.18, 0.14), (0.28, 0.52)], violet)
+        sk.poly([(-0.04, 0.88), (-0.06, 0.48), (-0.26, 0.55)], steel, 1)
+        for a in (20, 160, -30, 210):
+            r = math.radians(a)
+            sk.line((math.cos(r) * 0.34, 0.5 + math.sin(r) * 0.34), (math.cos(r) * 0.46, 0.5 + math.sin(r) * 0.46), 0.05, gold, 2)
+    elif icon == 212:  # Crystal Prison: a figure held inside a block of crystal
+        sk.poly([(-0.30, 0.04), (0.30, 0.04), (0.40, 0.30), (0.40, 0.66), (0.24, 0.92), (-0.24, 0.92), (-0.40, 0.66), (-0.40, 0.30)], blue)
+        sk.circle(0, 0.66, 0.09, night, 1)
+        sk.poly([(-0.13, 0.20), (0.13, 0.20), (0.10, 0.52), (-0.10, 0.52)], night, 1)
+        sk.line((-0.40, 0.30), (0.40, 0.66), 0.03, steel, 2)
+        sk.line((-0.24, 0.92), (-0.30, 0.04), 0.03, steel, 2)
+        sk.line((0.24, 0.92), (0.30, 0.04), 0.03, steel, 2)
+    elif icon == 213:  # Shardfall: shards raining down at a slant
+        for x, z, sc in ((-0.22, 0.56, 0.55), (0.24, 0.72, 0.45), (0.12, 0.16, 0.50)):
+            sk.line((x + 0.08, z + 0.08), (x + 0.26, z + 0.26), 0.05, steel_dark)
+            crystal(blue, x=x, z=z, scale=sc, layer=1, tilt=145)
+    elif icon == 214:  # Moonwell Trance: a crescent moon over a still pool
+        sk.arc(0.02, 0.62, 0.30, 0.20, 100, 330, gold)
+        sk.ellipse(0, 0.12, 0.44, 0.12, blue, 0)
+        sk.ellipse(0, 0.12, 0.28, 0.06, violet, 1)
+        sk.radial(-0.26, 0.82, 0.07, 0.03, 4, steel, 1)
+    elif icon == 215:  # Glacial Lance: a long spear of ice
+        sk.poly([(-0.40, 0.02), (-0.30, 0.12), (0.40, 0.90), (-0.20, 0.0)], blue)
+        sk.poly([(-0.40, 0.02), (0.40, 0.90), (-0.36, 0.08)], steel, 1)
+        for x, z in ((-0.28, 0.50), (0.18, 0.22), (-0.10, 0.72)):
+            sk.radial(x, z, 0.08, 0.03, 6, steel, 1)
+    # ------------------------------------------------------------------ Warden
+    elif icon == 306:  # Cleanse: a clear drop with a sparkle
+        sk.drop(-0.04, 0.32, 0.27, blue)
+        sk.ellipse(-0.12, 0.38, 0.06, 0.11, steel, 1)
+        sk.radial(0.24, 0.72, 0.17, 0.05, 4, gold, 1)
+    elif icon == 307:  # Radiant Pulse: rings of light round a star
+        sk.ring(0, 0.45, 0.43, gold, 0.06, 24)
+        sk.ring(0, 0.45, 0.30, gold, 0.045, 20, layer=1)
+        sk.radial(0, 0.45, 0.20, 0.07, 8, steel, 2)
+    elif icon == 308:  # Verdant Surge: a leaf with a burst of light
+        sk.poly([(0, 0.02), (-0.29, 0.26), (-0.31, 0.52), (0, 0.89), (0.31, 0.52), (0.29, 0.26)], green)
+        sk.line((0, 0.05), (0, 0.79), 0.04, gold)
+        sk.radial(0.26, 0.74, 0.20, 0.06, 4, gold, 2)
+        sk.radial(-0.30, 0.20, 0.11, 0.04, 4, gold, 2)
+    elif icon == 309:  # Circle of Light: a ring with healing crosses on it
+        sk.ring(0, 0.45, 0.36, gold, 0.07, 24)
+        for a in (90, 210, 330):
+            r = math.radians(a)
+            plus(math.cos(r) * 0.36, 0.45 + math.sin(r) * 0.36, 0.11, steel, 2, 0.08)
+        sk.radial(0, 0.45, 0.12, 0.05, 6, gold, 1)
+    elif icon == 310:  # Grasping Roots: roots clawing up out of the ground
+        sk.poly([(-0.46, 0.0), (0.46, 0.0), (0.40, 0.10), (-0.40, 0.10)], brown)
+        sk.arc(0.30, 0.08, 0.68, 0.57, 130, 180, brown, 1)
+        sk.arc(-0.30, 0.08, 0.68, 0.57, 0, 50, brown, 1)
+        sk.poly([(-0.05, 0.08), (0.05, 0.08), (0.04, 0.60), (0.10, 0.74), (0.0, 0.84), (-0.04, 0.62)], brown, 1)
+        sk.poly([(0.04, 0.50), (0.22, 0.58), (0.10, 0.66)], green, 2)
+        sk.poly([(-0.28, 0.30), (-0.44, 0.40), (-0.30, 0.46)], green, 2)
+        sk.poly([(0.30, 0.34), (0.44, 0.48), (0.28, 0.46)], green, 2)
+    elif icon == 311:  # Last Light: the sun setting over the hills
+        sk.arc(0, 0.28, 0.32, 0.0, 0, 180, gold, steps=16)
+        for a in (20, 55, 90, 125, 160):
+            r = math.radians(a)
+            sk.line((math.cos(r) * 0.38, 0.28 + math.sin(r) * 0.38), (math.cos(r) * 0.52, 0.28 + math.sin(r) * 0.52), 0.05, gold)
+        sk.poly([(-0.46, 0.28), (0.46, 0.28), (0.46, 0.20), (-0.46, 0.20)], red, 1)
+        plus(0, 0.44, 0.10, steel, 2, 0.07)
+    elif icon == 312:  # Dawnward: a shield with the morning sun on it
+        sk.poly([(-0.34, 0.82), (0.34, 0.82), (0.31, 0.35), (0, 0.04), (-0.31, 0.35)], gold)
+        sk.poly([(-0.25, 0.73), (0.25, 0.73), (0.22, 0.39), (0, 0.16), (-0.22, 0.39)], red, 1)
+        sk.arc(0, 0.40, 0.17, 0.0, 0, 180, gold, 2, steps=12)
+        for a in (30, 90, 150):
+            r = math.radians(a)
+            sk.line((math.cos(r) * 0.21, 0.40 + math.sin(r) * 0.21), (math.cos(r) * 0.29, 0.40 + math.sin(r) * 0.29), 0.04, gold, 2)
+    # ------------------------------------------------------------------ Warlock
+    elif icon == 400:  # Shadow Bolt: a void orb with a trail
+        sk.poly([(-0.05, 0.785), (-0.42, 0.06), (0.33, 0.375)], teal)
+        sk.poly([(0.0, 0.70), (-0.34, 0.14), (0.25, 0.42)], violet, 1)
+        sk.circle(0.14, 0.58, 0.28, night, 2)
+        sk.arc(0.14, 0.58, 0.28, 0.20, 20, 200, teal, 3)
+        sk.circle(0.20, 0.64, 0.08, violet, 3)
+    elif icon == 401:  # Summon Ember Imp: a grinning imp's head with horns
+        sk.poly([(-0.26, 0.62), (-0.40, 0.92), (-0.12, 0.70)], brown)
+        sk.poly([(0.26, 0.62), (0.40, 0.92), (0.12, 0.70)], brown)
+        sk.ellipse(0, 0.45, 0.30, 0.34, red, 1)
+        for ex in (-0.12, 0.12):
+            sk.poly([(ex - 0.08, 0.56), (ex + 0.08, 0.56), (ex, 0.48)], gold, 2)
+        sk.arc(0, 0.38, 0.17, 0.11, 200, 340, night, 2)
+    elif icon == 402:  # Soul Rot: a rotting skull dripping green
+        face(0, 0.52, steel, night, mouth=None)
+        sk.poly([(-0.12, 0.26), (0.12, 0.26), (0.10, 0.14), (-0.10, 0.14)], steel, 0)
+        sk.poly([(0, 0.40), (-0.04, 0.32), (0.04, 0.32)], night, 1)
+        for x, z in ((-0.22, 0.20), (0.20, 0.12), (0.30, 0.40)):
+            sk.drop(x, z, 0.06, green, 2)
+    elif icon == 403:  # Life Tap: blood turned into mana
+        sk.drop(-0.20, 0.30, 0.17, red)
+        sk.drop(0.22, 0.30, 0.17, blue)
+        sk.poly([(-0.06, 0.78), (0.10, 0.78), (0.10, 0.86), (0.22, 0.72), (0.10, 0.58), (0.10, 0.66), (-0.06, 0.66)], gold, 1)
+    elif icon == 404:  # Drain Life: a heart's blood pulled away by shadow
+        sk.drop(0.0, 0.60, 0.20, red)
+        for x in (-0.20, 0.0, 0.20):
+            sk.line((x, 0.38), (x * 1.3 - 0.06, 0.22), 0.045, violet, 1)
+            sk.line((x * 1.3 - 0.06, 0.22), (x * 1.6 + 0.04, 0.04), 0.045, violet, 1)
+    elif icon == 405:  # Curse of Weakness: a broken blade under a curse
+        sk.ring(0, 0.48, 0.42, violet, 0.05, 22)
+        sk.line((-0.20, 0.20), (0.02, 0.52), 0.09, steel, 1)
+        sk.line((0.08, 0.60), (0.24, 0.80), 0.09, steel, 1)
+        sk.line((-0.30, 0.28), (-0.12, 0.14), 0.05, gold, 2)
+        sk.poly([(-0.08, 0.10), (0.08, 0.10), (0, -0.02)], violet, 2)
+    elif icon == 406:  # Fear: a face frozen in a scream
+        face(0, 0.46, steel, night, mouth=night)
+        sk.line((-0.20, 0.66), (-0.04, 0.60), 0.035, night, 2)
+        sk.line((0.20, 0.66), (0.04, 0.60), 0.035, night, 2)
+    elif icon == 407:  # Health Funnel: blood poured through a funnel
+        sk.poly([(-0.34, 0.62), (0.34, 0.62), (0.07, 0.30), (0.07, 0.06), (-0.07, 0.06), (-0.07, 0.30)], gold)
+        sk.drop(0, 0.78, 0.09, red, 1)
+        sk.drop(0.18, 0.88, 0.06, red, 1)
+        plus(0.30, 0.20, 0.09, green, 2, 0.06)
+    elif icon == 408:  # Ember Brand: a flame with a burning brand mark
+        flame(0, 0.45, 1.0, red)
+        sk.line((-0.12, 0.30), (0.14, 0.58), 0.07, gold, 1)
+        sk.line((0.14, 0.30), (-0.12, 0.58), 0.07, gold, 1)
+    elif icon == 409:  # Wailing Coil: a coil of shadow round a wailing mouth
+        for k in range(18):
+            a0, a1 = math.radians(k * 40), math.radians((k + 1) * 40)
+            r0, r1 = 0.44 - k * 0.022, 0.44 - (k + 1) * 0.022
+            sk.line((math.cos(a0) * r0, 0.46 + math.sin(a0) * r0), (math.cos(a1) * r1, 0.46 + math.sin(a1) * r1), 0.05, teal if k % 2 else violet)
+        sk.ellipse(0, 0.46, 0.07, 0.10, night, 1)
+    elif icon == 410:  # Shrieking Terror: a shrieking ghost
+        sk.poly([(-0.26, 0.10), (-0.26, 0.55), (-0.18, 0.78), (0, 0.86), (0.18, 0.78), (0.26, 0.55), (0.26, 0.10),
+                 (0.14, 0.20), (0.04, 0.08), (-0.06, 0.20), (-0.16, 0.08)], steel)
+        for ex in (-0.09, 0.09):
+            sk.ellipse(ex, 0.60, 0.05, 0.07, night, 1)
+        sk.ellipse(0, 0.40, 0.06, 0.10, night, 1)
+        for r in (0.38, 0.48):
+            sk.arc(0, 0.50, r, r - 0.04, -35, 35, violet, 1)
+            sk.arc(0, 0.50, r, r - 0.04, 145, 215, violet, 1)
+    elif icon == 411:  # Ashfall: a dark cloud raining burning ash
+        for cx, cz, r in ((-0.20, 0.66, 0.18), (0.04, 0.74, 0.22), (0.26, 0.64, 0.17)):
+            sk.circle(cx, cz, r, ash)
+        sk.poly([(-0.38, 0.62), (0.43, 0.62), (0.43, 0.52), (-0.38, 0.52)], ash)
+        for x, z in ((-0.26, 0.30), (0.0, 0.18), (0.24, 0.34), (-0.10, 0.02)):
+            sk.drop(x, z, 0.06, red, 1)
+    elif icon == 412:  # Infernal Bond: a flame held in two linked rings
+        flame(0, 0.56, 0.62, red)
+        sk.ring(-0.16, 0.30, 0.17, gold, 0.06, 16, layer=1)
+        sk.ring(0.16, 0.30, 0.17, gold, 0.06, 16, layer=2)
+    elif icon == 413:  # Soulflame: green-white fire with a soul at its heart
+        flame(0, 0.45, 1.0, teal)
+        sk.drop(0.0, 0.30, 0.12, steel, 1)
+    return [mb.finish()]
+
+
+ABILITY_ICONS = (110, 111, 112, 113, 114, 115, 210, 211, 212, 213, 214, 215, 306, 307, 308, 309, 310, 311, 312,
+                 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413)
+for spell_id in ABILITY_ICONS:
+    ICONS["SpellIcon" + str(spell_id)] = (lambda spell_id=spell_id: ability_icon(spell_id), 0.0, 0.0)
 
 
 def clothing_icon(icon):

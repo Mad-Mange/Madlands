@@ -312,7 +312,36 @@ public sealed class SpellSystem
                     target.Power += Combat.LoseHealth(target, wanted, spell.Id, spell.School, now);
                 }
                 break;
+            case SpellEffectType.Interrupt:
+                if (target.Casting is { } cast)
+                {
+                    uint interrupted = cast.Spell.Id;
+                    Interrupt(target, CastResult.Interrupted, now);
+                    if (effect.LockoutMs > 0) LockOut(target, interrupted, effect.LockoutMs, now);
+                }
+                // An interrupt is an attack even when there was nothing to stop.
+                if (caster != target && _map.CanAttack(caster, target))
+                {
+                    Combat.EnterCombat(caster, target, now);
+                    if (target is Creature creature) Combat.AddThreat(creature, caster, 1f, now);
+                }
+                break;
+            case SpellEffectType.Dispel:
+                _map.Auras.Dispel(target, effect.Count, now);
+                break;
         }
+    }
+
+    /// <summary>Keeps a unit from casting one spell for a while (an interrupt's lockout); a longer cooldown stays.</summary>
+    private void LockOut(Unit unit, uint spellId, int durationMs, long now)
+    {
+        long until = now + durationMs;
+        if (unit.Cooldowns.TryGetValue(spellId, out long ready) && ready >= until) return;
+        unit.Cooldowns[spellId] = until;
+        if (unit is not Player player) return;
+        _cooldownMsg.SpellId = spellId;
+        _cooldownMsg.DurationMs = durationMs;
+        _map.Send(player, _cooldownMsg);
     }
 
     private void CollectTargets(Unit caster, SpellDefinition spell, SpellEffectDefinition effect, Unit? primary)

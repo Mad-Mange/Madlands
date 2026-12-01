@@ -42,10 +42,13 @@ internal sealed class WarlockSession : IDisposable
     public List<string> Chat { get; } = new();
     public int Xp;
 
-    public static async Task<(TestRealm Realm, WarlockSession Session)> StartAsync(params SpawnDefinition[] spawns)
+    public static Task<(TestRealm Realm, WarlockSession Session)> StartAsync(params SpawnDefinition[] spawns) => StartAsClassAsync(Warlock, spawns);
+
+    /// <summary>The same session for a character of any class (the class abilities' tests).</summary>
+    public static async Task<(TestRealm Realm, WarlockSession Session)> StartAsClassAsync(byte classId, params SpawnDefinition[] spawns)
     {
         var realm = await TestRealm.StartAsync(content: TestRealm.CombatContent(spawns), gmAll: true);
-        var (account, character) = await realm.NewPlayerAsync("voidweaver", "Morwen", Warlock);
+        var (account, character) = await realm.NewPlayerAsync("voidweaver", "Morwen", classId);
         var session = new WarlockSession(realm, realm.Enter(account, character));
         session.Pump(() => session.Client.State == ClientState.InWorld && session.Client.KnownSpells.Count > 0);
         return (realm, session);
