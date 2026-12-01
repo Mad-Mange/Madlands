@@ -370,10 +370,37 @@ public class ContentLoaderTests
     public void Rotwood_quests_carry_a_character_from_level_10_to_20()
     {
         var db = ContentLoader.Load(ContentPaths.FindContentRoot(AppContext.BaseDirectory)!);
-        var onMap = db.Maps[2].Spawns.Select(s => s.Creature).ToHashSet();
-        var quests = db.Quests.Values.Where(q => onMap.Contains(q.Ender)).ToList();
+        double xp = ZoneQuestXp(db, 2, "rotwood_marsh", out var quests);
+        int needed = Enumerable.Range(10, 10).Sum(level => db.Levels.XpToNext(level));
+        Assert.True(xp >= needed * 0.8, $"Rotwood's quests give {xp:F0} of the {needed} experience from level 10 to 20");
+        for (int level = 10; level <= 20; level++) Assert.True(quests.Any(q => q.Level == level), $"no Rotwood quest for level {level}");
+    }
+
+    /// <summary>
+    /// The Amberfall Highlands carry a character from 20 to the cap at 30 (docs/zones/amberfall.md) the same way: four fifths
+    /// of the experience from the quests and what their objectives need, and quests for every level from 20 to 30.
+    /// </summary>
+    [Fact]
+    public void Amberfall_quests_carry_a_character_from_level_20_to_30()
+    {
+        var db = ContentLoader.Load(ContentPaths.FindContentRoot(AppContext.BaseDirectory)!);
+        Assert.Equal(30, db.Levels.MaxLevel);
+        double xp = ZoneQuestXp(db, 3, "amberfall_highlands", out var quests);
+        int needed = Enumerable.Range(20, 10).Sum(level => db.Levels.XpToNext(level));
+        Assert.True(xp >= needed * 0.8, $"Amberfall's quests give {xp:F0} of the {needed} experience from level 20 to 30");
+        for (int level = 20; level <= 30; level++) Assert.True(quests.Any(q => q.Level == level), $"no Amberfall quest for level {level}");
+    }
+
+    /// <summary>
+    /// The experience a zone's quests give (those turned in on its map), with the creatures their kill objectives need and
+    /// those killed until a collect objective's drops are in (gathered items give nothing), and the zone's discovery.
+    /// </summary>
+    private static double ZoneQuestXp(ContentDatabase db, int mapId, string biome, out List<QuestDefinition> quests)
+    {
+        var onMap = db.Maps[(ushort)mapId].Spawns.Select(s => s.Creature).ToHashSet();
+        quests = db.Quests.Values.Where(q => onMap.Contains(q.Ender)).ToList();
         static double KillXp(int playerLevel, CreatureDefinition c) => Experience.ForKill(playerLevel, (c.MinLevel + c.MaxLevel) / 2, c.Xp);
-        double xp = db.FindBiome("rotwood_marsh")!.DiscoveryXp;
+        double xp = db.FindBiome(biome)!.DiscoveryXp;
         foreach (var quest in quests)
         {
             xp += quest.Rewards.Xp;
@@ -381,7 +408,6 @@ public class ContentLoaderTests
             {
                 if (objective.Type == ObjectiveType.Kill) xp += objective.Count * KillXp(quest.Level, db.Creatures[objective.Creature]);
                 if (objective.Type != ObjectiveType.Collect) continue;
-                // A dropped item: its creature killed until enough have dropped (gathered ones give nothing).
                 var dropper = db.Creatures.Values.FirstOrDefault(c => onMap.Contains(c.Id) && db.LootTables.TryGetValue(c.Loot, out var t)
                                                                       && t.Items.Any(i => i.Item == objective.Item));
                 if (dropper is null) continue;
@@ -389,9 +415,7 @@ public class ContentLoaderTests
                 xp += objective.Count / chance * KillXp(quest.Level, dropper);
             }
         }
-        int needed = Enumerable.Range(10, 10).Sum(level => db.Levels.XpToNext(level));
-        Assert.True(xp >= needed * 0.8, $"Rotwood's quests give {xp:F0} of the {needed} experience from level 10 to 20");
-        for (int level = 10; level <= 20; level++) Assert.True(quests.Any(q => q.Level == level), $"no Rotwood quest for level {level}");
+        return xp;
     }
 
     [Fact]

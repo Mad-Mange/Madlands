@@ -144,7 +144,7 @@ public class NavigationTests
         _output.WriteLine($"Map 2: {nav.TileCount} tiles, {nav.PolyCount} polys, {map.Collision.TriangleCount} obstacle triangles");
         var query = nav.CreateQuery();
         Vec3 At(float x, float z) => new(x, map.HeightMap.GetHeight(x, z), z);
-        var arrival = content.Biomes.SelectMany(b => b.Links).Single(l => l.ToMap == 2);
+        var arrival = content.Biomes.SelectMany(b => b.Links).Single(l => l.Map == 1 && l.ToMap == 2);
         Assert.True(query.TryGetNearest(At(arrival.ToX, arrival.ToZ), out var start));
         var corners = new List<Vec3>();
         foreach (var (name, x, z, detour) in new[]
@@ -180,6 +180,58 @@ public class NavigationTests
             Assert.True(map.HeightMap.GetHeight(spawn.X, spawn.Z) > waterLevel - 0.55f, $"{creature.Name} at ({spawn.X}, {spawn.Z}) stands in deep water");
         }
         float dx = arrival.ToX - -358f, dz = arrival.ToZ - -20f;
+        Assert.True(MathF.Sqrt(dx * dx + dz * dz) > 9f, "the arrival is inside the way back");
+    }
+
+    /// <summary>
+    /// The Amberfall Highlands (map 3, docs/zones/amberfall.md, AmberfallBuilder): from where travellers arrive through the
+    /// Rainshadow Gap, roads reach Coppergate through its gates, the Amber Woods and Old Rustbristle's wallow, Copperdeep's
+    /// upper works, the Broodmother's gallery mouth, the deep gate and the bottom of the deep pit where Kragg stands, the hill
+    /// forts of Amberwatch and Splitrock up their slopes, the Slate Crags and the Colossus's shelf, and the East Pass. No foe
+    /// stands in Coppergate or Amberwatch, and the arrival is clear of the travel link back.
+    /// </summary>
+    [Fact]
+    public void Amberfall_can_be_walked_from_the_rainshadow_gap_to_every_place()
+    {
+        var root = ContentPaths.FindContentRoot(AppContext.BaseDirectory)!;
+        var content = ContentLoader.Load(root);
+        var map = content.Maps[3];
+        var nav = NavMesh.Build(map.HeightMap, map.Collision);
+        _output.WriteLine($"Map 3: {nav.TileCount} tiles, {nav.PolyCount} polys, {map.Collision.TriangleCount} obstacle triangles");
+        var query = nav.CreateQuery();
+        Vec3 At(float x, float z) => new(x, map.HeightMap.GetHeight(x, z), z);
+        var arrival = content.Biomes.SelectMany(b => b.Links).Single(l => l.ToMap == 3);
+        Assert.True(query.TryGetNearest(At(arrival.ToX, arrival.ToZ), out var start));
+        var corners = new List<Vec3>();
+        foreach (var (name, x, z, detour) in new[]
+                 {
+                     ("Coppergate", -120f, -30f, 1.4f), ("the Amber Woods", -40f, 150f, 1.6f), ("Old Rustbristle's wallow", -95f, 225f, 1.6f),
+                     ("Copperdeep's upper works", -215f, -165f, 1.6f), ("the gallery mouth", -244f, -186f, 1.7f), ("the deep gate", -235f, -215f, 1.6f),
+                     ("the bottom of the deep pit", -262f, -280f, 1.8f), ("the Amber Tarn's shore", 0f, 40f, 1.6f), ("Amberwatch", 130f, 190f, 1.7f),
+                     ("Splitrock Hold", 235f, -60f, 1.6f), ("Grukka's gate", 245f, -40f, 1.6f), ("the Slate Crags", 60f, -230f, 1.6f),
+                     ("the Colossus's shelf", 70f, -275f, 1.7f), ("the East Pass", 350f, -150f, 1.5f),
+                 })
+        {
+            Assert.True(query.TryGetNearest(At(x, z), out var target), $"no navmesh at {name}");
+            Assert.True(PathResult.Complete == query.FindPath(start, target, corners), $"no path from the Rainshadow Gap to {name}");
+            float length = 0f;
+            var from = start;
+            foreach (var corner in corners)
+            {
+                length += Vec3.HorizontalDistance(from, corner);
+                from = corner;
+            }
+            Assert.True(length < Vec3.HorizontalDistance(start, target) * detour + 25f, $"the way to {name} goes round ({length:F0} m)");
+        }
+
+        foreach (var spawn in map.Spawns)
+        {
+            var creature = content.Creatures[spawn.Creature];
+            if (creature.Faction == 1) continue; // people
+            Assert.True(Vec3.HorizontalDistance(new Vec3(spawn.X, 0, spawn.Z), new Vec3(-120, 0, -30)) > 55f, $"{creature.Name} stands in Coppergate");
+            Assert.True(Vec3.HorizontalDistance(new Vec3(spawn.X, 0, spawn.Z), new Vec3(130, 0, 190)) > 45f, $"{creature.Name} stands in Amberwatch");
+        }
+        float dx = arrival.ToX - -360f, dz = arrival.ToZ - 40f;
         Assert.True(MathF.Sqrt(dx * dx + dz * dz) > 9f, "the arrival is inside the way back");
     }
 }

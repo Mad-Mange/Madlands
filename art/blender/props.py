@@ -939,8 +939,93 @@ def ruin_wall():
     return mb.finish()
 
 
+def copper_vein():
+    """
+    A slate boulder split by veins of copper ore (Amberfall's mine): bright metal in the cracks, green verdigris
+    where it weathers on top, a few nuggets glinting at its foot.
+    """
+    rng = random.Random(53)
+    m = mats()
+    copper = lp.material("CopperOre", "#c8743a", metallic=0.6, roughness=0.45)
+    bright = lp.material("CopperBright", "#f0a25a", metallic=0.7, roughness=0.35)
+    verdigris = lp.material("Verdigris", "#5aa58a")
+    slate = lp.material("Slate", "#5e6168")
+    slate_light = lp.material("SlateLight", "#7d8088")
+    mb = lp.MeshBuilder("CopperVein")
+    heap = sc.union(sc.ellipsoid((0.0, 0.0, 0.3), (1.0, 0.8, 0.85)), sc.ellipsoid((0.55, 0.25, 0.05), (0.6, 0.55, 0.5)), k=0.3)
+    rock = _above(sc.lumpy(heap, 0.1, 0.7, 53), -0.3)
+    star = sc.Star(rock, (0.0, 0.0, 0.35), limit=2.5)
+    sc.star_mesh(mb, star, slate, None, lp.res(14, 7), lp.res(22, 9), smooth=False,
+                 material_at=lambda c: slate_light if star.normal(c).z > 0.85 else None)
+    for k in range(5):
+        t = 2 * math.pi * k / 5 + rng.uniform(-0.4, 0.4)
+        theta = rng.uniform(0.3, 0.6)
+        dirs = []
+        while theta < 1.6:
+            dirs.append(sc.direction(theta, t))
+            theta += 0.17
+            t += rng.uniform(-0.25, 0.25)
+        pts = star.points(dirs, -0.01)
+        mb.tube(list(zip(pts, [0.07 * (1.0 - 0.4 * i / len(pts)) for i in range(len(pts))])), copper, sides=lp.res(4, 3))
+        top = pts[0]
+        mb.sphere((top[0], top[1], top[2] + 0.02), 0.07, verdigris, segments=6, rings=4)
+    for _ in range(5):
+        a = rng.uniform(0, 2 * math.pi)
+        d = rng.uniform(0.9, 1.2)
+        mb.hull([(math.cos(a) * d + rng.uniform(-0.08, 0.08), math.sin(a) * d + rng.uniform(-0.08, 0.08), rng.uniform(0.0, 0.12))
+                 for _ in range(6)], bright)
+    return mb.finish()
+
+
+def mine_entrance():
+    """
+    The mouth of a mine dug into a cliff: a timber frame of two posts under a heavy lintel with knee braces, planks
+    over the dark tunnel, a lantern, a cart rail running out of it. Set against a cliff face (its back, +Y, goes in).
+    """
+    m = mats()
+    mb = lp.MeshBuilder("MineEntrance")
+    dark = lp.material("TunnelDark", "#141010")
+    iron = lp.material("RailIron", "#4a4a4e")
+    # The tunnel: a dark box going back into the rock.
+    mb.box((0, 1.6, 1.6), (3.2, 3.2, 3.4), dark)
+    for x in (-1.85, 1.85):
+        mb.box((x, 0, 1.8), (0.42, 0.42, 3.8), m["Wood"])
+        mb.box((x, 0.3, 0.0), (0.55, 0.55, 0.25), m["StoneDark"])
+    mb.box((0, 0, 3.85), (4.6, 0.5, 0.48), m["WoodDark"])
+    mb.box((0, 0.1, 4.25), (4.0, 0.35, 0.3), m["Wood"])
+    for x in (-1.3, 1.3):
+        mb.tube([((x * 1.38, -0.05, 3.0), 0.09), ((x * 0.85, -0.05, 3.62), 0.09)], m["WoodDark"], sides=5)
+    for k in range(7):
+        mb.box((-1.8 + k * 0.6, 0.05, 4.55), (0.55, 0.45, 0.12), m["Plank"])
+    # Rails and sleepers out of the tunnel.
+    for x in (-0.5, 0.5):
+        mb.box((x, -1.4, 0.06), (0.08, 6.0, 0.08), iron)
+    for k in range(8):
+        mb.box((0, -4.0 + k * 0.75, 0.02), (1.4, 0.22, 0.08), m["WoodDark"])
+    mb.frustum((1.85, -0.35, 3.0), (1.85, -0.35, 3.45), 0.14, 0.12, m["LanternGlow"], sides=6)
+    return mb.finish()
+
+
+def ore_cart():
+    """A mine cart of riveted planks heaped with copper ore, on four iron wheels."""
+    m = mats()
+    mb = lp.MeshBuilder("OreCart")
+    iron = lp.material("RailIron", "#4a4a4e")
+    copper = lp.material("CopperOre", "#c8743a", metallic=0.6, roughness=0.45)
+    mb.box((0, 0, 0.75), (1.0, 1.5, 0.75), m["WoodDark"], top=(1.15, 1.1))
+    mb.box((0, 0, 1.05), (1.12, 1.62, 0.08), iron)
+    for x in (-0.48, 0.48):
+        for y in (-0.5, 0.5):
+            mb.frustum((x - 0.05, y, 0.3), (x + 0.05, y, 0.3), 0.26, 0.26, iron, sides=8)
+    rng = random.Random(7)
+    pts = [(rng.uniform(-0.45, 0.45), rng.uniform(-0.7, 0.7), 1.05 + rng.uniform(0.0, 0.35)) for _ in range(14)]
+    mb.hull(pts + [(-0.5, -0.75, 1.0), (0.5, -0.75, 1.0), (-0.5, 0.75, 1.0), (0.5, 0.75, 1.0)], copper)
+    return mb.finish()
+
+
 PROPS = {
     "CrystalCluster": crystal_cluster, "RotshardCluster": rotshard_cluster,
+    "CopperVein": copper_vein, "MineEntrance": mine_entrance, "OreCart": ore_cart,
     "Palisade": palisade, "Gate": gate,
     "Tent": tent, "Signpost": signpost, "Waystone": waystone, "Fence": fence,
     "Crate": crate, "Barrel": barrel, "Chest": chest, "Strongbox": strongbox, "Sacks": sacks, "Campfire": campfire, "BannerPole": banner_pole,

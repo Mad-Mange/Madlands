@@ -243,7 +243,10 @@ Every phase ends in something playable and tested. Architectural decisions are i
 - [x] Class abilities to level 20 (2026-12-01, [classes.md](classes.md)): a new ability at every even level for all four
   classes (25 new, each with an icon, and icons for the Warlock's first eight), the spell effects `interrupt` (with a
   lockout) and `dispel`, fears around the caster
-- [ ] Rotwood to an AICritic PASS (now IMPROVE 6-6.5 with every step passing), then Amberfall Highlands
+- [x] The Amberfall Highlands, levels 20-30 (2026-12-01, [zones/amberfall.md](zones/amberfall.md)): the cap raised to 30,
+  map 3 with Coppergate, Copperdeep's mine and deep pit, the Amber Woods and Tarn, Amberwatch and Splitrock Hold and the
+  Slate Crags; 26 quests, 13 kinds of foe with three named, an elite and Kragg the Breaker; gear for 20-30, greater potions
+- [ ] Rotwood and Amberfall to an AICritic PASS (Rotwood: IMPROVE 5.55 in AI mode, fixes in, 2026-12-01)
 - [ ] Replace the other NPC models with Tripo models, one at a time
 - [ ] First deployment to a VPS and playtests with friends (prepared: [deployment.md](deployment.md), Caddy for TLS,
   SIGTERM saves everyone, production database password)

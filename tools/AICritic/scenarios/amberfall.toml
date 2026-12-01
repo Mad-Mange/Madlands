@@ -1,0 +1,118 @@
+# The Amberfall Highlands (docs/zones/amberfall.md), levels 20-30: Coppergate, the Korrin mining town, its first quests,
+# the mine road down to Copperdeep's upper works and its crawlers, and a look down into the deep pit where Kragg waits.
+name = "amberfall"
+description = "Take the first quests in Coppergate, walk the mine road to Copperdeep's upper works, fight a copperback crawler and look down into the deep pit."
+goal = """Play a level 21 Warrior in Coppergate, the Korrin mining town of the Amberfall Highlands (golden meadows, amber
+woods, slate crags). Talk to Foreman Hadda Brask and take her quest (quest do=accept), then Smith Dagna Copperhand's. Walk
+out of the town's south gate and down the mine road to Copperdeep's upper works, a terraced open pit; fight a Copperback
+Crawler (a copper-backed spider; its bite eats into armor) and loot it. Look at your quest log. Then go to the deep gate
+and look down the ramp into the deep pit, where stone golems and armored orcs stand round a broken seal (a boss for a
+group waits at the bottom: do not go down). Judge whether the highlands read as their own place after the marsh (warm
+light, autumn colors, crags), whether Coppergate reads as a safe mining town with people to talk to, whether the road and
+the mine are easy to find, whether the crawler fight is readable, whether the quest progress shows, and whether the deep
+pit looks dangerous. The beasts, crawlers, orcs and stone creatures reuse older models with new colors."""
+class = "warrior"
+# Arriving from Rotwood Marsh at 20, dressed in what its last act gave: the Abbey Champion's Blade and the Heart's shield,
+# the drowned knights' helm and gauntlets, Blackwater's boots, the marsh's legs and the troll-hide chest.
+setup = [".level 21", ".additem 1366", ".additem 1364", ".additem 1353", ".additem 1354", ".additem 1350", ".additem 1357", ".additem 1335"]
+start = "coppergate"
+max_actions = 34
+
+[[setup_actions]]
+action = "equip"
+name = "Abbey Champion's Blade"
+[[setup_actions]]
+action = "equip"
+name = "Blackwater Heartguard"
+[[setup_actions]]
+action = "equip"
+name = "Drowned Knight's Helm"
+[[setup_actions]]
+action = "equip"
+name = "Oathkeeper's Gauntlets"
+[[setup_actions]]
+action = "equip"
+name = "Blackwater Sabatons"
+[[setup_actions]]
+action = "equip"
+name = "Fenstrider Leggings"
+[[setup_actions]]
+action = "equip"
+name = "Ironjaw-Scale Hauberk"
+
+# Hadda by the foreman's hall west of the fire, Dagna at the smithy east of it.
+[[script]]
+action = "walk_to"
+x = -131
+z = -36
+[[script]]
+action = "interact"
+name = "Foreman Hadda Brask"
+[[script]]
+action = "quest"
+do = "accept"
+[[script]]
+action = "close_windows"
+[[script]]
+action = "walk_to"
+x = -106
+z = -40
+[[script]]
+action = "interact"
+name = "Smith Dagna Copperhand"
+[[script]]
+action = "quest"
+do = "accept"
+[[script]]
+action = "close_windows"
+# Out through the south gate's middle and down the mine road.
+[[script]]
+action = "walk_to"
+x = -120
+z = -64
+[[script]]
+action = "walk_to"
+x = -121
+z = -82
+[[script]]
+action = "walk_to"
+x = -150
+z = -110
+seconds = 20
+[[script]]
+action = "walk_to"
+x = -185
+z = -145
+seconds = 20
+[[script]]
+action = "walk_to"
+x = -198
+z = -152
+[[script]]
+action = "target"
+name = "Copperback Crawler"
+[[script]]
+action = "attack"
+seconds = 18
+[[script]]
+action = "loot"
+[[script]]
+action = "wait"
+seconds = 8
+[[script]]
+action = "open_window"
+window = "questlog"
+[[script]]
+action = "close_windows"
+[[script]]
+action = "goto"
+location = "deep_gate"
+[[script]]
+action = "face"
+yaw = 200
+[[script]]
+action = "camera"
+pitch = 28
+distance = 16
+[[script]]
+action = "screenshot"

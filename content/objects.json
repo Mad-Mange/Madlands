@@ -9,6 +9,9 @@
     { "id": 3, "name": "Bandit Strongbox", "displayId": 3, "loot": 18, "respawnSeconds": 600 },
     { "id": 4, "name": "Mossy Chest", "displayId": 2, "loot": 27, "respawnSeconds": 360 },
     { "id": 5, "name": "Rotshard Growth", "displayId": 4, "item": 3016, "minCount": 1, "maxCount": 1, "respawnSeconds": 40, "questOnly": true },
-    { "id": 6, "name": "Sunken Strongbox", "displayId": 3, "loot": 37, "respawnSeconds": 420 }
+    { "id": 6, "name": "Sunken Strongbox", "displayId": 3, "loot": 37, "respawnSeconds": 420 },
+    { "id": 7, "name": "Copper Vein", "displayId": 5, "item": 3020, "minCount": 1, "maxCount": 2, "respawnSeconds": 45, "questOnly": true },
+    { "id": 8, "name": "Broken Seal-Stone", "displayId": 6, "item": 3025, "minCount": 1, "maxCount": 1, "respawnSeconds": 40, "questOnly": true },
+    { "id": 9, "name": "Highland Strongbox", "displayId": 3, "loot": 51, "respawnSeconds": 420 }
   ]
 }

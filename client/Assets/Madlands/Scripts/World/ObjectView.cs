@@ -29,6 +29,9 @@ namespace Madlands.Client
             { 3, new Display { Model = "Strongbox", Shape = new DisplayShape { Radius = 0.7f, Height = 0.7f }, Chest = true, Scale = 1.25f } },
             // The green crystal growing round the Gorging Pit in Rotwood Marsh: a small cluster, knee high.
             { 4, new Display { Model = "RotshardCluster", Shape = new DisplayShape { Radius = 0.5f, Height = 0.8f }, Scale = 0.45f } },
+            // Amberfall: copper veins in the mine's walls, the broken Old Seal's stones.
+            { 5, new Display { Model = "CopperVein", Shape = new DisplayShape { Radius = 0.7f, Height = 0.8f }, Scale = 0.6f } },
+            { 6, new Display { Model = "RuinPillar", Shape = new DisplayShape { Radius = 0.5f, Height = 1.1f }, Scale = 0.3f } },
         };
 
         /// <summary>How far an open lid swings back, and how fast (degrees per second).</summary>

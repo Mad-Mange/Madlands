@@ -105,15 +105,25 @@ def _leaves(m, middle, depth):
 
 # ---------------------------------------------------------------- trees
 
-def tree_oak(seed):
+# Autumn crowns for the Amberfall Highlands' woods: (name, leaves, shaded, sunlit).
+AMBER_LEAVES = ("Amber", "#c8822c", "#94531f", "#e9b14a")
+COPPER_LEAVES = ("Copper", "#b5582a", "#7e3519", "#dc843c")
+
+
+def tree_oak(seed, leaves=None):
     """
     A broad oak: a trunk flaring into roots that grip the ground, forking into heavy limbs that reach up into
-    a crown of swelling, billowing lobes, sunlit on top and shaded underneath.
+    a crown of swelling, billowing lobes, sunlit on top and shaded underneath. `leaves` colors the crown
+    (AMBER_LEAVES, COPPER_LEAVES) instead of summer green.
     """
     def build():
         rng = random.Random(seed)
         m = mats()
-        mb = lp.MeshBuilder("TreeOak%d" % seed)
+        if leaves:
+            name, mid, dark, light = leaves
+            m = dict(m, Leaves=lp.material("Leaves" + name, mid), LeavesDark=lp.material("Leaves" + name + "Dark", dark),
+                     LeavesLight=lp.material("Leaves" + name + "Light", light))
+        mb = lp.MeshBuilder(("Tree" + leaves[0] + "%d" if leaves else "TreeOak%d") % seed)
         h = rng.uniform(3.0, 3.5)
         lean = (rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3))
         trunk = [Vector((lean[0] * t * t, lean[1] * t * t, -0.35 + (h + 0.35) * t)) for t in (0.0, 0.35, 0.7, 1.0)]
@@ -556,5 +566,6 @@ PROPS = {
     "TreeDead": tree_dead, "Bush1": bush(1), "Bush2": bush(2),
     "Rock1": rock(1, 1.0, 220), "Rock2": rock(2, 1.4, 260, leaning=True), "Boulder": rock(3, 3.2, 460),
     "TreeMarsh1": tree_marsh(1), "TreeMarsh2": tree_marsh(2),
+    "TreeAmber1": tree_oak(3, AMBER_LEAVES), "TreeAmber2": tree_oak(4, COPPER_LEAVES),
     "Reeds": reeds, "Mushrooms": mushrooms, "GlowcapMushrooms": lambda: mushrooms(glow=True), "Log": log, "Stump": stump,
 }

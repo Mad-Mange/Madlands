@@ -159,6 +159,8 @@ MonoBehaviour:
     Prefab: {fileID: 919132149155446097, guid: 929c1c7bace24e343b1064756d34d42e, type: 3}
   - Name: Cliff2Natural
     Prefab: {fileID: 919132149155446097, guid: 54f5fd024976d8245b8d723659fd1f6f, type: 3}
+  - Name: CopperVein
+    Prefab: {fileID: 919132149155446097, guid: c8b42bfe656631542895063bc8d05cbe, type: 3}
   - Name: Cottage
     Prefab: {fileID: 919132149155446097, guid: c75c18fa992194b45ad546da300ae4c9, type: 3}
   - Name: Crate
@@ -185,8 +187,12 @@ MonoBehaviour:
     Prefab: {fileID: 919132149155446097, guid: 83ebe40b6d590a64886aaa0e74b7d791, type: 3}
   - Name: MarketStall
     Prefab: {fileID: 919132149155446097, guid: 1ad0b973813d82e41bc7ff263e3f7c8a, type: 3}
+  - Name: MineEntrance
+    Prefab: {fileID: 919132149155446097, guid: 3d29d5882c2783d43b25452d9ab4aa91, type: 3}
   - Name: Mushrooms
     Prefab: {fileID: 919132149155446097, guid: 3f0209c763b29ca458e8cdcb9a1e1179, type: 3}
+  - Name: OreCart
+    Prefab: {fileID: 919132149155446097, guid: b5a78e6063e30874994710c82d8eec59, type: 3}
   - Name: Outcrop1
     Prefab: {fileID: 919132149155446097, guid: 0f2eb432d327e3a49a8aba94e434f140, type: 3}
   - Name: Outcrop1Natural
@@ -227,6 +233,10 @@ MonoBehaviour:
     Prefab: {fileID: 919132149155446097, guid: a8a50c94f8a4ecd4e88c3a8159daf2de, type: 3}
   - Name: Tent
     Prefab: {fileID: 919132149155446097, guid: 3f35d4fa587fa2740a340eb0b60d05b2, type: 3}
+  - Name: TreeAmber1
+    Prefab: {fileID: 919132149155446097, guid: 6e49157a23b4ea84394fe5147f718560, type: 3}
+  - Name: TreeAmber2
+    Prefab: {fileID: 919132149155446097, guid: 13b0059d9e1f68541a338151f00e4b76, type: 3}
   - Name: TreeDead
     Prefab: {fileID: 919132149155446097, guid: cf62132252d140141b4ece799d17f8b0, type: 3}
   - Name: TreeMarsh1
@@ -606,6 +616,16 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: 6c09051997dff8541be06a88c7b482f6, type: 3}
   - Name: ItemIcon1365
     Texture: {fileID: 2800000, guid: 393c39e425394ff44b6ff18d6155d5f6, type: 3}
+  - Name: ItemIcon1380
+    Texture: {fileID: 2800000, guid: c8aaaba1ea49bf143a263102df706ffa, type: 3}
+  - Name: ItemIcon1393
+    Texture: {fileID: 2800000, guid: 6516889ddace1b04dbcead8b07611e83, type: 3}
+  - Name: ItemIcon1395
+    Texture: {fileID: 2800000, guid: 42d80d6bfb21baa498688022f59059a6, type: 3}
+  - Name: ItemIcon1406
+    Texture: {fileID: 2800000, guid: c60d833cd6c485349a9241cefee8caa0, type: 3}
+  - Name: ItemIcon1407
+    Texture: {fileID: 2800000, guid: 65d9dee5efa51894686c57c04402ce62, type: 3}
   - Name: ItemIcon2002
     Texture: {fileID: 2800000, guid: b0892794dfc53384fa09023ecab66b04, type: 3}
   - Name: ItemIcon2004
@@ -628,6 +648,20 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: 61221945a9dc93540ab9ced14ff775c7, type: 3}
   - Name: ItemIcon3009
     Texture: {fileID: 2800000, guid: f8f02c9e85d99084b98b15f8e80314b8, type: 3}
+  - Name: ItemIcon3019
+    Texture: {fileID: 2800000, guid: 6c40c68614bd74243b8dfef5382605a7, type: 3}
+  - Name: ItemIcon3020
+    Texture: {fileID: 2800000, guid: 6d05ff92c3209364581312ab8ab15ef0, type: 3}
+  - Name: ItemIcon3021
+    Texture: {fileID: 2800000, guid: 09068cb885430eb42b60e879ee58d080, type: 3}
+  - Name: ItemIcon3022
+    Texture: {fileID: 2800000, guid: b709d1e26071cda4a9e085b6b672eb50, type: 3}
+  - Name: ItemIcon3023
+    Texture: {fileID: 2800000, guid: 186f080f8ba278549958f5f8203407b8, type: 3}
+  - Name: ItemIcon3024
+    Texture: {fileID: 2800000, guid: cf014142b1afacd45bfd25e5d60d9057, type: 3}
+  - Name: ItemIcon3025
+    Texture: {fileID: 2800000, guid: b6b6ca1a4470b7248be1d33a4c9d07ea, type: 3}
   - Name: ItemIcon4001
     Texture: {fileID: 2800000, guid: bc413e301f1f4b24fb6d59a36aac721a, type: 3}
   - Name: ItemIcon4002
@@ -694,6 +728,16 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: 158d883238a866244ab0343d83392e21, type: 3}
   - Name: SpellIcon115
     Texture: {fileID: 2800000, guid: f8a5cc882142398419f2d46425b45990, type: 3}
+  - Name: SpellIcon116
+    Texture: {fileID: 2800000, guid: 09f9f89d6f0979c4086cb111e76795d4, type: 3}
+  - Name: SpellIcon117
+    Texture: {fileID: 2800000, guid: 7be1850565392a949be6153c7cd19934, type: 3}
+  - Name: SpellIcon118
+    Texture: {fileID: 2800000, guid: b63eaa447caf2c7448bc196a219c4615, type: 3}
+  - Name: SpellIcon119
+    Texture: {fileID: 2800000, guid: f6382a62d7513864e9a20f43bbeb6eb7, type: 3}
+  - Name: SpellIcon120
+    Texture: {fileID: 2800000, guid: bd0aec6b313810b4f9266c3d6667587f, type: 3}
   - Name: SpellIcon200
     Texture: {fileID: 2800000, guid: b682b483903b4c746bcf695d0805e6c8, type: 3}
   - Name: SpellIcon201
@@ -718,6 +762,16 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: 3f2f94258a5012a42b9fa47219461469, type: 3}
   - Name: SpellIcon215
     Texture: {fileID: 2800000, guid: 8e7ae0ca23c12314ba626bb7580c9ff0, type: 3}
+  - Name: SpellIcon216
+    Texture: {fileID: 2800000, guid: 187a8162bb677e347ab69984e995b8fc, type: 3}
+  - Name: SpellIcon217
+    Texture: {fileID: 2800000, guid: 9d5d6fb087b11c9438e0070e7c6578a8, type: 3}
+  - Name: SpellIcon218
+    Texture: {fileID: 2800000, guid: 480fa32a0e833c24da99a81dcff72bb9, type: 3}
+  - Name: SpellIcon219
+    Texture: {fileID: 2800000, guid: e7b6818e59ab6574c903fc5ce25d4af4, type: 3}
+  - Name: SpellIcon220
+    Texture: {fileID: 2800000, guid: 4dfd8a14cd955864f99348abedfe02fb, type: 3}
   - Name: SpellIcon300
     Texture: {fileID: 2800000, guid: 83366b36feb088247a6bce8bed425e72, type: 3}
   - Name: SpellIcon301
@@ -744,6 +798,16 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: 917a7feb05e5b68478a80dc3d167f2f0, type: 3}
   - Name: SpellIcon312
     Texture: {fileID: 2800000, guid: d1eceb7899ba670488b205b39e114618, type: 3}
+  - Name: SpellIcon313
+    Texture: {fileID: 2800000, guid: 61a27e55454b1d540a143f2f769a31f0, type: 3}
+  - Name: SpellIcon314
+    Texture: {fileID: 2800000, guid: b1c0e8f5689363241b9deae0749298bb, type: 3}
+  - Name: SpellIcon315
+    Texture: {fileID: 2800000, guid: b91f4314d695df34380d19b760fd8f61, type: 3}
+  - Name: SpellIcon316
+    Texture: {fileID: 2800000, guid: 5ea5265c754ee66488bf4c691a123453, type: 3}
+  - Name: SpellIcon317
+    Texture: {fileID: 2800000, guid: c507210747b87ba4dba611c4027eb41a, type: 3}
   - Name: SpellIcon400
     Texture: {fileID: 2800000, guid: c57215ac371641641adfe5dc4aa2b822, type: 3}
   - Name: SpellIcon401
@@ -772,3 +836,13 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: 5dc305e215f2b6a468e012eda624a329, type: 3}
   - Name: SpellIcon413
     Texture: {fileID: 2800000, guid: c7374f5a3acb3d24f8ec4d4a00b8d30d, type: 3}
+  - Name: SpellIcon414
+    Texture: {fileID: 2800000, guid: 7c080be4eb06b844fa7be43cb3abeefe, type: 3}
+  - Name: SpellIcon415
+    Texture: {fileID: 2800000, guid: 8109c420aa8b9724b931f858c055062c, type: 3}
+  - Name: SpellIcon416
+    Texture: {fileID: 2800000, guid: 9dc80518bb7cde74696d2a0a152790ce, type: 3}
+  - Name: SpellIcon417
+    Texture: {fileID: 2800000, guid: 8c01390a1faa62143bf629077f413264, type: 3}
+  - Name: SpellIcon418
+    Texture: {fileID: 2800000, guid: b190c30dda78fd64e8cf0cfb6ca70727, type: 3}

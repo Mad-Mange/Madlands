@@ -82,10 +82,7 @@ action = "target"
 name = "Mudgut Troll"
 [[script]]
 action = "attack"
-seconds = 12
-[[script]]
-action = "attack"
-seconds = 8
+seconds = 16
 [[script]]
 action = "loot"
 # Catch your breath out of combat before the next fight, as a player would.

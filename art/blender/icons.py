@@ -743,11 +743,125 @@ def ability_icon(icon):
     elif icon == 413:  # Soulflame: green-white fire with a soul at its heart
         flame(0, 0.45, 1.0, teal)
         sk.drop(0.0, 0.30, 0.12, steel, 1)
+    # ------------------------------------------------------------------ levels 22-30
+    elif icon == 116:  # Iron Bulwark: a tower shield, riveted
+        sk.poly([(-0.32, 0.92), (0.32, 0.92), (0.34, 0.30), (0, 0.0), (-0.34, 0.30)], steel)
+        sk.poly([(-0.24, 0.84), (0.24, 0.84), (0.25, 0.34), (0, 0.10), (-0.25, 0.34)], steel_dark, 1)
+        sk.line((0, 0.84), (0, 0.12), 0.06, gold, 2)
+        sk.line((-0.24, 0.55), (0.24, 0.55), 0.06, gold, 2)
+        for x, z in ((-0.26, 0.86), (0.26, 0.86), (-0.28, 0.36), (0.28, 0.36)):
+            sk.circle(x, z, 0.035, gold, 3, steps=8)
+    elif icon == 117:  # Whirlwind: blades sweeping round a center
+        for k in range(3):
+            a0 = 120 * k
+            sk.arc(0, 0.46, 0.44, 0.34, a0, a0 + 80, steel)
+            r = math.radians(a0 + 80)
+            sk.poly([(math.cos(r) * 0.46, 0.46 + math.sin(r) * 0.46), (math.cos(r) * 0.32, 0.46 + math.sin(r) * 0.32),
+                     (math.cos(r + 0.45) * 0.39, 0.46 + math.sin(r + 0.45) * 0.39)], steel, 1)
+        sk.circle(0, 0.46, 0.12, gold, 1)
+    elif icon == 118:  # Rallying Cry: a banner held high, the cry ringing out
+        sk.line((-0.22, 0.0), (-0.22, 0.92), 0.06, brown)
+        sk.poly([(-0.19, 0.90), (0.26, 0.84), (0.14, 0.70), (0.26, 0.56), (-0.19, 0.52)], red, 1)
+        sk.radial(0.02, 0.71, 0.09, 0.04, 5, gold, 2)
+        for r in (0.30, 0.42):
+            sk.arc(0.0, 0.36, r, r - 0.04, -55, 10, gold, 1)
+    elif icon == 119:  # Concussion Blow: a fist and stars round a struck head
+        sk.circle(0.06, 0.40, 0.24, steel_dark)
+        sk.rotated(-0.24, 0.62, 0.30, 0.20, -30, steel, 1)
+        for a in (40, 100, 160):
+            r = math.radians(a)
+            sk.radial(0.06 + math.cos(r) * 0.34, 0.40 + math.sin(r) * 0.34, 0.09, 0.035, 5, gold, 2)
+    elif icon == 120:  # Bladestorm: swords pointing out all round a red heart
+        sk.circle(0, 0.46, 0.13, red)
+        for k in range(6):
+            r = math.radians(60 * k + 15)
+            sk.line((math.cos(r) * 0.14, 0.46 + math.sin(r) * 0.14), (math.cos(r) * 0.46, 0.46 + math.sin(r) * 0.46), 0.07, steel, 1)
+            sk.line((math.cos(r) * 0.13, 0.46 + math.sin(r) * 0.13), (math.cos(r) * 0.2, 0.46 + math.sin(r) * 0.2), 0.12, gold, 2)
+    elif icon == 216:  # Shard Burst: a crystal shattering
+        sk.radial(0, 0.45, 0.46, 0.16, 8, violet)
+        crystal(steel, z=0.38, scale=0.55, layer=1)
+    elif icon == 217:  # Deep Freeze: a block of ice with a snowflake in it
+        hexagon = [(math.cos(math.radians(30 + 60 * i)) * 0.44, 0.45 + math.sin(math.radians(30 + 60 * i)) * 0.44) for i in range(6)]
+        sk.poly(hexagon, blue)
+        for k in range(3):
+            r = math.radians(60 * k + 90)
+            sk.line((math.cos(r) * 0.3, 0.45 + math.sin(r) * 0.3), (-math.cos(r) * 0.3, 0.45 - math.sin(r) * 0.3), 0.05, steel, 1)
+        sk.circle(0, 0.45, 0.07, steel, 2)
+    elif icon == 218:  # Shard Brilliance: three crystals over a ring of light
+        sk.ring(0, 0.30, 0.36, gold, 0.05, 22)
+        for x, z, sc in ((-0.24, 0.44, 0.42), (0.24, 0.44, 0.42), (0.0, 0.52, 0.55)):
+            crystal(violet, x=x, z=z, scale=sc, layer=1)
+    elif icon == 219:  # Glacier Ward: a shield of faceted ice
+        sk.poly([(-0.36, 0.86), (0.36, 0.86), (0.33, 0.36), (0, 0.02), (-0.33, 0.36)], blue)
+        sk.poly([(-0.36, 0.86), (0, 0.60), (0, 0.02), (-0.33, 0.36)], steel, 1)
+        sk.line((0.36, 0.86), (0, 0.60), 0.03, steel_dark, 2)
+    elif icon == 220:  # Moonfall: the moon falling in streaks onto a burst
+        sk.arc(0.12, 0.66, 0.26, 0.17, 100, 330, gold)
+        for x in (-0.30, -0.16, -0.02):
+            sk.line((x + 0.12, 0.92), (x - 0.14, 0.36), 0.035, steel, 1)
+        sk.radial(-0.18, 0.18, 0.24, 0.08, 7, violet, 1)
+    elif icon == 313:  # Sunlance: a spear of light with the sun at its point
+        sk.line((-0.38, 0.04), (0.20, 0.66), 0.07, gold)
+        sk.poly([(0.16, 0.58), (0.40, 0.90), (0.28, 0.62)], steel, 1)
+        sk.radial(0.28, 0.76, 0.22, 0.09, 8, gold, 2)
+    elif icon == 314:  # Wild Growth: leaves spreading out from the middle
+        for k in range(3):
+            r = math.radians(90 + 120 * k)
+            cx, cz = math.cos(r) * 0.22, 0.45 + math.sin(r) * 0.22
+            sk.poly([(cx + math.cos(r) * 0.22, cz + math.sin(r) * 0.22), (cx + math.cos(r + 1.6) * 0.12, cz + math.sin(r + 1.6) * 0.12),
+                     (cx - math.cos(r) * 0.18, cz - math.sin(r) * 0.18), (cx + math.cos(r - 1.6) * 0.12, cz + math.sin(r - 1.6) * 0.12)], green)
+            sk.line((0, 0.45), (cx + math.cos(r) * 0.18, cz + math.sin(r) * 0.18), 0.025, gold, 1)
+        plus(0, 0.45, 0.08, steel, 2, 0.06)
+    elif icon == 315:  # Grovekeeper's Blessing: a tree under a star
+        sk.line((0, 0.04), (0, 0.42), 0.09, brown)
+        sk.circle(0, 0.56, 0.30, green, 1)
+        sk.circle(-0.18, 0.44, 0.17, green, 1)
+        sk.circle(0.18, 0.44, 0.17, green, 1)
+        sk.radial(0.26, 0.82, 0.13, 0.05, 4, gold, 2)
+    elif icon == 316:  # Guardian Spirit: wings round a shield
+        for side in (-1, 1):
+            for k in range(4):
+                z = 0.72 - k * 0.12
+                sk.poly([(side * 0.16, z), (side * (0.46 - k * 0.05), z + 0.06), (side * (0.40 - k * 0.05), z - 0.06)], steel)
+        sk.poly([(-0.16, 0.70), (0.16, 0.70), (0.15, 0.36), (0, 0.18), (-0.15, 0.36)], gold, 1)
+    elif icon == 317:  # Dawnbreaker: a sun breaking over the horizon in a ring of light
+        sk.ring(0, 0.40, 0.44, gold, 0.05, 24)
+        sk.arc(0, 0.30, 0.26, 0.0, 0, 180, gold, 1, steps=14)
+        for a in (30, 70, 110, 150):
+            r = math.radians(a)
+            sk.line((math.cos(r) * 0.3, 0.30 + math.sin(r) * 0.3), (math.cos(r) * 0.38, 0.30 + math.sin(r) * 0.38), 0.04, gold, 1)
+        sk.poly([(-0.44, 0.30), (0.44, 0.30), (0.44, 0.22), (-0.44, 0.22)], red, 2)
+    elif icon == 414:  # Creeping Blight: tendrils of rot creeping up
+        for x, bend in ((-0.22, 0.12), (0.0, -0.1), (0.22, 0.12)):
+            sk.line((x, 0.02), (x + bend, 0.42), 0.06, violet)
+            sk.line((x + bend, 0.42), (x - bend * 0.5, 0.80), 0.045, violet)
+        for x, z in ((-0.12, 0.62), (0.16, 0.54), (0.04, 0.86)):
+            sk.drop(x, z, 0.06, green, 1)
+    elif icon == 415:  # Shadow Ward: a dark shield with a teal rim
+        sk.poly([(-0.36, 0.86), (0.36, 0.86), (0.33, 0.36), (0, 0.02), (-0.33, 0.36)], teal)
+        sk.poly([(-0.28, 0.78), (0.28, 0.78), (0.25, 0.39), (0, 0.13), (-0.25, 0.39)], night, 1)
+        sk.circle(0, 0.50, 0.09, violet, 2)
+    elif icon == 416:  # Hellfire Nova: a ring of flame round a dark heart
+        for k in range(8):
+            r = math.radians(45 * k)
+            flame(math.cos(r) * 0.30, 0.46 + math.sin(r) * 0.30, 0.32, red)
+        sk.circle(0, 0.46, 0.14, night, 1)
+    elif icon == 417:  # Shadowfury: a burst of shadow with stunned stars
+        sk.radial(0, 0.42, 0.44, 0.17, 7, violet)
+        sk.circle(0, 0.42, 0.12, night, 1)
+        for x in (-0.24, 0.24):
+            sk.radial(x, 0.86, 0.08, 0.03, 5, gold, 2)
+    elif icon == 418:  # Void Rend: a tear in the world, violet at its edges
+        pts = [(-0.10, 0.94), (0.04, 0.70), (-0.08, 0.52), (0.08, 0.30), (-0.02, 0.02), (0.20, 0.30), (0.10, 0.52), (0.24, 0.72)]
+        sk.poly([(x * 1.8, z) for x, z in pts], violet)
+        sk.poly([(x * 1.0, z) for x, z in pts], night, 1)
+        sk.line((0.0, 0.70), (0.06, 0.40), 0.03, teal, 2)
     return [mb.finish()]
 
 
-ABILITY_ICONS = (110, 111, 112, 113, 114, 115, 210, 211, 212, 213, 214, 215, 306, 307, 308, 309, 310, 311, 312,
-                 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413)
+ABILITY_ICONS = (110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220,
+                 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317,
+                 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418)
 for spell_id in ABILITY_ICONS:
     ICONS["SpellIcon" + str(spell_id)] = (lambda spell_id=spell_id: ability_icon(spell_id), 0.0, 0.0)
 
@@ -1035,6 +1149,10 @@ JEWELS = {
     1323: ("eye", "#d8c8a0", "#9a5ae0"),         # Eye of the Sunken Coven
     1348: ("bone", "#e8dcc0", "#a070e0"),        # Hexbone Talisman
     1203: ("bracers", "#b8a06a", "#6a8a4a"),     # Reedwoven Bracers
+    1393: ("signet", "#e2b657", "#a03a2a"),      # Signet of Amberwatch
+    1395: ("pendant", "#c8d0d8", "#d07a3a"),     # Slate-Core Pendant
+    1406: ("heart", "#b87333", "#e0782a"),       # Heart of the Mountain
+    1407: ("band", "#8a8f96", "#d08a4a"),        # Band of the Old Seal
 }
 
 
@@ -1156,6 +1274,75 @@ def jewel_icon(item_id):
 for jewel_id in JEWELS:
     ICONS["ItemIcon" + str(jewel_id)] = (lambda jewel_id=jewel_id: jewel_icon(jewel_id), 25.0, 12.0)
 ICONS["ItemIcon1227"] = (lambda: fang(charm=True), 0.0, 0.0)  # Wolf-Tooth Charm: the charm the quest's fangs make
+ICONS["ItemIcon1380"] = (lambda: fang(charm=True), 0.0, 0.0)  # Rustbristle's Tusk Charm
+
+
+def highland_item(item_id):
+    """Amberfall's quest items: hide, copper ore, crated copper, a war-totem, written orders, a slate core, a piece of the seal."""
+    mb = lp.MeshBuilder("HighlandItem")
+    slate = lp.material("ItemSlate", "#5e6168")
+    slate_light = lp.material("ItemSlateLight", "#878b94")
+    copper = lp.material("ItemCopper", "#c8743a", metallic=0.6, roughness=0.45)
+    copper_bright = lp.material("ItemCopperBright", "#f0a25a", metallic=0.7, roughness=0.35)
+    wood = lp.material("ItemWood", "#8a6238")
+    wood_dark = lp.material("ItemWoodDark", "#5e4128")
+    bone = lp.material("ItemBone", "#e8dcc0")
+    glow = lp.material("ItemCopperGlow", "#ff9a3a", emission=2.0)
+    rng = random.Random(item_id)
+    if item_id == 3019:  # a hide, pegged out flat: amber with darker stripes, the legs' flaps out at the corners
+        sk = Sketch(mb)
+        hide = lp.material("ItemHide", "#b0702e")
+        dark = lp.material("ItemHideDark", "#6e4220")
+        sk.poly([(0, 0.98), (0.12, 0.84), (0.22, 0.80), (0.44, 0.92), (0.34, 0.68), (0.30, 0.40), (0.44, 0.16), (0.24, 0.20),
+                 (0.10, 0.04), (-0.10, 0.04), (-0.24, 0.20), (-0.44, 0.16), (-0.30, 0.40), (-0.34, 0.68), (-0.44, 0.92), (-0.22, 0.80),
+                 (-0.12, 0.84)], hide)
+        for z, w in ((0.66, 0.40), (0.50, 0.44), (0.34, 0.40)):
+            sk.poly([(-w / 2, z - 0.03), (w / 2, z - 0.03), (w / 2 - 0.05, z + 0.03), (-w / 2 + 0.05, z + 0.03)], dark, 1)
+    elif item_id == 3020:  # copper ore: a lump of slate with copper breaking out of it
+        mb.hull([(rng.uniform(-0.34, 0.34), rng.uniform(-0.24, 0.24), rng.uniform(0.08, 0.62)) for _ in range(18)], slate)
+        for _ in range(5):
+            cx, cz = rng.uniform(-0.25, 0.25), rng.uniform(0.2, 0.6)
+            mb.hull([(cx + rng.uniform(-0.09, 0.09), -0.22 + rng.uniform(-0.05, 0.03), cz + rng.uniform(-0.09, 0.09)) for _ in range(6)],
+                    copper_bright if rng.random() < 0.4 else copper)
+    elif item_id == 3021:  # a crate of copper ore, its lid off
+        mb.box((0, 0, 0.32), (0.74, 0.6, 0.56), wood, top=(1.04, 1.04))
+        for z in (0.14, 0.50):
+            mb.box((0, -0.31, z), (0.78, 0.04, 0.07), wood_dark)
+        mb.hull([(rng.uniform(-0.32, 0.32), rng.uniform(-0.26, 0.26), 0.6 + rng.uniform(0.0, 0.2)) for _ in range(14)]
+                + [(-0.34, -0.28, 0.58), (0.34, -0.28, 0.58), (-0.34, 0.28, 0.58), (0.34, 0.28, 0.58)], copper)
+    elif item_id == 3022:  # an orc war-totem: a stick with a skull, feathers and a slate charm
+        mb.tube([((0.05, 0, 0.0), 0.04), ((0.0, 0, 0.62), 0.035)], wood_dark, sides=6)
+        mb.sphere((0, -0.02, 0.74), (0.14, 0.12, 0.13), bone, segments=8, rings=6)
+        for x in (-0.05, 0.05):
+            mb.sphere((x, -0.12, 0.76), 0.03, lp.material("ItemDark", "#2a2230"), segments=6, rings=4)
+        for x, tilt in ((-0.14, -0.4), (0.14, 0.4)):
+            mb.hull([(x, 0, 0.60), (x + tilt * 0.4, 0, 0.30), (x + tilt * 0.25, -0.02, 0.32), (x + tilt * 0.1, 0, 0.58)], lp.material("ItemFeather", "#a03a2a"))
+        mb.box((0, -0.03, 0.40), (0.14, 0.04, 0.16), slate_light)
+    elif item_id == 3023:  # written orders: a scroll tied with a red seal
+        paper = lp.material("ItemPaper", "#e8dcb8")
+        mb.box((0, 0, 0.42), (0.56, 0.03, 0.52), paper)
+        for z in (0.16, 0.68):
+            mb.frustum((-0.32, 0, z), (0.32, 0, z), 0.07, 0.07, paper, sides=10)
+        for z in (0.30, 0.40, 0.50):
+            mb.box((-0.04, -0.02, z), (0.38, 0.01, 0.025), lp.material("ItemInk", "#3a2a1a"))
+        mb.frustum((0.16, -0.03, 0.24), (0.16, -0.06, 0.24), 0.07, 0.07, lp.material("ItemSealWax", "#b02a22"), sides=10)
+    elif item_id == 3024:  # a slate core: slate with copper glowing in its cracks
+        mb.hull([(rng.uniform(-0.32, 0.32), rng.uniform(-0.28, 0.28), rng.uniform(0.1, 0.7)) for _ in range(20)], slate)
+        mb.sphere((0, -0.2, 0.42), 0.12, glow, segments=8, rings=6)
+        for a in (0.3, 2.2, 4.1):
+            mb.tube([((0, -0.24, 0.42), 0.02), ((math.cos(a) * 0.26, -0.26, 0.42 + math.sin(a) * 0.24), 0.012)], copper_bright, sides=4)
+    elif item_id == 3025:  # a piece of the seal: carved slate with a glowing rune
+        mb.hull([(-0.36, -0.06, 0.06), (0.30, -0.06, 0.10), (0.40, -0.06, 0.62), (0.10, -0.06, 0.86), (-0.30, -0.06, 0.70),
+                 (-0.36, 0.08, 0.06), (0.30, 0.08, 0.10), (0.40, 0.08, 0.62), (0.10, 0.08, 0.86), (-0.30, 0.08, 0.70)], slate_light)
+        for z in (0.24, 0.62):
+            mb.box((0.0, -0.08, z), (0.5, 0.02, 0.03), slate)
+        mb.box((0.0, -0.08, 0.44), (0.05, 0.02, 0.26), glow)
+        mb.box((0.0, -0.08, 0.44), (0.20, 0.02, 0.05), glow)
+    return [mb.finish()]
+
+
+for highland_id in (3019, 3020, 3021, 3022, 3023, 3024, 3025):
+    ICONS["ItemIcon" + str(highland_id)] = (lambda highland_id=highland_id: highland_item(highland_id), 20.0, 14.0)
 
 
 def render(name):

@@ -1676,6 +1676,804 @@
           }
         ]
       }
+    },
+    {
+      "id": 62,
+      "title": "The Rainshadow Road",
+      "level": 20,
+      "minLevel": 19,
+      "giver": 65,
+      "ender": 81,
+      "requires": [
+        39
+      ],
+      "details": "The causeway is mended as far as the pass, and the road beyond it goes up through the Rainshadow Gap into the highlands. Traders used to come down it every week with copper from Coppergate. None have come since spring.\n\nYou have done everything this marsh asked of you. Go up the road and find out why the copper stopped. Foreman Hadda Brask runs the mine at Coppergate. Tell her Rotwood sent you.",
+      "summary": "Take the road through the East Pass and the Rainshadow Gap to Coppergate, and speak to Foreman Hadda Brask.",
+      "progress": "The road is open. Go.",
+      "completion": "Rotwood sent you? Rotwood never sent us anything but leeches and bad weather.\n\nBut you came up the road on your own feet, and that is more than the traders are doing. Sit. I will tell you what has happened to my mountain.",
+      "objectives": [],
+      "rewards": {
+        "xp": 3400,
+        "money": 150
+      }
+    },
+    {
+      "id": 63,
+      "title": "Tusks in the Amber",
+      "level": 20,
+      "minLevel": 19,
+      "giver": 82,
+      "ender": 82,
+      "details": "The boars of the Amber Woods have always been bad-tempered. This spring they went mad: charging carts on the north road, goring miners on their way home. Whatever is wrong in the mountain is wrong in them too.\n\nThin them out. Ten Amberwood Boars, in the woods north of the town.",
+      "summary": "Slay 10 Amberwood Boars in the Amber Woods north of Coppergate, then return to Huntmaster Corwin Bale.",
+      "progress": "Still squealing out there?",
+      "completion": "Ten. The north road will be quiet for a while. The meat is good, at least, whatever has got into them.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 90,
+          "count": 10
+        }
+      ],
+      "rewards": {
+        "xp": 7600,
+        "money": 300,
+        "choices": [
+          {
+            "item": 1372
+          },
+          {
+            "item": 1374
+          }
+        ]
+      }
+    },
+    {
+      "id": 64,
+      "title": "Bristle and Hide",
+      "level": 21,
+      "minLevel": 20,
+      "giver": 82,
+      "ender": 82,
+      "details": "Coppergate's miners go down in leather aprons and come up in rags. Amberwood hide is the toughest there is, when you can get it.\n\nBring me eight good hides from the boars of the Amber Woods. I will see they are cut into something useful.",
+      "summary": "Collect 8 Amberwood Hides from the boars of the Amber Woods for Huntmaster Corwin Bale in Coppergate.",
+      "progress": "Hides? Clean ones, mind.",
+      "completion": "Good, thick hides, and only a few holes in them. Here: I made this from the last lot.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3019,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 8100,
+        "money": 320,
+        "choices": [
+          {
+            "item": 1370
+          },
+          {
+            "item": 1371
+          }
+        ]
+      }
+    },
+    {
+      "id": 65,
+      "title": "Crawlers in the Upper Works",
+      "level": 21,
+      "minLevel": 20,
+      "giver": 81,
+      "ender": 81,
+      "details": "The copperbacks used to keep to the old galleries, deep down where nobody goes. Since the seal broke they have come up into the upper works, the open pit below the mine's mouth, and my miners will not go near it.\n\nThe pit is south-west of town, down the mine road. Kill ten of them and my crews will go back to work.",
+      "summary": "Slay 10 Copperback Crawlers in Copperdeep's upper works south-west of Coppergate, then return to Foreman Hadda Brask.",
+      "progress": "Are they still in my pit?",
+      "completion": "My crews went back down this morning, singing. Korrin always sing when they are scared.\n\nThank you. Truly.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 93,
+          "count": 10
+        }
+      ],
+      "rewards": {
+        "xp": 8100,
+        "money": 320,
+        "items": [
+          {
+            "item": 4014,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 66,
+      "title": "Copper for the Forge",
+      "level": 21,
+      "minLevel": 20,
+      "giver": 83,
+      "ender": 83,
+      "details": "A smith with no copper is a woman standing next to a fire. The veins in the upper works are rich, if you can get to them past the crawlers.\n\nBring me eight pieces of copper ore from the veins in the pit's walls, and I will forge you something worth carrying.",
+      "summary": "Gather 8 Copper Ore from the veins in Copperdeep's upper works for Smith Dagna Copperhand in Coppergate.",
+      "progress": "The forge is hot. Where is my copper?",
+      "completion": "That is good ore. Better than good: there is something in it that rings when I strike it, and it never used to.\n\nPick one. I made them for you.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3020,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 8100,
+        "money": 300,
+        "choices": [
+          {
+            "item": 1375
+          },
+          {
+            "item": 1376
+          },
+          {
+            "item": 1378
+          },
+          {
+            "item": 1379
+          }
+        ]
+      }
+    },
+    {
+      "id": 67,
+      "title": "Crag Bears",
+      "level": 22,
+      "minLevel": 21,
+      "giver": 82,
+      "ender": 82,
+      "requires": [
+        63
+      ],
+      "details": "The bears came down from the crags this spring. Crag bears do not come down. Something up there frightened them worse than we do.\n\nThey have taken the edges of the Amber Woods for their own. Kill eight before they take the town.",
+      "summary": "Slay 8 Crag Bears at the edges of the Amber Woods under the crags, then return to Huntmaster Corwin Bale.",
+      "progress": "Bears are patient. Be more patient.",
+      "completion": "Eight crag bears. My father hunted his whole life and killed three.\n\nTake this. You have earned a better edge.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 91,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 8600,
+        "money": 340,
+        "choices": [
+          {
+            "item": 1377
+          },
+          {
+            "item": 1373
+          }
+        ]
+      }
+    },
+    {
+      "id": 68,
+      "title": "Old Rustbristle",
+      "level": 22,
+      "minLevel": 21,
+      "giver": 82,
+      "ender": 82,
+      "requires": [
+        64
+      ],
+      "details": "There is a boar in the Amber Woods the size of an ore cart, red as rust from snout to tail. Old Rustbristle. My grandfather hunted him. My father hunted him. Neither of them came back with him.\n\nHe wallows at the woods' far edge, under the crags. Watch his feet: when he paws the ground, get out of the way.",
+      "summary": "Slay Old Rustbristle in his wallow at the far edge of the Amber Woods, then return to Huntmaster Corwin Bale.",
+      "progress": "Is he dead? Is he truly dead?",
+      "completion": "Three generations of Bales hunted that boar. Tonight we drink to all of them, and to you.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 92,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 9700,
+        "money": 400,
+        "items": [
+          {
+            "item": 4014,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 69,
+      "title": "What the Miners Saw",
+      "level": 22,
+      "minLevel": 21,
+      "giver": 81,
+      "ender": 81,
+      "requires": [
+        65
+      ],
+      "details": "My miners swear something has come up from the deep pit, through the deep gate at the bottom of the upper works. Big. Made of stone. Some of them have stopped coming to work.\n\nGo down to the deep gate and look into the pit below it. Do not go in. Just look, and come back and tell me I am a fool.",
+      "summary": "Look into Copperdeep's deep pit from the deep gate at the bottom of the upper works, then return to Foreman Hadda Brask.",
+      "progress": "Well? Am I a fool?",
+      "completion": "Orcs. Orcs in my mine, at the Old Seal. And the stone moving around them.\n\nI am not a fool. I wish I were.",
+      "objectives": [
+        {
+          "type": "explore",
+          "map": 3,
+          "x": -235,
+          "z": -215,
+          "radius": 12,
+          "text": "Look into the deep pit from the deep gate"
+        }
+      ],
+      "rewards": {
+        "xp": 8100,
+        "money": 320
+      }
+    },
+    {
+      "id": 70,
+      "title": "The Broodmother",
+      "level": 23,
+      "minLevel": 22,
+      "giver": 81,
+      "ender": 81,
+      "requires": [
+        65
+      ],
+      "details": "The crawlers are still coming up, and I know why: there is a broodmother in the mouth of the old gallery at the back of the upper works. Kesh, the old miners call her. She lays, they hatch, they climb.\n\nKill her, and the pit is ours again. Be careful: she spits, and the spit eats through armor.",
+      "summary": "Slay Broodmother Kesh in the old gallery mouth at the back of Copperdeep's upper works, then return to Foreman Hadda Brask.",
+      "progress": "Is the old witch dead?",
+      "completion": "No more crawlers. You have given me back the upper works. Now I have to decide what to do about the rest of my mountain.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 94,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 10800,
+        "money": 450,
+        "items": [
+          {
+            "item": 4014,
+            "count": 2
+          },
+          {
+            "item": 4015,
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": 71,
+      "title": "Word to Amberwatch",
+      "level": 23,
+      "minLevel": 22,
+      "giver": 81,
+      "ender": 86,
+      "requires": [
+        69
+      ],
+      "details": "Orcs at the Old Seal. Amberwatch must hear of this, and Captain Ashford will not believe a Korrin miner. She might believe you.\n\nAmberwatch is the hill fort north-east of the tarn. Take the road east from town and up the hill.",
+      "summary": "Take Foreman Hadda's news to Captain Rhosyn Ashford at Amberwatch, the hill fort north-east of the Amber Tarn.",
+      "progress": "Go. Amberwatch must know.",
+      "completion": "In the mine? At the seal? Gods. That is where they went, then.\n\nSit. You have walked a long way, and I have a great deal to tell you.",
+      "objectives": [],
+      "rewards": {
+        "xp": 4300,
+        "money": 200
+      }
+    },
+    {
+      "id": 72,
+      "title": "Raiders on the Road",
+      "level": 23,
+      "minLevel": 22,
+      "giver": 86,
+      "ender": 86,
+      "details": "This spring the Splitrock orcs came over the northern crags, took Splitrock Hold, our sister fort, and have held the Highland Road ever since. Nothing gets between here and the east without paying them in blood.\n\nClear the road. Ten raiders, between the tarn and the hold.",
+      "summary": "Slay 10 Splitrock Raiders along the Highland Road east of the Amber Tarn, then return to Captain Rhosyn Ashford.",
+      "progress": "Is the road clear?",
+      "completion": "A cart came through this morning. The first since spring. The driver wept.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 95,
+          "count": 10
+        }
+      ],
+      "rewards": {
+        "xp": 10800,
+        "money": 450,
+        "choices": [
+          {
+            "item": 1383
+          },
+          {
+            "item": 1384
+          },
+          {
+            "item": 1386
+          }
+        ]
+      }
+    },
+    {
+      "id": 73,
+      "title": "Stolen Copper",
+      "level": 24,
+      "minLevel": 23,
+      "giver": 88,
+      "ender": 88,
+      "details": "Every crate of Coppergate copper that came up the Highland Road this year went into an orc's pack instead of our stores. I need that copper: for arrowheads, for rivets, for everything.\n\nThe raiders carry it in crates. Take six back.",
+      "summary": "Recover 6 crates of Crated Copper from the Splitrock Raiders on the Highland Road and at Splitrock Hold for Quartermaster Ivo Brandt.",
+      "progress": "Six crates. I am counting.",
+      "completion": "Six crates, and only one of them broken open. You are a better quartermaster than I am.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3021,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 11300,
+        "money": 480,
+        "items": [
+          {
+            "item": 4014,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": 74,
+      "title": "The Hold That Was Ours",
+      "level": 24,
+      "minLevel": 23,
+      "giver": 86,
+      "ender": 86,
+      "requires": [
+        72
+      ],
+      "details": "Splitrock Hold was built the same year as Amberwatch, by the same masons. I served my first year there. Now orcs sleep in my old bunk.\n\nI need to know how many there are and how they hold it. Go and look at the hold from close enough to count. Then come back alive.",
+      "summary": "Scout Splitrock Hold, the taken fort at the end of the Highland Road, then return to Captain Rhosyn Ashford.",
+      "progress": "How many? Tell me how many.",
+      "completion": "Too many, and their shamans at every totem. But they are camped, not dug in. Orcs never dig in.\n\nWe can take it back.",
+      "objectives": [
+        {
+          "type": "explore",
+          "map": 3,
+          "x": 235,
+          "z": -60,
+          "radius": 22,
+          "text": "Scout Splitrock Hold"
+        }
+      ],
+      "rewards": {
+        "xp": 9700,
+        "money": 420
+      }
+    },
+    {
+      "id": 75,
+      "title": "Shamans of Splitrock",
+      "level": 24,
+      "minLevel": 23,
+      "giver": 86,
+      "ender": 86,
+      "requires": [
+        74
+      ],
+      "details": "The shamans are the ones keeping the orcs at Splitrock. They raise the totems, they heal the wounded, they whisper to the stone.\n\nKill eight. Watch them: they bind your feet to the ground, and they heal themselves if you are slow.",
+      "summary": "Slay 8 Splitrock Shamans at Splitrock Hold, then return to Captain Rhosyn Ashford.",
+      "progress": "The totems still standing?",
+      "completion": "The orcs are fighting each other over who leads now. Good. Let them.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 96,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 11300,
+        "money": 480,
+        "choices": [
+          {
+            "item": 1385
+          },
+          {
+            "item": 1387
+          },
+          {
+            "item": 1390
+          }
+        ]
+      }
+    },
+    {
+      "id": 76,
+      "title": "War-Totems",
+      "level": 24,
+      "minLevel": 23,
+      "giver": 87,
+      "ender": 87,
+      "details": "The orcs' totems are not only for show. I have seen one through a glass: there is slate bound into it, carved with the same marks as the Old Seal.\n\nBring me six of their war-totems. The shamans carry them. I need to read them before I can understand what they are doing.",
+      "summary": "Bring 6 Splitrock War-Totems from the shamans of Splitrock Hold to Lorekeeper Anselm Hart at Amberwatch.",
+      "progress": "Did you bring the totems?",
+      "completion": "The same marks. The very same. They are not just breaking the seal: they are copying it, badly.\n\nWhatever the seal held, they think they can hold it themselves.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3022,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 11300,
+        "money": 480,
+        "items": [
+          {
+            "item": 4015,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": 77,
+      "title": "Grukka Ironhide",
+      "level": 25,
+      "minLevel": 24,
+      "giver": 86,
+      "ender": 86,
+      "requires": [
+        74
+      ],
+      "details": "Grukka Ironhide holds Splitrock's gate. As long as he stands there, no army of mine can get in.\n\nHe is strong, and when he is hurt he roars and fights harder. Kill him, and bring me whatever he carries.",
+      "summary": "Slay Grukka Ironhide at the gate of Splitrock Hold, then return to Captain Rhosyn Ashford.",
+      "progress": "Is the gate open?",
+      "completion": "Grukka is dead and the gate is ours. And he carried orders. Written orders. Orcs do not write.\n\nSomeone is writing for them.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 97,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 14000,
+        "money": 600,
+        "items": [
+          {
+            "item": 4014,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 78,
+      "title": "The Breaker's Orders",
+      "level": 25,
+      "minLevel": 24,
+      "giver": 86,
+      "ender": 87,
+      "requires": [
+        77
+      ],
+      "details": "Grukka's orders are in orcish, but the hand is old, older than any orc I know of, and signed with a mark I have seen once before: on the Old Seal itself.\n\nTake them to Lorekeeper Hart. If anyone can read them, he can.",
+      "summary": "Take Grukka's Orders to Lorekeeper Anselm Hart by the shrine at Amberwatch.",
+      "progress": "The lorekeeper will know.",
+      "completion": "These are not orders. They are a promise. Kragg the Breaker has promised his warband the mountain's heart, if they hold the seal open long enough.\n\nHe does not know what he has broken. Or he does, and he does not care.",
+      "objectives": [],
+      "rewards": {
+        "xp": 5400,
+        "money": 250
+      }
+    },
+    {
+      "id": 79,
+      "title": "Stones That Walk",
+      "level": 25,
+      "minLevel": 24,
+      "giver": 87,
+      "ender": 87,
+      "requires": [
+        76
+      ],
+      "details": "Since the seal broke, the stone of the Slate Crags has stood up and walked. The slatebound, the old books call them: the mountain's guards, woken and angry.\n\nThey do not know friend from foe. Put ten of them back to sleep, in the crags south of the road.",
+      "summary": "Slay 10 Slatebound in the Slate Crags south of the Highland Road, then return to Lorekeeper Anselm Hart.",
+      "progress": "They are not evil. They are only awake.",
+      "completion": "Ten. The crags are quieter. Not quiet. The mountain is still listening.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 98,
+          "count": 10
+        }
+      ],
+      "rewards": {
+        "xp": 13000,
+        "money": 560,
+        "choices": [
+          {
+            "item": 1394
+          },
+          {
+            "item": 1396
+          }
+        ]
+      }
+    },
+    {
+      "id": 80,
+      "title": "Slate Cores",
+      "level": 26,
+      "minLevel": 25,
+      "giver": 87,
+      "ender": 87,
+      "requires": [
+        79
+      ],
+      "details": "Each slatebound has a core of copper and slate where its heart would be. If I can read the marks inside one, I may learn what the seal held.\n\nBring me six cores from the slatebound of the crags.",
+      "summary": "Collect 6 Slate Cores from the Slatebound in the Slate Crags for Lorekeeper Anselm Hart.",
+      "progress": "The cores, please. Carefully.",
+      "completion": "Here: the same marks as the seal, but complete. Not a lock. A lullaby.\n\nThe seal was not keeping something in. It was keeping something asleep.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3024,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 14000,
+        "money": 600,
+        "choices": [
+          {
+            "item": 1395
+          },
+          {
+            "item": 1397
+          }
+        ]
+      }
+    },
+    {
+      "id": 81,
+      "title": "The Orebound Colossus",
+      "level": 27,
+      "minLevel": 26,
+      "giver": 86,
+      "ender": 86,
+      "requires": [
+        79
+      ],
+      "details": "Something walks on the far shelf of the Slate Crags that makes the slatebound look like pebbles. My scouts call it the Orebound Colossus. It has crushed two patrols.\n\nYou will not do this alone. Take friends, the strongest you have, and stay out from under it when it stamps.",
+      "summary": "Slay the Orebound Colossus on the far shelf of the Slate Crags (a group is needed), then return to Captain Rhosyn Ashford.",
+      "progress": "Is it down?",
+      "completion": "Down, and the shelf is still. My scouts will sleep tonight.\n\nTake this. It came from the Colossus's own heart.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 99,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 16200,
+        "money": 750,
+        "items": [
+          {
+            "item": 4014,
+            "count": 3
+          },
+          {
+            "item": 4015,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": 82,
+      "title": "The Deep Gate",
+      "level": 27,
+      "minLevel": 26,
+      "giver": 87,
+      "ender": 81,
+      "requires": [
+        78
+      ],
+      "details": "Kragg is at the Old Seal, in Copperdeep's deep pit, and he has made it a fort. To reach him we need the miners: they know every gallery.\n\nGo back to Foreman Brask in Coppergate. Tell her what the seal is, and that we will need her people.",
+      "summary": "Return to Foreman Hadda Brask in Coppergate with what Lorekeeper Hart has learned about the Old Seal.",
+      "progress": "Go to Coppergate. Brask must know.",
+      "completion": "A lullaby. Three hundred years we dug around a lullaby, and the orcs walked in and stopped singing it.\n\nMy people will help. We will take back our mountain.",
+      "objectives": [],
+      "rewards": {
+        "xp": 6500,
+        "money": 300
+      }
+    },
+    {
+      "id": 83,
+      "title": "Deepstone",
+      "level": 28,
+      "minLevel": 27,
+      "giver": 81,
+      "ender": 81,
+      "requires": [
+        82
+      ],
+      "details": "The deep pit is full of golems: deepstone, the oldest rock in the mountain, walking with copper burning in its cracks. They shake the floor when they move.\n\nKill eight, and my crews can start shoring up the galleries round the seal.",
+      "summary": "Slay 8 Deepstone Golems in Copperdeep's deep pit, then return to Foreman Hadda Brask.",
+      "progress": "Is the pit still shaking?",
+      "completion": "My crews are down there now, shoring and singing. The singing is louder. That is good.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 100,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 16200,
+        "money": 700,
+        "choices": [
+          {
+            "item": 1400
+          },
+          {
+            "item": 1401
+          },
+          {
+            "item": 1402
+          }
+        ]
+      }
+    },
+    {
+      "id": 84,
+      "title": "Seal-Stones",
+      "level": 28,
+      "minLevel": 27,
+      "giver": 81,
+      "ender": 81,
+      "requires": [
+        82
+      ],
+      "details": "Kragg's hammer broke the Old Seal into pieces, and the pieces lie all over the bottom of the pit. The lorekeeper says if we gather them, he can sing the lullaby again.\n\nBring me six fragments of the seal. Mind the orcs guarding it.",
+      "summary": "Gather 6 Seal-Stone Fragments from the broken Old Seal at the bottom of Copperdeep's deep pit for Foreman Hadda Brask.",
+      "progress": "The fragments. Every one counts.",
+      "completion": "Six pieces, and every one of them humming. Anselm will be here by nightfall.\n\nNow there is only Kragg.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3025,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 16200,
+        "money": 700,
+        "items": [
+          {
+            "item": 4014,
+            "count": 2
+          },
+          {
+            "item": 4015,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 85,
+      "title": "The Breaker's Guard",
+      "level": 29,
+      "minLevel": 28,
+      "giver": 81,
+      "ender": 81,
+      "requires": [
+        82
+      ],
+      "details": "Kragg keeps his best warriors round him at the seal: orcs in plate, with shields. The Ironguard.\n\nKill six of them, and Kragg stands alone.",
+      "summary": "Slay 6 Splitrock Ironguards in Copperdeep's deep pit, then return to Foreman Hadda Brask.",
+      "progress": "His guard still standing?",
+      "completion": "Six of his best, gone. He knows we are coming now. Good. Let him know.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 101,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 17300,
+        "money": 760,
+        "choices": [
+          {
+            "item": 1402
+          },
+          {
+            "item": 1403
+          }
+        ]
+      }
+    },
+    {
+      "id": 86,
+      "title": "Kragg the Breaker",
+      "level": 30,
+      "minLevel": 29,
+      "giver": 81,
+      "ender": 81,
+      "requires": [
+        83,
+        84,
+        85
+      ],
+      "details": "Kragg the Breaker stands at the bottom of my mountain, by the seal he broke, with the hammer that broke it. While he lives the mountain will not sleep.\n\nTake your strongest friends. When he raises the hammer, get away from him: it broke a seal three hundred years old, and it will break you.",
+      "summary": "Slay Kragg the Breaker at the bottom of Copperdeep's deep pit (a group is needed), then return to Foreman Hadda Brask.",
+      "progress": "Is he dead?",
+      "completion": "Kragg is dead. Anselm is singing at the seal, and the stone is lying down again, one golem at a time.\n\nThree hundred years from now, Korrin will still sing about you. Badly, but loudly.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 102,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 21600,
+        "money": 1200,
+        "items": [
+          {
+            "item": 4014,
+            "count": 4
+          },
+          {
+            "item": 4015,
+            "count": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": 87,
+      "title": "A Quiet Mountain",
+      "level": 30,
+      "minLevel": 29,
+      "giver": 81,
+      "ender": 86,
+      "requires": [
+        86
+      ],
+      "details": "Captain Ashford should hear it from you, not from a Korrin runner. Go up to Amberwatch and tell her the mountain is quiet.",
+      "summary": "Tell Captain Rhosyn Ashford at Amberwatch that Kragg is dead and the mountain is quiet.",
+      "progress": "Go on. She is waiting.",
+      "completion": "Quiet. I had forgotten what that sounds like.\n\nThe roads are open to the east now, as far as the pass. Whatever lies beyond it, you have earned the first look.",
+      "objectives": [],
+      "rewards": {
+        "xp": 5400,
+        "money": 400
+      }
     }
   ]
 }

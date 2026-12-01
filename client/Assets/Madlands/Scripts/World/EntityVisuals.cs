@@ -481,6 +481,30 @@ namespace Madlands.Client
         public const uint BlackwaterKnightDisplay = 168;
         public const uint VessaDisplay = 169;
         public const uint BlackwaterHeartDisplay = 170;
+        // Amberfall Highlands (docs/zones/amberfall.md): Coppergate's and Amberwatch's people, the beasts of the Amber Woods, the
+        // crawlers of the mine, the Splitrock orcs and the walking stone.
+        public const uint ForemanDisplay = 171;
+        public const uint HuntmasterDisplay = 172;
+        public const uint CoppergateSmithDisplay = 173;
+        public const uint CoppergateInnkeeperDisplay = 174;
+        public const uint HighlandTraderDisplay = 175;
+        public const uint AmberwatchCaptainDisplay = 176;
+        public const uint LorekeeperDisplay = 177;
+        public const uint AmberwatchQuartermasterDisplay = 178;
+        public const uint AmberwatchCookDisplay = 179;
+        public const uint AmberwoodBoarDisplay = 180;
+        public const uint CragBearDisplay = 181;
+        public const uint RustbristleDisplay = 182;
+        public const uint CopperbackCrawlerDisplay = 183;
+        public const uint BroodmotherDisplay = 184;
+        public const uint SplitrockRaiderDisplay = 185;
+        public const uint SplitrockShamanDisplay = 186;
+        public const uint GrukkaDisplay = 187;
+        public const uint SlateboundDisplay = 188;
+        public const uint ColossusDisplay = 189;
+        public const uint DeepstoneGolemDisplay = 190;
+        public const uint IronguardDisplay = 191;
+        public const uint KraggDisplay = 192;
 
         /// <summary>The model file whose clips every humanoid race plays (retargeted by Unity).</summary>
         public const string HumanoidClips = "HumanoidAnimations";
@@ -928,6 +952,168 @@ namespace Madlands.Client
                     shard.gameObject.AddComponent<Spinner>();
                     shape.Height += 0.5f;
                     return Scaled(shape, model, 1.1f);
+                }
+                // ---------------------------------------------------------- Amberfall Highlands, levels 20-30
+                case ForemanDisplay:
+                    // Foreman Hadda Brask: a Korrin miner in leather with a lamp on her helmet, her braids under it.
+                    shape = Humanoid(parent, "Korrin", out model);
+                    if (model == null) return shape;
+                    model.SetHidden("Beard", true);
+                    model.SetHidden("BeardMetal", true);
+                    Dress(model, chest: "#6a4a2a", arms: "#6a4a2a", legs: "#3a3024", hair: "#8a4a2a");
+                    Wear(model, "#9a7a4a", "Apron");
+                    Wear(model, "#b8763a", "MinerHelm");
+                    return shape;
+                case HuntmasterDisplay:
+                    // Huntmaster Corwin Bale: hunting leathers the color of the amber woods, a cloak over them.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#5a4a2a", arms: "#5a4a2a", legs: "#3a3224", hair: "#6a4a2a");
+                    Wear(model, "#8a5a2a", "Jerkin", "BeltFlaps");
+                    Wear(model, "#9a5a24", "Cloak");
+                    return shape;
+                case CoppergateSmithDisplay:
+                    // Smith Dagna Copperhand: a Korrin smith in a scorched leather apron, sleeves rolled, her red hair tied up.
+                    shape = Humanoid(parent, "Korrin", out model);
+                    if (model == null) return shape;
+                    model.SetHidden("Beard", true);
+                    model.SetHidden("BeardMetal", true);
+                    Dress(model, chest: "#4a3a2a", arms: "#d09a78", legs: "#3a2e22", hair: "#b8461e");
+                    Wear(model, "#5a3a22", "Apron");
+                    return shape;
+                case CoppergateInnkeeperDisplay:
+                    // Mabli Stout of the Copper Kettle: a Korrin in a green dress and a white apron.
+                    shape = Humanoid(parent, "Korrin", out model);
+                    if (model == null) return shape;
+                    model.SetHidden("Beard", true);
+                    model.SetHidden("BeardMetal", true);
+                    Dress(model, chest: "#4a6a3a", arms: "#4a6a3a", legs: "#3a4a2a", hair: "#d8c89a");
+                    Wear(model, "#e8e2d0", "Apron");
+                    return shape;
+                case HighlandTraderDisplay:
+                    // Trader Ottis Varn: a long maroon coat for the road and a broad hat.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#6a2a24", arms: "#6a2a24", legs: "#3a3024", hair: "#4a3a2a");
+                    Wear(model, "#7a3a2a", "Coat");
+                    Wear(model, "#c9a640", "OilskinHat");
+                    return shape;
+                case AmberwatchCaptainDisplay:
+                    // Captain Rhosyn Ashford: plate over Amberwatch's amber tabard, a red cloak.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#5c616b", arms: "#5c616b", legs: "#3a3a3a", hair: "#2a1a12");
+                    Wear(model, "#8a96a0", "Breastplate", "Pauldrons", "Gauntlets");
+                    Wear(model, "#c08a2a", "Tabard");
+                    Wear(model, "#8a2a22", "Cloak");
+                    return shape;
+                case LorekeeperDisplay:
+                    // Lorekeeper Anselm Hart: an old scholar in a slate-blue robe with an amber sash.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#4a5a6a", arms: "#4a5a6a", legs: "#3a4a5a", hair: "#e0e0d8", waist: "#c08a2a");
+                    Wear(model, "#4a5a6a", "RobeSkirt", "RobeCuffs");
+                    Wear(model, "#c08a2a", "Sash");
+                    return shape;
+                case AmberwatchQuartermasterDisplay:
+                    // Quartermaster Ivo Brandt: a Korrin in a soldier's brown with a ledger-keeper's apron.
+                    shape = Humanoid(parent, "Korrin", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#5a4a3a", arms: "#5a4a3a", legs: "#3a3428", hair: "#5a3a22");
+                    Wear(model, "#a88a62", "Apron");
+                    return shape;
+                case AmberwatchCookDisplay:
+                    // Hetta Lark, Amberwatch's cook: shirtsleeves and a white apron by the mess fire.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#7a5a3a", arms: "#e0b896", legs: "#4a3a2a", hair: "#a05a2a");
+                    Wear(model, "#e8e2d0", "Apron");
+                    return shape;
+                case AmberwoodBoarDisplay:
+                case RustbristleDisplay:
+                {
+                    // The boars of the Amber Woods in russet and amber; Old Rustbristle rust-red and the size of an ore cart.
+                    bool old = displayId == RustbristleDisplay;
+                    shape = Scaled(Creature(parent, displayId, "Boar", 0.7f, walkSpeed: 1.1f, runSpeed: 3.8f, out model), model, old ? 2.0f : 1.1f);
+                    if (model == null) return shape;
+                    model.Tint("Fur", Hex(old ? "#8a3a1e" : "#8a5a2a"));
+                    model.Tint("FurLight", Hex(old ? "#c06a3a" : "#c08a4a"));
+                    model.Tint("Dark", Hex(old ? "#2a160e" : "#3a2416"));
+                    return shape;
+                }
+                case CragBearDisplay:
+                    // Crag bears, come down from the crags: slate gray with pale muzzles.
+                    shape = Scaled(Creature(parent, displayId, "Bear", 1.0f, walkSpeed: 1.4f, runSpeed: 4.5f, out model), model, 1.15f);
+                    if (model == null) return shape;
+                    model.Tint("Fur", Hex("#4a4a50"));
+                    model.Tint("FurLight", Hex("#8a8a8e"));
+                    model.Tint("Dark", Hex("#202024"));
+                    return shape;
+                case CopperbackCrawlerDisplay:
+                case BroodmotherDisplay:
+                {
+                    // The crawlers of Copperdeep: copper backs gone green with verdigris, eyes like lamps; the Broodmother huge.
+                    bool mother = displayId == BroodmotherDisplay;
+                    shape = Scaled(Creature(parent, displayId, "Spider", 0.8f, walkSpeed: 1.2f, runSpeed: 3.5f, out model), model, mother ? 2.4f : 1.35f);
+                    if (model == null) return shape;
+                    model.Tint("Chitin", Hex("#6a3a1e"));
+                    model.Tint("ChitinLight", Hex("#c8743a"));
+                    model.Tint("Marking", Hex("#5aa58a"));
+                    model.Tint("EyesGlow", Hex("#ffb060"));
+                    return shape;
+                }
+                case SplitrockRaiderDisplay:
+                case SplitrockShamanDisplay:
+                case GrukkaDisplay:
+                case IronguardDisplay:
+                case KraggDisplay:
+                {
+                    // The Splitrock orcs: gray-green skin, fur and spiked pads; shamans in bone hoods with lightning in a hand; the
+                    // Ironguard in plate; Grukka and Kragg in horned helms, Kragg twice a man's height.
+                    bool shaman = displayId == SplitrockShamanDisplay, guard = displayId == IronguardDisplay;
+                    bool grukka = displayId == GrukkaDisplay, kragg = displayId == KraggDisplay;
+                    shape = ArmsOut(Humanoid(parent, "BrightvaleHuman", out model), model, 14f);
+                    if (model == null) return shape;
+                    string skin = kragg ? "#4a5a44" : "#5e6e52";
+                    Dress(model, chest: "#4a3a2a", arms: skin, legs: "#3a2e22", hair: "#1a1a14", skin: skin, hands: skin, feet: "#2a2018");
+                    if (shaman)
+                    {
+                        Wear(model, "#4a3a2a", "Rags");
+                        Wear(model, "#d8d0b8", "BoneHood");
+                        model.Attach("LeftHand", Effects.Spawn("FxOrb", null, Vector3.zero, 0.11f, Hex("#9ad0ff")), model.RestPosition("LeftHand") + new Vector3(0f, 0.08f, 0.05f));
+                    }
+                    else if (guard || kragg)
+                    {
+                        Wear(model, "#4a4a4e", "Breastplate", "Gauntlets", "Greaves");
+                        Wear(model, "#4a4146", "SpikedPauldrons");
+                        Wear(model, "#4a4a4e", kragg ? "HornedHelm" : "Helm");
+                        if (kragg) Wear(model, "#2a2018", "FurMantle");
+                    }
+                    else
+                    {
+                        Wear(model, "#5a4a3a", "Harness");
+                        Wear(model, "#4a4146", "SpikedPauldrons");
+                        if (grukka) Wear(model, "#5a5048", "HornedHelm");
+                    }
+                    shape.Radius = kragg ? 0.9f : grukka ? 0.75f : 0.6f;
+                    return Scaled(shape, model, kragg ? 1.9f : grukka ? 1.5f : guard ? 1.3f : shaman ? 1.15f : 1.2f);
+                }
+                case SlateboundDisplay:
+                case ColossusDisplay:
+                case DeepstoneGolemDisplay:
+                {
+                    // The mountain's stone, awake: the shardling's body of slate with copper burning in its cracks; the deepstone
+                    // darker and larger; the Colossus three times their size.
+                    bool colossus = displayId == ColossusDisplay, deep = displayId == DeepstoneGolemDisplay;
+                    shape = Scaled(Creature(parent, displayId, "Shardling", 0.7f, walkSpeed: 1.5f, runSpeed: 4f, out model), model,
+                        colossus ? 3.0f : deep ? 1.7f : 1.3f);
+                    if (model == null) return shape;
+                    model.Tint("StoneDark", Hex(deep ? "#24262c" : "#3a3d44"));
+                    model.Tint("Stone", Hex(deep ? "#3e4148" : "#5e626a"));
+                    // Deep orange: a glow takes its tint as it is, and a paler copper reads as bone.
+                    model.Tint("CrystalGlow", Hex(colossus ? "#d0581a" : "#b8481a"));
+                    model.Tint("CoreGlow", Hex("#ff8a2a"));
+                    return shape;
                 }
                 default:
                     return Placeholder(parent, displayId);

@@ -102,6 +102,40 @@
       "effects": [ { "type": "energize", "min": 20, "max": 20, "power": "rage" }, { "type": "applyAura" } ],
       "aura": { "durationMs": 15000, "effects": [ { "type": "modDamageDone", "amount": 25 } ] }
     },
+    {
+      "id": 116, "name": "Iron Bulwark", "icon": 116,
+      "description": "Brace behind your armor: 80% more armor for 10 seconds. Does not trigger the global cooldown.",
+      "school": "physical", "target": "self", "rangeMax": 0, "powerType": "rage", "cost": 10, "cooldownMs": 60000, "gcdMs": 0,
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 10000, "effects": [ { "type": "modStat", "stat": "armor", "amount": 80, "percent": true } ] }
+    },
+    {
+      "id": 117, "name": "Whirlwind", "icon": 117,
+      "description": "Spin with your weapon out, striking every enemy within 8 meters.",
+      "school": "physical", "target": "none", "rangeMax": 0, "powerType": "rage", "cost": 25, "cooldownMs": 10000,
+      "effects": [ { "type": "weaponDamage", "targets": "enemiesNearCaster", "radius": 8, "percent": 75, "bonus": 6, "bonusPerLevel": 1.2 } ]
+    },
+    {
+      "id": 118, "name": "Rallying Cry", "icon": 118,
+      "description": "A cry that steadies you and every friend within 20 meters: 15% more Stamina (and so health) for 15 seconds.",
+      "school": "physical", "target": "none", "rangeMax": 0, "powerType": "rage", "cost": 10, "cooldownMs": 180000,
+      "effects": [ { "type": "applyAura", "targets": "alliesNearCaster", "radius": 20 } ],
+      "aura": { "durationMs": 15000, "effects": [ { "type": "modStat", "stat": "stamina", "amount": 15, "percent": true } ] }
+    },
+    {
+      "id": 119, "name": "Concussion Blow", "icon": 119,
+      "description": "A blow to the head that stuns the target for 4 seconds.",
+      "school": "physical", "target": "enemy", "rangeMax": 5, "powerType": "rage", "cost": 15, "cooldownMs": 30000,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [ { "type": "weaponDamage", "percent": 60, "bonus": 8, "bonusPerLevel": 1 }, { "type": "applyAura" } ],
+      "aura": { "durationMs": 4000, "effects": [ { "type": "stun" } ] }
+    },
+    {
+      "id": 120, "name": "Bladestorm", "icon": 120,
+      "description": "A storm of steel: 160% of your weapon damage plus a large bonus to every enemy within 8 meters.",
+      "school": "physical", "target": "none", "rangeMax": 0, "powerType": "rage", "cost": 40, "cooldownMs": 90000,
+      "effects": [ { "type": "weaponDamage", "targets": "enemiesNearCaster", "radius": 8, "percent": 160, "bonus": 25, "bonusPerLevel": 3 } ]
+    },
 
     {
       "id": 200, "name": "Shard Bolt", "icon": 200,
@@ -204,6 +238,45 @@
       "effects": [ { "type": "schoolDamage", "min": 40, "max": 48, "perLevel": 5.5, "coefficient": 1.2 }, { "type": "applyAura" } ],
       "aura": { "durationMs": 4000, "effects": [ { "type": "modSpeed", "amount": -50 } ] }
     },
+    {
+      "id": 216, "name": "Shard Burst", "icon": 216,
+      "description": "Shatters a shard against the target at once, dealing arcane damage.",
+      "school": "arcane", "target": "enemy", "rangeMax": 30, "powerType": "mana", "cost": 45, "cooldownMs": 8000,
+      "flags": ["requiresFacing"],
+      "effects": [ { "type": "schoolDamage", "min": 26, "max": 30, "perLevel": 3.6, "coefficient": 0.6 } ]
+    },
+    {
+      "id": 217, "name": "Deep Freeze", "icon": 217,
+      "description": "Freezes the ground under the target: frost damage to every enemy within 6 meters of it, held in place for 5 seconds.",
+      "school": "frost", "target": "enemy", "rangeMax": 30, "castTimeMs": 1500, "powerType": "mana", "cost": 60, "cooldownMs": 20000,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [
+        { "type": "schoolDamage", "targets": "enemiesNearTarget", "radius": 6, "min": 20, "max": 24, "perLevel": 2.4, "coefficient": 0.4 },
+        { "type": "applyAura", "targets": "enemiesNearTarget", "radius": 6 }
+      ],
+      "aura": { "durationMs": 5000, "effects": [ { "type": "root" } ] }
+    },
+    {
+      "id": 218, "name": "Shard Brilliance", "icon": 218,
+      "description": "Shard light for you and every friend within 30 meters, raising Intellect (and so maximum mana) for 30 minutes.",
+      "school": "arcane", "target": "none", "rangeMax": 0, "powerType": "mana", "cost": 80,
+      "effects": [ { "type": "applyAura", "targets": "alliesNearCaster", "radius": 30 } ],
+      "aura": { "durationMs": 1800000, "effects": [ { "type": "modStat", "stat": "intellect", "amount": 8, "perLevel": 1 } ] }
+    },
+    {
+      "id": 219, "name": "Glacier Ward", "icon": 219,
+      "description": "Wraps you in a thick shell of ice that absorbs a great deal of damage for 15 seconds. Does not trigger the global cooldown.",
+      "school": "frost", "target": "self", "rangeMax": 0, "powerType": "mana", "cost": 70, "cooldownMs": 60000, "gcdMs": 0,
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 15000, "effects": [ { "type": "absorb", "amount": 80, "perLevel": 12 } ] }
+    },
+    {
+      "id": 220, "name": "Moonfall", "icon": 220,
+      "description": "Brings a falling shard of the moon down on the target: very heavy arcane damage to every enemy within 8 meters of it.",
+      "school": "arcane", "target": "enemy", "rangeMax": 35, "castTimeMs": 3000, "powerType": "mana", "cost": 120, "cooldownMs": 30000,
+      "flags": ["requiresFacing"],
+      "effects": [ { "type": "schoolDamage", "targets": "enemiesNearTarget", "radius": 8, "min": 90, "max": 105, "perLevel": 7, "coefficient": 1.4 } ]
+    },
 
     {
       "id": 300, "name": "Mending Light", "icon": 300,
@@ -294,6 +367,43 @@
       "school": "holy", "target": "none", "rangeMax": 0, "powerType": "mana", "cost": 90, "cooldownMs": 120000,
       "effects": [ { "type": "applyAura", "targets": "alliesNearCaster", "radius": 20 } ],
       "aura": { "durationMs": 10000, "effects": [ { "type": "absorb", "amount": 40, "perLevel": 7 } ] }
+    },
+    {
+      "id": 313, "name": "Sunlance", "icon": 313,
+      "description": "A lance of noon light that strikes the target at once, dealing holy damage.",
+      "school": "holy", "target": "enemy", "rangeMax": 30, "powerType": "mana", "cost": 35, "cooldownMs": 8000,
+      "flags": ["requiresFacing"],
+      "effects": [ { "type": "schoolDamage", "min": 22, "max": 28, "perLevel": 3.2, "coefficient": 0.6 } ]
+    },
+    {
+      "id": 314, "name": "Wild Growth", "icon": 314,
+      "description": "Living green spreads to you and every friend within 20 meters, healing them every 2 seconds for 10 seconds.",
+      "school": "nature", "target": "none", "rangeMax": 0, "powerType": "mana", "cost": 90, "cooldownMs": 12000,
+      "effects": [ { "type": "applyAura", "targets": "alliesNearCaster", "radius": 20 } ],
+      "aura": { "durationMs": 10000, "tickMs": 2000, "effects": [ { "type": "periodicHeal", "amount": 5, "perLevel": 1.2 } ] }
+    },
+    {
+      "id": 315, "name": "Grovekeeper's Blessing", "icon": 315,
+      "description": "The grove's blessing on you and every friend within 30 meters, raising Spirit for 30 minutes.",
+      "school": "nature", "target": "none", "rangeMax": 0, "powerType": "mana", "cost": 80,
+      "effects": [ { "type": "applyAura", "targets": "alliesNearCaster", "radius": 30 } ],
+      "aura": { "durationMs": 1800000, "effects": [ { "type": "modStat", "stat": "spirit", "amount": 8, "perLevel": 1 } ] }
+    },
+    {
+      "id": 316, "name": "Guardian Spirit", "icon": 316,
+      "description": "A guardian spirit shields a friendly target, absorbing a great deal of damage for 8 seconds. Does not trigger the global cooldown.",
+      "school": "holy", "target": "friend", "rangeMax": 30, "powerType": "mana", "cost": 60, "cooldownMs": 120000, "gcdMs": 0,
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 8000, "effects": [ { "type": "absorb", "amount": 150, "perLevel": 15 } ] }
+    },
+    {
+      "id": 317, "name": "Dawnbreaker", "icon": 317,
+      "description": "The sun breaks over you: holy damage to every enemy within 10 meters, and a large heal for you and every friend within 25.",
+      "school": "holy", "target": "none", "rangeMax": 0, "castTimeMs": 2000, "powerType": "mana", "cost": 120, "cooldownMs": 60000,
+      "effects": [
+        { "type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 10, "min": 40, "max": 50, "perLevel": 4, "coefficient": 0.5 },
+        { "type": "heal", "targets": "alliesNearCaster", "radius": 25, "min": 80, "max": 100, "perLevel": 8, "coefficient": 0.6 }
+      ]
     },
 
     {
@@ -406,6 +516,45 @@
       "school": "fire", "target": "enemy", "rangeMax": 30, "castTimeMs": 3000, "powerType": "mana", "cost": 60, "cooldownMs": 15000, "projectileSpeed": 18,
       "flags": ["requiresFacing"],
       "effects": [ { "type": "schoolDamage", "min": 48, "max": 58, "perLevel": 6.2, "coefficient": 1.25 } ]
+    },
+    {
+      "id": 414, "name": "Creeping Blight", "icon": 414,
+      "description": "A blight that creeps through the target, dealing shadow damage every 3 seconds for 18 seconds.",
+      "school": "shadow", "target": "enemy", "rangeMax": 30, "powerType": "mana", "cost": 35,
+      "flags": ["harmfulAura"],
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 18000, "tickMs": 3000, "effects": [ { "type": "periodicDamage", "amount": 6, "perLevel": 1.5 } ] }
+    },
+    {
+      "id": 415, "name": "Shadow Ward", "icon": 415,
+      "description": "A ward of shadow that absorbs damage for 30 seconds.",
+      "school": "shadow", "target": "self", "rangeMax": 0, "powerType": "mana", "cost": 50, "cooldownMs": 30000,
+      "effects": [ { "type": "applyAura" } ],
+      "aura": { "durationMs": 30000, "effects": [ { "type": "absorb", "amount": 50, "perLevel": 8 } ] }
+    },
+    {
+      "id": 416, "name": "Hellfire Nova", "icon": 416,
+      "description": "Fire bursts out of you, burning every enemy within 8 meters.",
+      "school": "fire", "target": "none", "rangeMax": 0, "powerType": "mana", "cost": 60, "cooldownMs": 15000,
+      "effects": [ { "type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 8, "min": 35, "max": 42, "perLevel": 3, "coefficient": 0.45 } ]
+    },
+    {
+      "id": 417, "name": "Shadowfury", "icon": 417,
+      "description": "Shadow erupts round the target: shadow damage to every enemy within 6 meters of it, stunned for 3 seconds.",
+      "school": "shadow", "target": "enemy", "rangeMax": 30, "powerType": "mana", "cost": 70, "cooldownMs": 30000,
+      "flags": ["requiresFacing", "harmfulAura"],
+      "effects": [
+        { "type": "schoolDamage", "targets": "enemiesNearTarget", "radius": 6, "min": 30, "max": 36, "perLevel": 3, "coefficient": 0.4 },
+        { "type": "applyAura", "targets": "enemiesNearTarget", "radius": 6 }
+      ],
+      "aura": { "durationMs": 3000, "effects": [ { "type": "stun" } ] }
+    },
+    {
+      "id": 418, "name": "Void Rend", "icon": 418,
+      "description": "Tears open the void behind the target: a slow cast that deals tremendous shadow damage.",
+      "school": "shadow", "target": "enemy", "rangeMax": 30, "castTimeMs": 3000, "powerType": "mana", "cost": 90, "cooldownMs": 20000, "projectileSpeed": 16,
+      "flags": ["requiresFacing"],
+      "effects": [ { "type": "schoolDamage", "min": 120, "max": 140, "perLevel": 9, "coefficient": 1.5 } ]
     },
 
     {
@@ -538,6 +687,23 @@
     { "id": 948, "name": "Shard Lance", "icon": 901, "description": "A lance of green shard-light.", "school": "arcane", "target": "enemy", "rangeMax": 30, "castTimeMs": 2500, "powerType": "mana", "cost": 30, "projectileSpeed": 26, "flags": ["hidden", "requiresFacing"], "effects": [ { "type": "schoolDamage", "min": 16, "max": 20, "perLevel": 2.4 } ] },
     { "id": 949, "name": "Blackwater Surge", "icon": 909, "description": "The heart draws the black water to it and throws it out again to 15 meters. Get out of reach while it gathers.", "school": "nature", "target": "none", "rangeMax": 0, "castTimeMs": 3000, "gcdMs": 0, "flags": ["hidden"], "effects": [ { "type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 15, "min": 50, "max": 65, "perLevel": 3.5 } ] },
     { "id": 950, "name": "Shard Spray", "icon": 909, "description": "Splinters of crystal fly at the target.", "school": "arcane", "target": "enemy", "rangeMax": 30, "gcdMs": 0, "flags": ["hidden"], "effects": [ { "type": "schoolDamage", "min": 18, "max": 24, "perLevel": 2 } ] },
-    { "id": 951, "name": "Heart's Fury", "icon": 915, "description": "Cracked open, the heart burns brighter: 50% more damage until it shatters.", "school": "nature", "target": "self", "rangeMax": 0, "gcdMs": 0, "flags": ["hidden"], "effects": [ { "type": "applyAura" } ], "aura": { "durationMs": 600000, "effects": [ { "type": "modDamageDone", "amount": 50 } ] } }
+    { "id": 951, "name": "Heart's Fury", "icon": 915, "description": "Cracked open, the heart burns brighter: 50% more damage until it shatters.", "school": "nature", "target": "self", "rangeMax": 0, "gcdMs": 0, "flags": ["hidden"], "effects": [ { "type": "applyAura" } ], "aura": { "durationMs": 600000, "effects": [ { "type": "modDamageDone", "amount": 50 } ] } },
+    {"id": 512, "name": "Greater Healing Potion", "icon": 4003, "description": "Restores 380 to 460 health.", "school": "nature", "target": "self", "rangeMax": 0, "cooldownMs": 120000, "flags": ["hidden"], "effects": [{"type": "heal", "min": 380, "max": 460}]},
+    {"id": 513, "name": "Greater Mana Potion", "icon": 4004, "description": "Restores 400 to 480 mana.", "school": "arcane", "target": "self", "rangeMax": 0, "cooldownMs": 120000, "flags": ["hidden"], "effects": [{"type": "energize", "min": 400, "max": 480, "power": "mana"}]},
+    {"id": 952, "name": "Gore", "icon": 100, "description": "Tusks that tear: weapon damage and a bleed.", "school": "physical", "target": "enemy", "rangeMax": 5, "flags": ["hidden", "requiresFacing", "harmfulAura"], "effects": [{"type": "weaponDamage", "percent": 110}, {"type": "applyAura"}], "aura": {"durationMs": 9000, "tickMs": 3000, "effects": [{"type": "periodicDamage", "amount": 3, "perLevel": 0.8}]}},
+    {"id": 954, "name": "Trampling Charge", "icon": 104, "description": "Old Rustbristle paws the ground and tramples everything around him.", "school": "physical", "target": "none", "rangeMax": 0, "castTimeMs": 2000, "flags": ["hidden", "harmfulAura"], "effects": [{"type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 8, "min": 30, "max": 36, "perLevel": 3}, {"type": "applyAura", "targets": "enemiesNearCaster", "radius": 8}], "aura": {"durationMs": 4000, "effects": [{"type": "modSpeed", "amount": -40}]}},
+    {"id": 955, "name": "Corroding Bite", "icon": 101, "description": "A bite that eats into armor.", "school": "nature", "target": "enemy", "rangeMax": 5, "flags": ["hidden", "requiresFacing", "harmfulAura"], "effects": [{"type": "weaponDamage", "percent": 100}, {"type": "applyAura"}], "aura": {"durationMs": 10000, "maxStacks": 2, "effects": [{"type": "modStat", "stat": "armor", "amount": -12, "percent": true}]}},
+    {"id": 956, "name": "Spit Corrosion", "icon": 906, "description": "A gob of green corrosion that burns and eats into armor.", "school": "nature", "target": "enemy", "rangeMax": 25, "castTimeMs": 1500, "projectileSpeed": 18, "flags": ["hidden", "requiresFacing", "harmfulAura"], "effects": [{"type": "schoolDamage", "min": 10, "max": 13, "perLevel": 1.9}, {"type": "applyAura"}], "aura": {"durationMs": 10000, "effects": [{"type": "modStat", "stat": "armor", "amount": -15, "percent": true}]}},
+    {"id": 957, "name": "Brood Frenzy", "icon": 203, "description": "The Broodmother calls her brood and fights for it: more damage.", "school": "physical", "target": "self", "rangeMax": 0, "flags": ["hidden"], "effects": [{"type": "applyAura"}], "aura": {"durationMs": 30000, "effects": [{"type": "modDamageDone", "amount": 35}]}},
+    {"id": 958, "name": "Rend Armor", "icon": 101, "description": "An axe blow that splits armor.", "school": "physical", "target": "enemy", "rangeMax": 5, "flags": ["hidden", "requiresFacing", "harmfulAura"], "effects": [{"type": "weaponDamage", "percent": 100}, {"type": "applyAura"}], "aura": {"durationMs": 12000, "maxStacks": 2, "effects": [{"type": "modStat", "stat": "armor", "amount": -15, "percent": true}]}},
+    {"id": 959, "name": "Lightning Lash", "icon": 301, "description": "A crack of lightning from the shaman's staff.", "school": "nature", "target": "enemy", "rangeMax": 30, "castTimeMs": 2000, "powerType": "mana", "cost": 25, "projectileSpeed": 30, "flags": ["hidden", "requiresFacing"], "effects": [{"type": "schoolDamage", "min": 8, "max": 11, "perLevel": 1.8}]},
+    {"id": 960, "name": "Earthbind", "icon": 202, "description": "The ground holds your feet: slower for 8 seconds.", "school": "nature", "target": "enemy", "rangeMax": 25, "powerType": "mana", "cost": 20, "flags": ["hidden", "harmfulAura"], "effects": [{"type": "applyAura"}], "aura": {"durationMs": 8000, "effects": [{"type": "modSpeed", "amount": -40}]}},
+    {"id": 961, "name": "Mending Chant", "icon": 302, "description": "The shaman chants its wounds closed.", "school": "nature", "target": "self", "rangeMax": 0, "castTimeMs": 1500, "powerType": "mana", "cost": 30, "flags": ["hidden"], "effects": [{"type": "applyAura"}], "aura": {"durationMs": 9000, "tickMs": 3000, "effects": [{"type": "periodicHeal", "amount": 12, "perLevel": 1.4}]}},
+    {"id": 962, "name": "Battle Roar", "icon": 103, "description": "A roar that drives an orc on: more damage.", "school": "physical", "target": "self", "rangeMax": 0, "flags": ["hidden"], "effects": [{"type": "applyAura"}], "aura": {"durationMs": 30000, "effects": [{"type": "modDamageDone", "amount": 40}]}},
+    {"id": 963, "name": "Stone Fist", "icon": 100, "description": "A blow of living stone.", "school": "physical", "target": "enemy", "rangeMax": 5, "flags": ["hidden", "requiresFacing"], "effects": [{"type": "weaponDamage", "percent": 140}]},
+    {"id": 964, "name": "Rock Shard", "icon": 200, "description": "A shard of slate flung from its body.", "school": "physical", "target": "enemy", "rangeMax": 25, "castTimeMs": 1500, "projectileSpeed": 22, "flags": ["hidden", "requiresFacing"], "effects": [{"type": "schoolDamage", "min": 8, "max": 11, "perLevel": 1.6}]},
+    {"id": 965, "name": "Quake", "icon": 104, "description": "The Colossus stamps and the shelf shakes: damage and a slow to everyone near it.", "school": "nature", "target": "none", "rangeMax": 0, "castTimeMs": 2500, "flags": ["hidden", "harmfulAura"], "effects": [{"type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 12, "min": 40, "max": 50, "perLevel": 4}, {"type": "applyAura", "targets": "enemiesNearCaster", "radius": 12}], "aura": {"durationMs": 5000, "effects": [{"type": "modSpeed", "amount": -50}]}},
+    {"id": 966, "name": "Tremor", "icon": 104, "description": "The golem shakes the floor of the pit around it.", "school": "nature", "target": "none", "rangeMax": 0, "castTimeMs": 2000, "flags": ["hidden"], "effects": [{"type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 8, "min": 18, "max": 24, "perLevel": 2}]},
+    {"id": 967, "name": "Sealbreaker", "icon": 104, "description": "Kragg brings down the hammer that broke the Old Seal: heavy damage and a slow to everyone near him.", "school": "physical", "target": "none", "rangeMax": 0, "castTimeMs": 3000, "flags": ["hidden", "harmfulAura"], "effects": [{"type": "schoolDamage", "targets": "enemiesNearCaster", "radius": 14, "min": 70, "max": 90, "perLevel": 5}, {"type": "applyAura", "targets": "enemiesNearCaster", "radius": 14}], "aura": {"durationMs": 6000, "effects": [{"type": "modSpeed", "amount": -50}]}}
   ]
 }

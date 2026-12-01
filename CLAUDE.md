@@ -21,7 +21,7 @@ Roadmap and phase status: `docs/roadmap.md`. Architecture and the lock-in decisi
 | `tools/AICritic` | AI Builder/Critic (Python, `README.md`): Codex reviews builds (`/critic`, `/critic-audit`), playtests the game through the Playtest Controller (`/critic-explore`), and reviews fix loops built by Claude (`/critic-loop`). Runs land in `tools/AICritic/runs/` (gitignored). |
 | `art/` | Low-poly art as Python scripts for Blender (ADR 0012, `art/README.md`): `blender/build.py` exports FBX into `client/Assets/Madlands/Art/`; characters are sculpted from blended shapes (`blender/sculpt.py`) in three LODs, `blender/lookbook.py` renders them in outfits; `blender/motions.py` takes motion-captured clips from Quaternius (ADR 0015); `audio/` synthesizes the sounds and imports the Suno music (ADR 0016) as OGG into `Audio/`. |
 | `client/` | Unity project. Our code: `client/Assets/Madlands/{Scripts,Editor,UI}`. Scenes: `FrontEnd` (boot, UI, camera, networking) + `World_NNNN` map scenes loaded additively by mapId. In-game windows (bags, character, loot, vendor, quests) are plain C# classes owned by `HudController`, styled by `UI/Windows.uss`. |
-| `docs/zones/` | Zone design: map, story, NPCs, creatures and quest chains (`hollowmere.md`, `rotwood.md`). |
+| `docs/zones/` | Zone design: map, story, NPCs, creatures and quest chains (`hollowmere.md`, `rotwood.md`, `amberfall.md`). |
 | `docs/classes.md` | The four classes' abilities by level. Every class learns one at every even level up to the cap, and every class ability needs its icon (`art/blender/icons.py`): a `ContentTests` check fails otherwise. |
 | `content/` | Game data: races, classes, factions, spells, creatures, levels, items, loot, quests, world objects (gathered things and chests) (JSON + `schemas/`), `maps/<id>/` (height.bin, collision.bin, spawns.json, objects.json, map.json: written by Unity, Madlands > Export Map). |
 
@@ -54,6 +54,7 @@ $unity = "C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe"
 #   Madlands.Client.Editor.BuildTools.CaptureWorldScreenshot       -> builds/screenshots/editor_*.png
 #   Madlands.Client.Editor.HollowmereBuilder.BuildFromCommandLine  -> regenerates World_0001 (Hollowmere) + exports map
 #   Madlands.Client.Editor.RotwoodBuilder.BuildFromCommandLine     -> regenerates World_0002 (Rotwood Marsh) + exports map 2
+#   Madlands.Client.Editor.AmberfallBuilder.BuildFromCommandLine   -> regenerates World_0003 (Amberfall Highlands) + exports map 3
 #   Madlands.Client.Editor.FrontEndBuilder.BuildFromCommandLine    -> regenerates FrontEnd scene + PanelSettings
 #   Madlands.Client.Editor.MapExporter.ExportFromCommandLine       -> content/maps/0001/{height.bin,map.json}
 #   Madlands.Client.Editor.ArtImporter.ReportFromCommandLine       -> logs every model: size, avatar, materials, clips
@@ -153,8 +154,9 @@ Playtests order companions with `pet_command`; the AICritic scenario is `warlock
 
 ## Biomes and travel between maps (docs/Biomes)
 
-Ten regions from level 1 to 100 in `content/biomes.json`: Greenwood Valley (Hollowmere, map 1) and Rotwood Marsh
-(map 2) are live, the other eight planned (greyed out on the world map, never enterable). The level cap is 20.
+Ten regions from level 1 to 100 in `content/biomes.json`: Greenwood Valley (Hollowmere, map 1), Rotwood Marsh (map 2)
+and the Amberfall Highlands (map 3) are live, the other seven planned (greyed out on the world map, never enterable). The
+level cap is 30.
 Travel links (a circle on one map leading to a spot on another) move players between map instances: the server sends a
 new `Welcome` and re-sends the player's state (`GameServer.Transfer`/`SendWorld`), the client swaps the map scene. The
 home stone and `.tele <map> <x> <z>` cross maps too; companions come along. Biomes are discovered once per character

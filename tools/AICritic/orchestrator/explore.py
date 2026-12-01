@@ -23,7 +23,7 @@ from .review import _prepare
 
 # gm_tools drives the developer GM menu's commands (cheats) and camera replays the Greywood retreat among the
 # trees (a regression test): both always scripted, never part of "all".
-SCENARIO_NAMES = ("smoke", "world", "combat", "ui", "navigation", "gm_tools", "camera", "warlock", "rotwood", "fenhold")
+SCENARIO_NAMES = ("smoke", "world", "combat", "ui", "navigation", "gm_tools", "camera", "warlock", "rotwood", "fenhold", "amberfall")
 ALL_SCENARIOS = ("world", "combat", "ui", "navigation")
 MAX_HISTORY = 10
 

@@ -130,7 +130,7 @@ public class GmCommandIntegrationTests
         // Within the schema's bounds but above the realm's cap: the server says so.
         var tooHigh = gm.Run(GmCommands.SetLevel, ("level", "60"));
         Assert.Equal(GmResultCode.InvalidArgument, tooHigh.Code);
-        Assert.Contains("1 to 20", tooHigh.Message);
+        Assert.Contains($"1 to {realm.Game.World.Content.Levels.MaxLevel}", tooHigh.Message);
         // Outside the schema: refused before sending, with the same code.
         Assert.Equal(GmResultCode.InvalidArgument, gm.Run(GmCommands.SetLevel, ("level", "0")).Code);
         Assert.Equal(GmResultCode.InvalidArgument, gm.Run(GmCommands.SetLevel, ("level", "five")).Code);

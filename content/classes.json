@@ -24,7 +24,12 @@
         { "spell": 112, "level": 14 },
         { "spell": 113, "level": 16 },
         { "spell": 114, "level": 18 },
-        { "spell": 115, "level": 20 }
+        { "spell": 115, "level": 20 },
+        { "spell": 116, "level": 22 },
+        { "spell": 117, "level": 24 },
+        { "spell": 118, "level": 26 },
+        { "spell": 119, "level": 28 },
+        { "spell": 120, "level": 30 }
       ]
     },
     {
@@ -53,7 +58,12 @@
         { "spell": 212, "level": 14 },
         { "spell": 213, "level": 16 },
         { "spell": 214, "level": 18 },
-        { "spell": 215, "level": 20 }
+        { "spell": 215, "level": 20 },
+        { "spell": 216, "level": 22 },
+        { "spell": 217, "level": 24 },
+        { "spell": 218, "level": 26 },
+        { "spell": 219, "level": 28 },
+        { "spell": 220, "level": 30 }
       ]
     },
     {
@@ -83,7 +93,12 @@
         { "spell": 309, "level": 14 },
         { "spell": 310, "level": 16 },
         { "spell": 311, "level": 18 },
-        { "spell": 312, "level": 20 }
+        { "spell": 312, "level": 20 },
+        { "spell": 313, "level": 22 },
+        { "spell": 314, "level": 24 },
+        { "spell": 315, "level": 26 },
+        { "spell": 316, "level": 28 },
+        { "spell": 317, "level": 30 }
       ]
     },
     {
@@ -114,7 +129,12 @@
         { "spell": 410, "level": 14 },
         { "spell": 411, "level": 16 },
         { "spell": 412, "level": 18 },
-        { "spell": 413, "level": 20 }
+        { "spell": 413, "level": 20 },
+        { "spell": 414, "level": 22 },
+        { "spell": 415, "level": 24 },
+        { "spell": 416, "level": 26 },
+        { "spell": 417, "level": 28 },
+        { "spell": 418, "level": 30 }
       ]
     }
   ]

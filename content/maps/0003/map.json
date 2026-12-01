@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/map.schema.json",
+  "_generated": "Written by Unity (Madlands > Export Map). Edit the scene, not this file.",
+  "id": 3,
+  "name": "Amberfall Highlands",
+  "heightmap": "height.bin",
+  "collision": "collision.bin",
+  "spawns": "spawns.json",
+  "objects": "objects.json",
+  "spawn": { "x": -120.00, "z": -48.00, "yawDegrees": 0.0 },
+  "restAreas": [
+    { "name": "Coppergate", "x": -120.00, "z": -30.00, "radius": 44.0 },
+    { "name": "Amberwatch", "x": 130.00, "z": 190.00, "radius": 36.0 }
+  ]
+}

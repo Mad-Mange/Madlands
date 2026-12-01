@@ -112,7 +112,9 @@ regression test for trees hiding the player or the target. `warlock` plays a lev
 Imp (summon, the pet bar's orders and reactions through `pet_command`, Shadow Bolt and Soul Rot). `rotwood` crosses the East
 Pass into Rotwood Marsh (map 2, docs/Biomes), walks the causeway to Reedwatch, does Herbalist Brin's first quest with
 `quest` and fights leeches and bog spiders; `fenhold` takes the troll quests at Fenhold, fights a Mudgut troll and
-a bonecaster at the Gorging Pit and looks at Blackwater's Shard Pool (levels 15-20). Each has a goal for the AI explorer, a class, GM setup
+a bonecaster at the Gorging Pit and looks at Blackwater's Shard Pool (levels 15-20); `amberfall` takes Coppergate's first
+quests in the Amberfall Highlands (map 3), walks the mine road to Copperdeep's upper works, fights a copperback crawler and
+looks down into the deep pit (levels 20-30). Each has a goal for the AI explorer, a class, GM setup
 lines, a start location, `setup_actions` (allowlisted actions run in every mode before play starts, such as putting on
 the gear the GM lines gave, so the explorer starts as dressed as the script would) and a script for `--mode scripted`. `all` plays world, combat, ui and navigation.
 

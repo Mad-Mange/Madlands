@@ -1,11 +1,11 @@
 # Biomes
 
 The world's ten regions from level 1 to 100 (the design pack in `MadLands_BiomePack/`): Greenwood Valley (Hollowmere,
-1-10), Rotwood Marsh (10-20), then Amberfall Highlands, Sunscar Desert, Moonshard Forest, Frostbound Peaks, Verdant
-Ruins, Ashen Wastes, the Hollow Kingdom and the Shattered Realm, ten levels each. Two are live; the rest are planned:
+1-10), Rotwood Marsh (10-20), the Amberfall Highlands (20-30), then Sunscar Desert, Moonshard Forest, Frostbound Peaks, Verdant
+Ruins, Ashen Wastes, the Hollow Kingdom and the Shattered Realm, ten levels each. Three are live; the rest are planned:
 shown greyed out on the world map, never enterable. Findings and decisions: [DISCOVERY.md](DISCOVERY.md); progress:
 [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md); the zones: [Hollowmere](../zones/hollowmere.md),
-[Rotwood Marsh](../zones/rotwood.md).
+[Rotwood Marsh](../zones/rotwood.md), [the Amberfall Highlands](../zones/amberfall.md).
 
 ## How it works
 
@@ -16,10 +16,10 @@ shown greyed out on the world map, never enterable. Findings and decisions: [DIS
 | Discovery | `Player.DiscoveredBiomes` (saved: `characters.discovered_biomes`, migration 0008); the first visit gives the biome's `discoveryXp` once. `Discoveries` message (protocol 19) |
 | Client | `GameData.Biomes` (`BiomeInfo`, `TravelLinkInfo`) in `ClientGameData`; a second `Welcome` swaps the map scene (`NetworkController`); `TravelLinkMarkers` draws a gate, lanterns and a teal pillar at open roads and a fence at closed ones; `RegionTracker` announces arrivals ("Discovered: ..."), warns when a region is far above your level and names the road ahead; the world map lists every region (`MapUi.RefreshRegions`) |
 | Maps | The zone map (M) marks every road out of the map with an arrow pointing the way and a label (where it goes, the levels, closed or not); the road to the region's `next` is gold and also sits on the minimap's rim from anywhere. A right-click on the zone map (or scrolling out) shows the whole world: the painted map of the Madlands (`client/Assets/Madlands/Resources/WorldMap/WorldMap.png`, the owner's painting from the design pack) with a badge under every region's name (you are here, discovered, not discovered yet, not open yet) and its description on hover; a left-click (or scrolling in) goes back. Where each name is painted: `WorldMapLayout.json` beside it (fractions of the picture from its top left) |
-| Building a zone | `Editor/ZoneKit.cs`: terrain from a height function and painted layers, water, props, palisades, spawn and chest markers, ground cover, light and fog, point lights, ground mist (`GroundMist`), MapInfo, save and export. A zone builder (`RotwoodBuilder`) describes its places with it. Terrain data goes to `Terrain/World_NNNN/` (an LFS rule in `.gitattributes`) |
+| Building a zone | `Editor/ZoneKit.cs`: terrain from a height function and painted layers, water, props, palisades, spawn and chest markers, ground cover, light and fog, point lights, ground mist (`GroundMist`), MapInfo, save and export. A zone builder (`RotwoodBuilder`, `AmberfallBuilder`) describes its places with it. Terrain data goes to `Terrain/World_NNNN/` (an LFS rule in `.gitattributes`) |
 | Danger | Every spell with a cast time that hits everyone near its caster sends a `TelegraphRadius`; the client rings the area while it is cast (`DangerTelegraph`) |
-| Tests | `ContentTests` (loading and every validation error), `BiomeIntegrationTests` (walking through links both ways with a companion, discovery paid once and kept over relogging, death, home stone and GM teleports across maps, Rotwood's first quests and the road south to Fenhold on the real maps), `ContentTests.Rotwood_quests_carry_a_character_from_level_10_to_20`, `NavigationTests.Rotwood_marsh_can_be_walked_from_the_west_pass_to_every_place`, `PostgresTests` (both databases) |
-| Playtests | Locations may name a map (`[x, z, map]`); the AICritic scenario `rotwood` travels over the East Pass, walks the causeway and the whole of "Something in the Water" on foot (waypoints are corners of the server's navmesh path, through the middle of Reedwatch's gates), then fights a leech and a spider. Playtest actions for it: `quest` (accept or turn in) and `equip` |
+| Tests | `ContentTests` (loading and every validation error), `BiomeIntegrationTests` (walking through links both ways with a companion, discovery paid once and kept over relogging, death, home stone and GM teleports across maps, Rotwood's first quests and the road south to Fenhold on the real maps), `ContentTests.Rotwood_quests_carry_a_character_from_level_10_to_20` and `Amberfall_quests_carry_a_character_from_level_20_to_30`, `NavigationTests.Rotwood_marsh_can_be_walked_from_the_west_pass_to_every_place` and `Amberfall_can_be_walked_from_the_rainshadow_gap_to_every_place`, `PostgresTests` (both databases) |
+| Playtests | Locations may name a map (`[x, z, map]`); the AICritic scenario `rotwood` travels over the East Pass, walks the causeway and the whole of "Something in the Water" on foot (waypoints are corners of the server's navmesh path, through the middle of Reedwatch's gates), then fights a leech and a spider; `fenhold` and `amberfall` play the later acts. Playtest actions for it: `quest` (accept or turn in) and `equip`; `setup_actions` put on the scenario's gear in every mode |
 
 ## Adding a biome
 

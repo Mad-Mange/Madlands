@@ -93,7 +93,23 @@ The slice carried a character to about 12-13; the cap is 20. Two more acts on th
       the bonecasters' Bog Bolt and the acolytes' Rot Bolt hit twice as hard as a melee foe of their level (now about
       1.6 times), the Mudgut Troll's damage, and the quest tracker letting nameplates show through (opaque now)
 
+## Phase 5: the Amberfall Highlands, levels 20-30 (2026-12-01)
+
+The third zone, after the pack's design (`MadLands_BiomePack/concepts/03_amberfall_highlands`), docs/zones/amberfall.md:
+
+- [x] The cap to 30 (`levels.json`, the experience table going on as before) and class abilities for 22-30 (docs/classes.md)
+- [x] Art: amber and copper-crowned trees (`TreeAmber1`, `TreeAmber2`), `CopperVein`, `MineEntrance`, `OreCart`
+- [x] `AmberfallBuilder` (map 3): the Rainshadow Gap, Coppergate, the Amber Woods, Copperdeep's upper works and deep pit (a
+      ramped cutting between them), the Amber Tarn and the Copperrun, Amberwatch and Splitrock Hold on their hills, the Slate
+      Crags, the closed East Pass; biome live, linked both ways with Rotwood's East Pass
+- [x] NPCs 81-89, creatures 90-102 (boars, crag bears, copperback crawlers, Splitrock orcs, slatebound and deepstone, three
+      named, an elite and Kragg the Breaker for a group) and their looks; spells 952-967, potions 512-513; items 1370-1409,
+      junk, quest items 3019-3025 with icons, potions 4014-4015; loot 38-51; objects 7-9; quests 62-87
+- [x] Tests: `Amberfall_quests_carry_a_character_from_level_20_to_30`, `Amberfall_can_be_walked_from_the_rainshadow_gap_to_every_place`
+- [x] AICritic: locations and the `amberfall` scenario
+- [ ] A Codex review of the zone; music of its own (Suno); the crafting and mounts of the pack's design
+
 ## Later (not this round)
 
-Amberfall Highlands and the rest in the pack's order; class spells past level 10; real dungeon instances; mounts,
+Sunscar Desert and the rest in the pack's order; real dungeon instances; mounts,
 reputation, world events and raids as their own decisions; an art kit of marsh trees, roots and boardwalks.

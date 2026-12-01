@@ -34,3 +34,13 @@ gorging_pit = [262, -175, 2]    # south of the Gorging Pit: bonecasters and the 
 abbey_gate = [88, -222, 2]      # the Drowned Abbey's door (Blackwater Knights, level 18-19)
 shard_pool_shore = [150, -222, 2] # where the quest looks at the Shard Pool, out of the Blackwater Heart's reach
 
+# Amberfall Highlands (map 3, docs/zones/amberfall.md), levels 20-30.
+rainshadow_gap = [-325, 40, 3]  # where the trade road from Rotwood comes in
+coppergate = [-120, -48, 3]     # inside Coppergate, south of the fire: Foreman Hadda, Smith Dagna, the Copper Kettle
+amber_woods = [-60, 110, 3]     # the north road into the Amber Woods (Amberwood Boars, level 20-22)
+upper_works = [-195, -150, 3]   # the mine road's end in Copperdeep's upper works (Copperback Crawlers, level 21-23)
+deep_gate = [-232, -208, 3]     # the top of the ramp down into the deep pit (Deepstone Golems, Ironguard, Kragg)
+amberwatch = [130, 176, 3]      # inside Amberwatch, south of the keep: Captain Rhosyn, Lorekeeper Anselm
+highland_road = [150, -25, 3]   # the Highland Road east of the tarn (Splitrock Raiders, level 23-25)
+splitrock = [200, -62, 3]       # below Splitrock Hold's west gate
+slate_crags = [90, -185, 3]     # the road's end at the Slate Crags (Slatebound, level 25-27)

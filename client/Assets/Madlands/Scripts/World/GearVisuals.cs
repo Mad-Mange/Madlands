@@ -53,24 +53,27 @@ namespace Madlands.Client
             { 3003, new Look("#2f5a58").And("#5e3f26", "Jerkin", "BeltFlaps") },
             { 3004, new Look("#6a5444").And("#4a3424", "Harness") }, { 3005, new Look("#4a3a6a", Robe) }, { 3006, new Look("#4a7a6a") },
             { 3007, new Look("#5a6a7a", Robe) }, { 3008, new Look("#8a96a0", "Breastplate") },
+            // Amberfall (20-30): copper plate, amber cloth, highland leather.
+            { 3009, Look.Plated("#5a3a24", "#b8763a", "Breastplate") }, { 3010, new Look("#b0782c", Robe) },
+            { 3011, new Look("#6a5a3a").And("#8a5a2a", "Jerkin", "BeltFlaps") },
             // Legs
             { 3101, new Look("#5a4a38") }, { 3102, new Look("#6a5a40") }, { 3103, new Look("#4a6a7a") },
-            { 3104, Look.Plated("#3d5a35", "#8a9098", "Greaves") },
+            { 3104, Look.Plated("#3d5a35", "#8a9098", "Greaves") }, { 3105, Look.Plated("#4a3a2a", "#b8763a", "Greaves") }, { 3106, new Look("#9a6a2a") },
             // Feet
-            { 3201, new Look("#4a3424") }, { 3202, new Look("#5b7a3a") }, { 3203, new Look("#6a4a2a") },
+            { 3201, new Look("#4a3424") }, { 3202, new Look("#5b7a3a") }, { 3203, new Look("#6a4a2a") }, { 3204, new Look("#a0622e") },
             // Hands
             { 3301, new Look("#c8b894") }, { 3302, new Look("#4a6a3a") }, { 3303, new Look("#7a6a5a") }, { 3304, new Look("#6a6a7a") },
-            { 3305, new Look("#6a7a8a", "Gauntlets") },
+            { 3305, new Look("#6a7a8a", "Gauntlets") }, { 3306, new Look("#b8763a", "Gauntlets") },
             // Waist
-            { 3401, new Look("#3a2a1a") }, { 3402, new Look("#c8a840", "Sash") }, { 3403, new Look("#8a6a4a") },
+            { 3401, new Look("#3a2a1a") }, { 3402, new Look("#c8a840", "Sash") }, { 3403, new Look("#8a6a4a") }, { 3404, new Look("#d09a3a", "Sash") },
             // Head
             { 3501, new Look("#3a3a3a", "Hood") }, { 3502, new Look("#d8bf6a", "StrawHat") }, { 3503, new Look("#8a96a0", "Helm") },
-            { 3504, new Look("#3d3546", "BoneHood") },
+            { 3504, new Look("#3d3546", "BoneHood") }, { 3505, new Look("#b8763a", "Helm") }, { 3506, new Look("#a0702a", "Hood") },
             // Shoulders
             { 3601, new Look("#6a5a4a", "LeatherPads") }, { 3602, new Look("#4a3a2c", "FurMantle") }, { 3603, new Look("#5a6a8a", "Pauldrons") },
-            { 3604, new Look("#4a4146", "SpikedPauldrons") },
+            { 3604, new Look("#4a4146", "SpikedPauldrons") }, { 3605, new Look("#b8763a", "Pauldrons") },
             // Back
-            { 3701, new Look("#4a5a35", "WardenCloak") },
+            { 3701, new Look("#4a5a35", "WardenCloak") }, { 3702, new Look("#8a3a2a", "WardenCloak") },
         };
 
         /// <summary>The gear icon (art/blender/icons.py, GearX) of a modeled piece.</summary>

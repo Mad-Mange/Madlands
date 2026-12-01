@@ -88,7 +88,11 @@
           "x": 362,
           "z": 42,
           "radius": 6,
-          "toBiome": "amberfall_highlands"
+          "toBiome": "amberfall_highlands",
+          "toMap": 3,
+          "toX": -335,
+          "toZ": 40,
+          "toYawDegrees": 90
         }
       ],
       "next": "amberfall_highlands",
@@ -97,10 +101,52 @@
     {
       "id": "amberfall_highlands",
       "name": "Amberfall Highlands",
-      "description": "Amber woodland, crags, mines, hilltop fortresses.",
+      "description": "Amber woodland and golden meadows, slate crags, a copper mine dug deep into the mountain and two hill forts, one of them lost.",
       "minLevel": 20,
       "maxLevel": 30,
-      "status": "planned",
+      "status": "live",
+      "maps": [
+        3
+      ],
+      "hubs": [
+        {
+          "name": "Coppergate",
+          "map": 3,
+          "x": -120,
+          "z": -30
+        },
+        {
+          "name": "Amberwatch",
+          "map": 3,
+          "x": 130,
+          "z": 190
+        }
+      ],
+      "links": [
+        {
+          "id": "amberfall_rainshadow_gap",
+          "name": "The Rainshadow Gap",
+          "map": 3,
+          "x": -360,
+          "z": 40,
+          "radius": 6,
+          "toBiome": "rotwood_marsh",
+          "toMap": 2,
+          "toX": 340,
+          "toZ": 42,
+          "toYawDegrees": 270
+        },
+        {
+          "id": "amberfall_east_pass",
+          "name": "The East Pass",
+          "map": 3,
+          "x": 372,
+          "z": -150,
+          "radius": 6,
+          "toBiome": "sunscar_desert"
+        }
+      ],
+      "discoveryXp": 1500,
       "next": "sunscar_desert"
     },
     {
