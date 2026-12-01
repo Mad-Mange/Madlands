@@ -65,7 +65,11 @@ action = "quest"
 do = "accept"
 [[script]]
 action = "close_windows"
-# Out through the south gate's middle and down the mine road.
+# Out through the south gate's middle (round the ore cart by the smithy) and down the mine road.
+[[script]]
+action = "walk_to"
+x = -118
+z = -42
 [[script]]
 action = "walk_to"
 x = -120
@@ -84,10 +88,6 @@ action = "walk_to"
 x = -185
 z = -145
 seconds = 20
-[[script]]
-action = "walk_to"
-x = -198
-z = -152
 [[script]]
 action = "target"
 name = "Copperback Crawler"

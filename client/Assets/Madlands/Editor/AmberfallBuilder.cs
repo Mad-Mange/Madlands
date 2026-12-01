@@ -677,9 +677,9 @@ namespace Madlands.Client.Editor
             Pack(CragBear, new Vector2(-140f, 190f), 50f, 5, 3f, spacing: 24f, allowed: AwayFromRustbristle);
             Pack(CragBear, new Vector2(40f, 235f), 45f, 4, 3f, spacing: 24f, allowed: AwayFromRustbristle);
             One(BroodmotherKesh, GalleryMouth, Face(GalleryMouth, UpperWorks), 1.5f);
-            bool InWorks(Vector2 p) => Vector2.Distance(p, GalleryMouth) > 22f && Vector2.Distance(p, DeepGate) > 10f;
-            Pack(CopperbackCrawler, UpperWorks, 38f, 9, 3f, spacing: 16f, allowed: InWorks);
-            Pack(CopperbackCrawler, new Vector2(-175f, -135f), 20f, 3, 3f, spacing: 16f);
+            // Off the mine road and apart from each other, so the way in does not pull two at once.
+            bool InWorks(Vector2 p) => Vector2.Distance(p, GalleryMouth) > 22f && Vector2.Distance(p, DeepGate) > 10f && RoadDistance(p) > 9f;
+            Pack(CopperbackCrawler, UpperWorks, 40f, 8, 3f, spacing: 19f, allowed: InWorks);
 
             // Levels 23-26: raiders along the Highland Road, the hold's orcs at their fires, shamans at the totems, Grukka at the gate.
             One(GrukkaIronhide, GrukkasGate, Face(GrukkasGate, SplitrockHold) + 180f, 1f);
