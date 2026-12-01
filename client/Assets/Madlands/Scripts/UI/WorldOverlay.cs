@@ -147,6 +147,8 @@ namespace Madlands.Client
             foreach (var entity in world.Remote)
             {
                 if (entity.Unit == null || !world.TryGetView(entity.Guid, out var view)) continue;
+                // A dead creature's plate goes (its body stays to be looted): in a fight it crowds the living foes' plates.
+                if (entity.Unit.Values.IsDead && entity.Guid.Type != EntityType.Player) continue;
                 var head = view.HeadPosition;
                 if ((head - camPos).sqrMagnitude > NameplateRange * NameplateRange) continue;
                 var viewport = cam.WorldToViewportPoint(head);
@@ -165,6 +167,8 @@ namespace Madlands.Client
                 plate.Root.EnableInClassList("neutral", reaction == Reaction.Neutral);
                 plate.Root.EnableInClassList("player", isPlayer && reaction == Reaction.Friendly);
                 plate.Root.EnableInClassList("targeted", entity.Guid == client.Target);
+                // While you have a target, the other foes' plates step back so the one you fight stands out among them.
+                plate.Root.EnableInClassList("other", reaction != Reaction.Friendly && !client.Target.IsEmpty && entity.Guid != client.Target);
                 plate.Root.EnableInClassList("dead", values.IsDead);
                 plate.Root.EnableInClassList("npc", values.NpcFlags != NpcFlags.None && reaction == Reaction.Friendly);
                 var status = values.IsDead ? QuestGiverStatus.None : client.GetQuestGiverStatus(entity.Guid);
