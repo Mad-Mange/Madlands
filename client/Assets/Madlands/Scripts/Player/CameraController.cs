@@ -6,7 +6,8 @@ namespace Madlands.Client
     /// <summary>
     /// WoW-style third-person camera: hold left mouse to orbit freely, hold right mouse to steer
     /// the character, scroll to zoom. When running without a mouse button held the camera swings
-    /// back behind the character. Pulls in when terrain or objects are in the way.
+    /// back behind the character. Pulls in when terrain or objects are in the way, or stand right beside the camera (a
+    /// roof's eave, a wall it slides along), and eases back out once the view is clear.
     /// </summary>
     public sealed class CameraController : MonoBehaviour
     {
@@ -23,6 +24,17 @@ namespace Madlands.Client
         private bool _leftInWorld;
         private bool _rightInWorld;
         private Vector2 _grabPosition;
+
+        /// <summary>
+        /// How far solid geometry must stay from the camera. A roof or wall right beside it fills the screen even when it is
+        /// not between the camera and the character, so the camera comes in until it stands this clear.
+        /// </summary>
+        private const float Clearance = 0.9f;
+        /// <summary>How fast (m/s) the camera goes back out once nothing is in the way; it comes in at once.</summary>
+        private const float ReturnSpeed = 7f;
+        private readonly Collider[] _near = new Collider[16];
+        /// <summary>The distance the camera is at now (eased back out after an obstacle); negative until the first frame.</summary>
+        private float _shownDistance = -1f;
 
         public float YawDegrees => _yaw;
         public bool IsMouseSteering { get; private set; }
@@ -97,11 +109,30 @@ namespace Madlands.Client
             {
                 distance = Mathf.Max(0.5f, hit.distance);
             }
+            // Nothing but the ground right beside the camera either: come in along the same line until it stands clear.
+            for (int i = 0; i < 24 && distance > 0.5f && Crowded(pivot + rotation * Vector3.back * distance); i++)
+                distance = Mathf.Max(0.5f, distance - Mathf.Max(0.4f, distance * 0.12f));
+            // In at once (never through a wall), back out smoothly (no jump when a roof slides out of the way).
+            if (_shownDistance < 0f || distance < _shownDistance) _shownDistance = distance;
+            else _shownDistance = Mathf.MoveTowards(_shownDistance, distance, ReturnSpeed * Time.deltaTime);
 
-            var position = pivot + rotation * Vector3.back * distance;
+            var position = pivot + rotation * Vector3.back * _shownDistance;
             float ground = TerrainUtil.GroundHeight(position, position.y - 10f) + 0.3f;
             if (position.y < ground) position.y = ground;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(pivot - position));
+        }
+
+        /// <summary>Solid geometry other than the ground and the character within <see cref="Clearance"/> of a point.</summary>
+        private bool Crowded(Vector3 point)
+        {
+            int count = Physics.OverlapSphereNonAlloc(point, Clearance, _near, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                var other = _near[i];
+                if (other is TerrainCollider || other.transform == _target.transform || other.transform.IsChildOf(_target.transform)) continue;
+                return true;
+            }
+            return false;
         }
     }
 }
