@@ -874,7 +874,7 @@
         }
       ],
       "rewards": {
-        "xp": 2300,
+        "xp": 3000,
         "money": 140
       }
     },
@@ -900,7 +900,7 @@
         }
       ],
       "rewards": {
-        "xp": 2400,
+        "xp": 3600,
         "money": 160,
         "items": [
           {
@@ -931,7 +931,7 @@
         }
       ],
       "rewards": {
-        "xp": 3200,
+        "xp": 4800,
         "money": 400,
         "choices": [
           {
@@ -965,8 +965,716 @@
       "completion": "Amberfall. The road is there, but the second bridge is in the river, and the highland folk have stopped answering our riders.\n\nWhen the road is open, you will be the first to hear of it. I promise you that.",
       "objectives": [],
       "rewards": {
-        "xp": 900,
+        "xp": 1500,
         "money": 60
+      }
+    },
+    {
+      "id": 40,
+      "title": "Snapjaw Creek",
+      "level": 13,
+      "minLevel": 12,
+      "giver": 66,
+      "ender": 66,
+      "details": "The creek under the bridge runs north into the reeds, and it used to be good for nothing worse than a wet boot. Then the water turned warm, and the snapjaws came up out of the deep pools to lie in it.\n\nThey took a mule yesterday. The day before, they took the mule's owner. Go up the creek and kill ten of them. Stay out of the deep channel: that is where they want you.",
+      "summary": "Slay 10 Snapjaws along the creek north of Gutrot's Bridge, then return to Sergeant Dalla Crane in Mirecross.",
+      "progress": "Still hearing them splash at night.",
+      "completion": "Ten. Good. The carters will start using the north track again, and I will stop writing letters to widows.\n\nPick something from the stores. You earned it with your legs still attached.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 72,
+          "count": 10
+        }
+      ],
+      "rewards": {
+        "xp": 2600,
+        "money": 120,
+        "choices": [
+          {
+            "item": 1330
+          },
+          {
+            "item": 1331
+          }
+        ]
+      }
+    },
+    {
+      "id": 41,
+      "title": "Hides for the Ferry",
+      "level": 13,
+      "minLevel": 12,
+      "giver": 68,
+      "ender": 68,
+      "details": "Mirecross has one ferry, two punts and not a sound plank between them. Pitch does nothing in this water. Snapjaw hide does: it is thick, it is oily, and it does not rot.\n\nBring me eight hides from the snapjaws up the creek and I will have the boats patched before the next rain.",
+      "summary": "Collect 8 Snapjaw Hides from the Snapjaws north of Gutrot's Bridge for Quartermaster Wynn Harrow in Mirecross.",
+      "progress": "Hides? The ferry is sinking while we talk.",
+      "completion": "These will do. Oily, thick, and only a little bit of snapjaw still on them.\n\nTake one of these. A quartermaster who does not pay her debts runs out of friends quickly out here.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3013,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 2600,
+        "money": 120,
+        "choices": [
+          {
+            "item": 1332
+          },
+          {
+            "item": 1333
+          }
+        ]
+      }
+    },
+    {
+      "id": 42,
+      "title": "Pike's Landing",
+      "level": 14,
+      "minLevel": 13,
+      "giver": 67,
+      "ender": 67,
+      "details": "The fishers of Pike's Landing came down to Mirecross every week with eels for the pot and leeches for my jars. That was a month ago. Nobody has seen them since.\n\nThe landing is at the top of the creek, where it comes out of the hills. Go and see what is left of it. Bring back whatever you find. I will settle for knowing.",
+      "summary": "Search Pike's Landing at the head of the creek north of Gutrot's Bridge, then return to Mender Osric Vell in Mirecross.",
+      "progress": "Did you find them?",
+      "completion": "Teeth marks on the boats, and the boats dragged into the water. Something big did that. Something that has been in the creek a long while and has only now got the taste for it.\n\nKeep these. You will want them before this is done.",
+      "objectives": [
+        {
+          "type": "explore",
+          "map": 2,
+          "x": -4,
+          "z": 262,
+          "radius": 16,
+          "text": "Search Pike's Landing"
+        }
+      ],
+      "rewards": {
+        "xp": 3000,
+        "money": 140,
+        "items": [
+          {
+            "item": 4012,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": 43,
+      "title": "Old Ironjaw",
+      "level": 15,
+      "minLevel": 14,
+      "giver": 67,
+      "ender": 66,
+      "requires": [
+        42
+      ],
+      "details": "The soldiers call him Old Ironjaw. The fishers called him nothing, because naming him brought him. He is the oldest snapjaw in the marsh, as long as a boat, and he has lain at the head of the creek since before Mirecross was built.\n\nHe took the people of Pike's Landing. Kill him, and tell Sergeant Crane it is done.",
+      "summary": "Slay Old Ironjaw near Pike's Landing at the head of the creek, then report to Sergeant Dalla Crane in Mirecross.",
+      "progress": "Is he dead? Do not tell me you only made him angry.",
+      "completion": "You killed Old Ironjaw. On your own. I would not have believed it, but there is a tooth in your belt the size of my hand.\n\nThe landing will have fishers again by spring. Mirecross remembers.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 73,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 3800,
+        "money": 200,
+        "choices": [
+          {
+            "item": 1334
+          },
+          {
+            "item": 1335
+          }
+        ]
+      }
+    },
+    {
+      "id": 44,
+      "title": "Acolytes of the Shallows",
+      "level": 14,
+      "minLevel": 13,
+      "giver": 66,
+      "ender": 66,
+      "details": "The coven's acolytes still stand around their fires in the shallows north-east of here, chanting at the water. They have stopped hiding, and that worries me more than anything else they have done.\n\nThin them out. Eight should break up their rites for a while.",
+      "summary": "Slay 8 Coven Acolytes in the Coven Shallows north-east of Mirecross, then return to Sergeant Dalla Crane.",
+      "progress": "Can you still hear them chanting? I can.",
+      "completion": "Quiet out there, for once. They will be back, but slower and fewer.\n\nThe captain asked me to see you were looked after. Consider yourself looked after.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 53,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 3000,
+        "money": 150,
+        "choices": [
+          {
+            "item": 1338
+          },
+          {
+            "item": 1336
+          }
+        ]
+      }
+    },
+    {
+      "id": 45,
+      "title": "Wards Against Rot",
+      "level": 14,
+      "minLevel": 13,
+      "giver": 67,
+      "ender": 67,
+      "details": "Every acolyte carries a ward-charm: knotted reed, bone and a bead of that green crystal. The charm keeps the rot off whoever wears it. If I can learn how, I can keep it off my patients.\n\nBring me six ward-charms from the acolytes in the Coven Shallows.",
+      "summary": "Collect 6 Coven Ward-Charms from the Coven Acolytes in the Coven Shallows for Mender Osric Vell in Mirecross.",
+      "progress": "Careful with those. Do not wear one.",
+      "completion": "The crystal is the trick of it. A sliver of the same stuff that is poisoning the pools, tamed with bone and a little blood. Clever. Horrible, but clever.\n\nI can make a cleaner version. Take this in the meantime.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3014,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 3000,
+        "money": 150,
+        "choices": [
+          {
+            "item": 1337
+          },
+          {
+            "item": 1339
+          }
+        ]
+      }
+    },
+    {
+      "id": 46,
+      "title": "The Forward Camp",
+      "level": 15,
+      "minLevel": 14,
+      "giver": 64,
+      "ender": 69,
+      "details": "I have sent Lieutenant Vane south with twenty soldiers to build a camp at Fenhold, on the dry rise past the east causeway. Trolls have been coming up out of the south-east bogs, more of them every week, and they are not coming to pay Gutrot's toll.\n\nTake the causeway east and the track south at the fork. Vane needs every blade she can get.",
+      "summary": "Take the track south from the east causeway to Fenhold and report to Lieutenant Corra Vane.",
+      "progress": "Varro sent you? Then he is more worried than his letters say.",
+      "completion": "Welcome to Fenhold. Three tents, a fence and a fire. Barra will feed you; I will put you to work.",
+      "objectives": [],
+      "rewards": {
+        "xp": 1400,
+        "money": 60
+      }
+    },
+    {
+      "id": 47,
+      "title": "Mudgut Raiders",
+      "level": 15,
+      "minLevel": 14,
+      "giver": 69,
+      "ender": 69,
+      "details": "The trolls call themselves the Mudgut. They live in the wallows south-east of here, and they have started raiding the causeway: carts, soldiers, anything that can be carried off and eaten.\n\nWe are going to teach them that the causeway bites back. Kill ten Mudgut trolls. Watch for the ones that start to heal: hit them harder.",
+      "summary": "Slay 10 Mudgut Trolls in the Mudgut Wallows south-east of Fenhold, then return to Lieutenant Corra Vane.",
+      "progress": "They lost a few. They are still coming.",
+      "completion": "That is the first night in a week they did not come up to the fence. My soldiers slept. I almost did.\n\nHere. Better on you than in our stores.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 74,
+          "count": 10
+        }
+      ],
+      "rewards": {
+        "xp": 3500,
+        "money": 180,
+        "choices": [
+          {
+            "item": 1340
+          },
+          {
+            "item": 1342
+          }
+        ]
+      }
+    },
+    {
+      "id": 48,
+      "title": "Bonecaster Fetishes",
+      "level": 15,
+      "minLevel": 14,
+      "giver": 70,
+      "ender": 70,
+      "details": "The Mudgut bonecasters hex our soldiers with little bundles of bone and feathers. I have seen troll hexes before. They do not glow.\n\nBring me six of their fetishes. I need to know what they are putting in them, and I think I already do.",
+      "summary": "Collect 6 Mudgut Fetishes from the Mudgut Bonecasters in the Mudgut Wallows for Brother Halvard in Fenhold.",
+      "progress": "Have you got them? Do not hold them longer than you must.",
+      "completion": "Green crystal, wound into every one of them. The same crystal as the coven's. The same light that fell on Hollowmere a hundred years ago.\n\nThe coven was not the only one drinking from it.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3015,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 3500,
+        "money": 180,
+        "choices": [
+          {
+            "item": 1341
+          },
+          {
+            "item": 1345
+          }
+        ]
+      }
+    },
+    {
+      "id": 49,
+      "title": "Kin of Gutrot",
+      "level": 16,
+      "minLevel": 15,
+      "giver": 69,
+      "ender": 69,
+      "requires": [
+        47
+      ],
+      "details": "A wounded troll said a name before he died: Gutrot. The troll on the bridge was one of theirs, sent out to take tolls for the clan. Now he is dead, and the Mudgut want blood.\n\nBut that is not why they are so many, or why they are so big. Something in the middle of the wallows keeps them there. They call it the Gorging Pit. Find it, and tell me what they are eating.",
+      "summary": "Find the Gorging Pit in the middle of the Mudgut Wallows, then return to Lieutenant Corra Vane in Fenhold.",
+      "progress": "Well? What is in the pit?",
+      "completion": "Crystal. They are eating the crystal. Mining it out of the mud and eating it like bread.\n\nNo wonder they heal like that. No wonder there are so many of them.",
+      "objectives": [
+        {
+          "type": "explore",
+          "map": 2,
+          "x": 262,
+          "z": -160,
+          "radius": 14,
+          "text": "Find the Gorging Pit"
+        }
+      ],
+      "rewards": {
+        "xp": 3200,
+        "money": 160,
+        "items": [
+          {
+            "item": 4012,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 50,
+      "title": "Crystal in the Stew",
+      "level": 16,
+      "minLevel": 15,
+      "giver": 70,
+      "ender": 70,
+      "requires": [
+        48
+      ],
+      "details": "If the trolls are eating the crystal, then the crystal is growing faster than they can eat it. I need to know how fast, and from what.\n\nThe growths stand all around the Gorging Pit. Break off eight crystals and bring them to me. Wrap your hands.",
+      "summary": "Gather 8 Rotshard Crystals from the growths around the Gorging Pit in the Mudgut Wallows for Brother Halvard in Fenhold.",
+      "progress": "Are they warm? They are warm, aren't they.",
+      "completion": "Warm, and every one of them grows toward the south-west, like flowers toward the sun.\n\nThere is only one thing in the south-west. The old abbey, in Blackwater.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3016,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 4000,
+        "money": 200,
+        "choices": [
+          {
+            "item": 1343
+          },
+          {
+            "item": 1344
+          }
+        ]
+      }
+    },
+    {
+      "id": 51,
+      "title": "Warchief Hrugg",
+      "level": 17,
+      "minLevel": 16,
+      "giver": 69,
+      "ender": 69,
+      "requires": [
+        49
+      ],
+      "details": "Their warchief is Hrugg. Gutrot's brother. He sits at the edge of the wallows on a heap of bones and sends his trolls up the causeway every night.\n\nKill him, and the raids stop. He pounds the mud when he is angry: when he raises his axe, step back.",
+      "summary": "Slay Warchief Hrugg at the edge of the Mudgut Wallows, then return to Lieutenant Corra Vane in Fenhold.",
+      "progress": "Is he still sitting on his heap of bones?",
+      "completion": "Hrugg is dead. The trolls are already fighting over who gets the bones.\n\nFenhold stands because of you. Pick what you want from what we took off him.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 76,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 5000,
+        "money": 300,
+        "choices": [
+          {
+            "item": 1346
+          },
+          {
+            "item": 1347
+          },
+          {
+            "item": 1348
+          }
+        ]
+      }
+    },
+    {
+      "id": 52,
+      "title": "Still Warm",
+      "level": 16,
+      "minLevel": 15,
+      "giver": 61,
+      "ender": 70,
+      "requires": [
+        34
+      ],
+      "details": "The pools by Reedwatch are cooling. Good. But the water coming in from the south-east is not. It is warmer every day, and it smells of the same green working.\n\nThe soldiers have a camp down there, Fenhold. There is a priest with them, Brother Halvard. He knows the old south better than anyone alive. Go and tell him what I told you.",
+      "summary": "Travel to Fenhold, south of the east causeway, and speak with Brother Halvard.",
+      "progress": "Brin sent you? She was always the one who noticed things first.",
+      "completion": "Warm water from the south-east. Yes. I feared as much.\n\nSit. I will tell you about Blackwater, and about the knights who drowned there.",
+      "objectives": [],
+      "rewards": {
+        "xp": 1600,
+        "money": 80
+      }
+    },
+    {
+      "id": 53,
+      "title": "Where the Light Went",
+      "level": 17,
+      "minLevel": 16,
+      "giver": 70,
+      "ender": 70,
+      "requires": [
+        50
+      ],
+      "details": "When the shard fell on Hollowmere, a piece of it broke away and came down here, in Blackwater, beside the abbey of the Drowned Order. The knights of the order went into the water to guard it, and the water rose over them.\n\nGo to Blackwater, south-west of here. Look at the abbey, and look at the pool beside it. Do not go into the pool.",
+      "summary": "Visit the Drowned Abbey and the shore of the Shard Pool in Blackwater Fen, then return to Brother Halvard in Fenhold.",
+      "progress": "What did you see?",
+      "completion": "Knights at their posts in the water, after a hundred years. And the pool glowing green.\n\nIt is still there. The piece of the shard. And it is waking up.",
+      "objectives": [
+        {
+          "type": "explore",
+          "map": 2,
+          "x": 85,
+          "z": -255,
+          "radius": 18,
+          "text": "Visit the Drowned Abbey"
+        },
+        {
+          "type": "explore",
+          "map": 2,
+          "x": 160,
+          "z": -232,
+          "radius": 14,
+          "text": "Look at the Shard Pool"
+        }
+      ],
+      "rewards": {
+        "xp": 3600,
+        "money": 180,
+        "choices": [
+          {
+            "item": 1350
+          },
+          {
+            "item": 1351
+          }
+        ]
+      }
+    },
+    {
+      "id": 54,
+      "title": "Rotshards",
+      "level": 17,
+      "minLevel": 16,
+      "giver": 69,
+      "ender": 69,
+      "requires": [
+        49
+      ],
+      "details": "Things are walking out of Blackwater. Crystal things, the height of a man, that burst like a struck lamp when you hit them. My scouts call them rotshards.\n\nKill ten of them before they reach the camp. When one starts to glow, get away from it.",
+      "summary": "Slay 10 Rotshards in Blackwater Fen south-west of Fenhold, then return to Lieutenant Corra Vane.",
+      "progress": "Are they still walking?",
+      "completion": "Ten fewer. My scouts can sleep in their own tents again.\n\nThis is from the quartermaster's last crate. Make it count.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 77,
+          "count": 10
+        }
+      ],
+      "rewards": {
+        "xp": 4500,
+        "money": 220,
+        "choices": [
+          {
+            "item": 1352
+          },
+          {
+            "item": 1354
+          }
+        ]
+      }
+    },
+    {
+      "id": 55,
+      "title": "Heartstones",
+      "level": 18,
+      "minLevel": 17,
+      "giver": 70,
+      "ender": 70,
+      "requires": [
+        53
+      ],
+      "details": "Every rotshard has a heart: a stone of the purest crystal, where the light sits. When they break, the heart sometimes survives.\n\nBring me six. If I am right about what is in them, I will know how to end this.",
+      "summary": "Collect 6 Rotshard Hearts from the Rotshards in Blackwater Fen for Brother Halvard in Fenhold.",
+      "progress": "Hold one up to the light. No, on second thought, do not.",
+      "completion": "They all beat together. Slowly, all at the same time, like one heart in many pieces.\n\nSomething is keeping time for them. Something in the pool.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3017,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 5000,
+        "money": 240,
+        "choices": [
+          {
+            "item": 1353
+          },
+          {
+            "item": 1355
+          }
+        ]
+      }
+    },
+    {
+      "id": 56,
+      "title": "The Knights Who Drowned",
+      "level": 18,
+      "minLevel": 17,
+      "giver": 70,
+      "ender": 70,
+      "requires": [
+        53
+      ],
+      "details": "The knights of the Drowned Order swore to guard the shard until the end of the world. The water came instead, and they kept their oath anyway. Now the shard is waking, and they guard it from everyone, the living most of all.\n\nThey were my brothers. Put ten of them to rest.",
+      "summary": "Slay 10 Blackwater Knights at the Drowned Abbey in Blackwater Fen, then return to Brother Halvard in Fenhold.",
+      "progress": "Did they speak? Some of them used to speak.",
+      "completion": "Rest, brothers. You have stood long enough.\n\nThank you. Take what they would have wanted a good soldier to have.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 78,
+          "count": 10
+        }
+      ],
+      "rewards": {
+        "xp": 5000,
+        "money": 240,
+        "choices": [
+          {
+            "item": 1356
+          },
+          {
+            "item": 1357
+          }
+        ]
+      }
+    },
+    {
+      "id": 57,
+      "title": "Oaths Returned",
+      "level": 19,
+      "minLevel": 18,
+      "giver": 70,
+      "ender": 70,
+      "requires": [
+        56
+      ],
+      "details": "Every knight of the order wore an oath-seal at his throat: a disk of bronze with his name on the back. While a knight wears it, his oath holds him. Even now.\n\nBring me six seals from the knights at the abbey. I will say their names, and let them go.",
+      "summary": "Collect 6 Blackwater Oath-Seals from the Blackwater Knights at the Drowned Abbey for Brother Halvard in Fenhold.",
+      "progress": "I have the names ready. I have had them ready a long time.",
+      "completion": "Aldric. Tomas. Wenna. Harl. Iver. Mara.\n\nThere. They are free. Thank you for bringing them home.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3018,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 5500,
+        "money": 260,
+        "items": [
+          {
+            "item": 4012,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": 58,
+      "title": "The Last Daughter",
+      "level": 19,
+      "minLevel": 18,
+      "giver": 70,
+      "ender": 70,
+      "requires": [
+        55,
+        56
+      ],
+      "details": "There is a coven witch at the abbey. The knights let her pass; they think she is one of the drowned. She is not. She is Vessa, Mother Rotmaw's eldest, and she has been feeding the pool with the coven's rites since before her mother went into the water.\n\nShe is the one waking the shard. End her.",
+      "summary": "Slay Vessa the Last Daughter at the Drowned Abbey in Blackwater Fen, then return to Brother Halvard in Fenhold.",
+      "progress": "Is she still singing to the pool?",
+      "completion": "The last of the coven. A hundred years, and it ends with one daughter in a drowned abbey.\n\nBut the pool is still glowing. She woke it, and it does not need her any more.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 79,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 6000,
+        "money": 360,
+        "choices": [
+          {
+            "item": 1360
+          },
+          {
+            "item": 1361
+          },
+          {
+            "item": 1362
+          }
+        ]
+      }
+    },
+    {
+      "id": 59,
+      "title": "The Blackwater Heart",
+      "level": 20,
+      "minLevel": 19,
+      "giver": 69,
+      "ender": 69,
+      "requires": [
+        58
+      ],
+      "details": "Halvard says the shard in the pool has grown a body of its own, out of crystal and black water. The rotshards are its pieces; the trolls eat its leavings; the warm water carries it into the whole marsh.\n\nIt stands on the island in the Shard Pool. Gather the strongest people you know, and break it. When it draws the water in, run.",
+      "summary": "Gather allies and destroy the Blackwater Heart in the Shard Pool in Blackwater Fen, then return to Lieutenant Corra Vane in Fenhold.",
+      "progress": "Is it still beating?",
+      "completion": "The pool has gone dark. The water at the fence is cold for the first time since we came.\n\nYou did not save a village. You saved a marsh. Take whatever you want. Take two, if nobody is looking.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 80,
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "xp": 7000,
+        "money": 800,
+        "choices": [
+          {
+            "item": 1363
+          },
+          {
+            "item": 1364
+          },
+          {
+            "item": 1365
+          },
+          {
+            "item": 1366
+          }
+        ]
+      }
+    },
+    {
+      "id": 60,
+      "title": "Word for Reedwatch",
+      "level": 20,
+      "minLevel": 19,
+      "giver": 69,
+      "ender": 60,
+      "requires": [
+        58
+      ],
+      "details": "Warden Ysolde should hear about Blackwater from someone who was there. Take the causeway back to Reedwatch and tell her what lies at the bottom of her marsh.\n\nAnd tell her Fenhold is here to stay.",
+      "summary": "Return to Warden Ysolde Marsh in Reedwatch.",
+      "progress": "You look like someone who has been to Blackwater.",
+      "completion": "A piece of the shard, in our own marsh, for a hundred years. And the coven, and the trolls, and the drowned, all of them drinking from it.\n\nReedwatch owes you more than it can pay. But it can try.",
+      "objectives": [],
+      "rewards": {
+        "xp": 2000,
+        "money": 100
+      }
+    },
+    {
+      "id": 61,
+      "title": "The Bonecasters",
+      "level": 16,
+      "minLevel": 15,
+      "giver": 69,
+      "ender": 69,
+      "requires": [
+        47
+      ],
+      "details": "The bonecasters are the ones who keep the trolls coming. They stand round the Gorging Pit rattling their fetishes, and every troll that goes past them comes up the causeway twice as brave.\n\nKill eight of them. Mind their hexes: a hexed soldier hits like a child.",
+      "summary": "Slay 8 Mudgut Bonecasters round the Gorging Pit in the Mudgut Wallows, then return to Lieutenant Corra Vane in Fenhold.",
+      "progress": "Still rattling out there?",
+      "completion": "Quiet at last. No rattling, no chanting, no hexes. Just trolls, and trolls we can handle.\n\nTake these. Halvard brews them, and he says you have earned the good ones.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 75,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 4000,
+        "money": 200,
+        "items": [
+          {
+            "item": 4012,
+            "count": 2
+          },
+          {
+            "item": 4013,
+            "count": 2
+          }
+        ]
       }
     }
   ]

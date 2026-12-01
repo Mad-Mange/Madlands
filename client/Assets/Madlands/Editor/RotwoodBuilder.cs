@@ -11,7 +11,10 @@ namespace Madlands.Client.Editor
     /// exports it to content/maps/0002/: a flooded forest 768 m across behind the mountains east of Hollowmere. A raised
     /// causeway runs from the west pass (the road from Reedfen) to Reedwatch, the hub on its island, and on over the
     /// troll bridge to Mirecross and the Sunken Coven; branches lead to the Leech Pools, Spider Hollow and the Drowned
-    /// Grove. The east pass toward Amberfall is closed for now. Places are constants here; quests use the same numbers.
+    /// Grove. The east pass toward Amberfall is closed for now. Levels 13-20: a trail up the creek from the bridge to Snapjaw
+    /// Creek and Pike's Landing; a track south from the east causeway to Fenhold, the soldiers' forward camp, on to the
+    /// trolls of the Mudgut Wallows and to Blackwater Fen, where the Drowned Abbey stands beside the Shard Pool. Places are
+    /// constants here; quests use the same numbers.
     ///   Batch: Unity -batchmode -projectPath client -executeMethod Madlands.Client.Editor.RotwoodBuilder.BuildFromCommandLine
     /// </summary>
     public static class RotwoodBuilder
@@ -46,6 +49,28 @@ namespace Madlands.Client.Editor
         public static readonly Vector2 Stillpool = new Vector2(-62f, -112f);
         public static readonly Vector2 Greenrush = new Vector2(-236f, 62f);
         public static readonly Vector2 Witchlight = new Vector2(28f, -22f);
+        // Levels 13-20 (docs/zones/rotwood.md).
+        /// <summary>The creek north of the bridge, where the snapjaws lie; Pike's Landing, the fishers' camp, at its head.</summary>
+        public static readonly Vector2 SnapjawCreek = new Vector2(8f, 205f);
+        public static readonly Vector2 PikesLanding = new Vector2(-4f, 262f);
+        /// <summary>Old Ironjaw's bank, downstream of the landing: far enough that searching the landing does not wake him.</summary>
+        public static readonly Vector2 IronjawBank = new Vector2(-12f, 226f);
+        public static readonly Vector2 Fenhold = new Vector2(200f, -30f);
+        private const float FenholdRadius = 20f;
+        public static readonly Vector2 MudgutWallows = new Vector2(250f, -140f);
+        public static readonly Vector2 GorgingPit = new Vector2(262f, -160f);
+        /// <summary>Warchief Hrugg's heap of bones at the wallows' edge, out of reach of whoever looks into the pit.</summary>
+        public static readonly Vector2 HruggsSeat = new Vector2(272f, -108f);
+        public static readonly Vector2 BlackwaterFen = new Vector2(125f, -250f);
+        public static readonly Vector2 DrownedAbbey = new Vector2(85f, -258f);
+        /// <summary>The abbey's broken door, where the track from Fenhold ends ("Where the Light Went").</summary>
+        public static readonly Vector2 AbbeyGate = new Vector2(88f, -226f);
+        /// <summary>Vessa at the abbey's altar, deep enough inside that a visit to the door does not draw her.</summary>
+        public static readonly Vector2 VessaAltar = new Vector2(80f, -272f);
+        /// <summary>The pool with the piece of the shard in it; the Blackwater Heart stands on its island.</summary>
+        public static readonly Vector2 ShardPool = new Vector2(165f, -262f);
+        /// <summary>Where the quest looks at the pool from: far enough from the Heart not to wake it.</summary>
+        public static readonly Vector2 ShardPoolShore = new Vector2(150f, -222f);
 
         /// <summary>The causeway and its branches (raised above the water, painted as a path).</summary>
         private static readonly Vector2[][] Roads =
@@ -57,6 +82,12 @@ namespace Madlands.Client.Editor
             new[] { new Vector2(166f, 146f), new Vector2(200f, 178f), new Vector2(222f, 206f) },
             new[] { new Vector2(172f, 124f), new Vector2(225f, 105f), new Vector2(290f, 70f), EastGate, new Vector2(384f, 42f) },
             new[] { new Vector2(0f, -5f), new Vector2(40f, -55f), new Vector2(78f, -98f) },
+            // Up the creek's east bank from the bridge to Pike's Landing.
+            new[] { new Vector2(95f, 100f), new Vector2(75f, 150f), new Vector2(45f, 200f), new Vector2(18f, 245f), PikesLanding + new Vector2(6f, -2f) },
+            // South from the east causeway to Fenhold, and on from its gates to the wallows and to Blackwater's abbey.
+            new[] { new Vector2(225f, 105f), new Vector2(220f, 40f), Fenhold + new Vector2(0f, 24f) },
+            new[] { Fenhold + new Vector2(10f, -22f), new Vector2(222f, -80f), new Vector2(232f, -102f) },
+            new[] { Fenhold + new Vector2(-12f, -20f), new Vector2(170f, -110f), new Vector2(150f, -175f), new Vector2(118f, -210f), AbbeyGate },
         };
 
         /// <summary>Level islands: the hubs, the gates and the coven's doorstep.</summary>
@@ -64,11 +95,15 @@ namespace Madlands.Client.Editor
         {
             (Reedwatch, ReedwatchRadius + 6f, WaterLevel + 1.7f), (Mirecross, MirecrossRadius + 4f, WaterLevel + 1.5f),
             (WestGate, 12f, WaterLevel + 1.6f), (EastGate, 12f, WaterLevel + 1.6f), (SunkenCoven + new Vector2(-14f, -14f), 9f, WaterLevel + 0.9f),
+            (Fenhold, FenholdRadius + 4f, WaterLevel + 1.5f), (PikesLanding, 9f, WaterLevel + 1.1f), (ShardPool, 7f, WaterLevel + 0.8f),
         };
 
         private const int RotwoodLeech = 50, BogSpider = 51, BogboundDead = 52, CovenAcolyte = 53, SisterMorrow = 54, Gutrot = 55, OldBloatback = 56, MotherRotmaw = 57;
         private const int WardenYsolde = 60, HerbalistBrin = 61, InnkeeperDorrit = 62, TraderMossel = 63, CaptainHale = 64, WardenOstra = 65;
-        private const int MossyChest = 4;
+        private const int SergeantCrane = 66, MenderOsric = 67, QuartermasterWynn = 68, LieutenantVane = 69, BrotherHalvard = 70, CookBarra = 71;
+        private const int Snapjaw = 72, OldIronjaw = 73, MudgutTroll = 74, MudgutBonecaster = 75, WarchiefHrugg = 76, Rotshard = 77,
+            BlackwaterKnight = 78, Vessa = 79, BlackwaterHeart = 80;
+        private const int MossyChest = 4, RotshardGrowth = 5, SunkenStrongbox = 6;
 
         private static ZoneKit _kit;
 
@@ -109,12 +144,15 @@ namespace Madlands.Client.Editor
             });
             CreateReedwatch();
             CreateMirecross();
+            CreateFenhold();
             CreateBoardwalks();
             CreateGates();
             CreateLandmarks();
+            CreateSouthEast(new System.Random(3105));
             CreateWilds(new System.Random(3101));
             CreateSpawns(new System.Random(3102));
             CreateChests();
+            CreateGrowths(new System.Random(3106));
             CreateLights();
             PlantGroundCover(new System.Random(3103));
             CreateMapInfo();
@@ -158,6 +196,17 @@ namespace Madlands.Client.Editor
             h -= Near(x, z, CovenShallows, 75f) * 1.1f;
             h -= Near(x, z, SunkenCoven, 45f) * 1.3f;
             h -= Near(x, z, DrownedGrove, 70f) * 0.4f;
+            // Levels 13-20: Fenhold on a dry rise; the wallows churned mud with the Gorging Pit's shallow water in their middle;
+            // Blackwater lower than the rest, the abbey on its half-drowned mound and the Shard Pool deepest (still wadeable).
+            h += Near(x, z, Fenhold, 60f) * 0.6f;
+            h += Near(x, z, MudgutWallows, 70f) * 0.3f;
+            h -= Near(x, z, GorgingPit, 16f) * 1.0f;
+            h -= Near(x, z, BlackwaterFen, 95f) * 0.5f;
+            h += Near(x, z, DrownedAbbey, 32f) * 1.1f;
+            h -= Near(x, z, ShardPool, 30f) * 1.0f;
+            // The abbey's floor: dry flagstones inside its walls, its edges running down into the fen.
+            float abbey = Vector2.Distance(p, DrownedAbbey);
+            if (abbey < 30f) h = Mathf.Max(h, Mathf.Lerp(WaterLevel + 0.7f + N(x, z, 0.1f, 0.12f, 37f), h, Smooth((abbey - 18f) / 12f)));
             // The creek: a channel of deeper (still wadeable) water under the troll bridge.
             float creek = CreekDistance(x, z);
             if (creek < 14f) h = Mathf.Lerp(WaterLevel - 0.9f, h, Smooth((creek - 4f) / 10f));
@@ -198,10 +247,12 @@ namespace Madlands.Client.Editor
                 float height = HeightAt(x, z);
                 float rock = Mathf.Max(Smooth((steep - 28f) / 9f), Smooth((height - 40f) / 20f) * 0.7f);
                 float road = 1f - Smooth((RoadDistance(p) - 2.4f) / 1.8f);
-                float hubs = Mathf.Max(Near(x, z, Reedwatch, ReedwatchRadius - 4f) * 1.6f, Near(x, z, Mirecross, MirecrossRadius) * 1.6f)
-                             * Smooth(N(x, z, 0.12f, 1f, 85f) + 0.7f);
+                float hubs = Mathf.Max(Mathf.Max(Near(x, z, Reedwatch, ReedwatchRadius - 4f) * 1.6f, Near(x, z, Mirecross, MirecrossRadius) * 1.6f),
+                                 Near(x, z, Fenhold, FenholdRadius) * 1.6f) * Smooth(N(x, z, 0.12f, 1f, 85f) + 0.7f);
+                // The abbey's old flagstones show through the moss.
+                rock = Mathf.Max(rock, Near(x, z, DrownedAbbey, 24f) * Smooth(N(x, z, 0.2f, 1f, 89f) + 0.4f));
                 float path = Mathf.Clamp01(Mathf.Max(road, hubs));
-                float mud = Smooth((WaterLevel + 0.85f - height) / 0.9f);
+                float mud = Mathf.Max(Smooth((WaterLevel + 0.85f - height) / 0.9f), Near(x, z, MudgutWallows, 62f) * 1.5f * Smooth(N(x, z, 0.05f, 1f, 93f) + 0.6f));
                 float forest = Mathf.Clamp01(Near(x, z, SpiderHollow, 150f) * 2.2f + Near(x, z, DrownedGrove, 80f) * 1.4f) * Smooth(N(x, z, 0.03f, 1f, 3f) + 0.6f);
                 float reeds = Smooth(N(x, z, 0.014f, 1f, 87f) * 1.8f + 0.2f) * (1f - Smooth((height - WaterLevel - 1.4f) / 1f));
 
@@ -267,6 +318,28 @@ namespace Madlands.Client.Editor
         }
 
         private static float Face(Vector2 from, Vector2 to) => Mathf.Atan2(to.x - from.x, to.y - from.y) * Mathf.Rad2Deg;
+
+        /// <summary>No trees in the places that must be seen: the landing, the pit, the abbey and the Shard Pool.</summary>
+        private static bool OpenPlaceClear(Vector2 p) =>
+            Vector2.Distance(p, PikesLanding) > 14f && Vector2.Distance(p, GorgingPit) > 20f && Vector2.Distance(p, HruggsSeat) > 18f
+            && Vector2.Distance(p, DrownedAbbey) > 26f && Vector2.Distance(p, ShardPool) > 26f;
+
+        /// <summary>The nearest spot to <paramref name="at"/> whose ground is no deeper than ankle-deep water.</summary>
+        private static Vector2 Ashore(Vector2 at, float minHeight)
+        {
+            for (int ring = 0; ring <= 60; ring++)
+            {
+                int steps = ring == 0 ? 1 : 8 + ring * 2;
+                for (int i = 0; i < steps; i++)
+                {
+                    float a = i * Mathf.PI * 2f / steps;
+                    var q = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (ring * 0.5f);
+                    if (_kit.GroundAt(q.x, q.y) >= minHeight) return q;
+                }
+            }
+            Debug.LogWarning($"[RotwoodBuilder] no ground above {minHeight} near {at}");
+            return at;
+        }
 
         // ------------------------------------------------------------------ Reedwatch
 
@@ -359,6 +432,111 @@ namespace Madlands.Client.Editor
             }
         }
 
+        /// <summary>
+        /// Fenhold: Lieutenant Vane's forward camp on a dry rise south of the east causeway. A fence with three ways out (north to
+        /// the causeway, south-east to the wallows, south-west to Blackwater), tents, a watchtower, Barra's fire and cookpot.
+        /// </summary>
+        private static void CreateFenhold()
+        {
+            var parent = ZoneKit.Group("Fenhold");
+            var c = Fenhold;
+            Place("Watchtower", parent, c.x - 13f, c.y + 12f, 135f);
+            Place("Tent", parent, c.x + 11f, c.y + 9f, 220f);
+            Place("Tent", parent, c.x - 12f, c.y - 6f, 70f);
+            Place("Tent", parent, c.x + 12f, c.y - 9f, 300f);
+            Place("Campfire", parent, c.x, c.y, 0f, 1f, Collide.None);
+            Place("Cauldron", parent, c.x + 6f, c.y + 2f, 0f);
+            Place("BannerPole", parent, c.x - 3f, c.y + 8f, 200f, 1f, Collide.Trunk, trunkRadius: 0.12f);
+            foreach (var (x, z) in new[] { (-6f, 15f), (6f, 15f), (14f, -15f), (-15f, -12f) })
+                Place("LanternPost", parent, c.x + x, c.y + z, 0f, 1f, Collide.Trunk, trunkRadius: 0.15f);
+            foreach (var (x, z, yaw) in new[] { (8f, 11f, 15f), (9.5f, 12.5f, 50f), (-8f, -12f, 0f), (7f, -14f, 30f) })
+                Place(yaw > 40f ? "Barrel" : "Crate", parent, c.x + x, c.y + z, yaw);
+            Place("Sacks", parent, c.x + 8f, c.y + 4f, 0f, 1f, Collide.None);
+            // A fence round the rise with gaps where the tracks leave: north (0), south-east (155) and south-west (211).
+            foreach (float a in new[] { 40f, 75f, 110f, 250f, 285f, 320f })
+            {
+                float r = a * Mathf.Deg2Rad;
+                Place("Fence", parent, c.x + Mathf.Sin(r) * (FenholdRadius - 1f), c.y + Mathf.Cos(r) * (FenholdRadius - 1f), a + 90f);
+            }
+            Place("Signpost", parent, c.x + 4f, c.y + FenholdRadius + 3f, 0f, 1f, Collide.Trunk, trunkRadius: 0.1f);
+        }
+
+        /// <summary>
+        /// Levels 13-20: Pike's Landing at the head of the creek; the Mudgut Wallows (troll huts, fires, bone totems and the
+        /// crystal round the Gorging Pit, Hrugg's heap of bones); Blackwater Fen (the Drowned Abbey's walls and pillars, the
+        /// Shard Pool with the green shard growing out of its island).
+        /// </summary>
+        private static void CreateSouthEast(System.Random rng)
+        {
+            var parent = ZoneKit.Group("Levels13to20");
+            // Pike's Landing: the fishers' camp, empty, its boats gone; a jetty out into the creek.
+            var l = PikesLanding;
+            Place("Tent", parent, l.x + 3f, l.y + 4f, 250f);
+            Place("Tent", parent, l.x - 2f, l.y - 5f, 300f);
+            Place("Dock", parent, l.x - 10f, l.y - 2f, 270f, 1f, Collide.None, sink: 0f);
+            Place("Barrel", parent, l.x + 5f, l.y - 2f, 20f);
+            Place("Crate", parent, l.x + 6f, l.y - 3.5f, 60f);
+            Place("Sacks", parent, l.x + 1f, l.y + 0.5f, 0f, 1f, Collide.None);
+            Place("Log", parent, l.x - 4f, l.y + 2f, 80f);
+            Place("Signpost", parent, l.x + 8f, l.y - 7f, 200f, 1f, Collide.Trunk, trunkRadius: 0.1f);
+
+            // The Mudgut Wallows: huts round fires, bone totems, stewpots, and the crystal they dig out of the pit.
+            var w = MudgutWallows;
+            foreach (var (x, z, yaw) in new[] { (-22f, 18f, 140f), (-30f, -8f, 80f), (16f, 26f, 200f), (28f, 2f, 260f), (-8f, -34f, 20f) })
+                Place("Tent", parent, w.x + x, w.y + z, yaw);
+            foreach (var (x, z) in new[] { (-16f, 6f), (14f, 12f) })
+            {
+                Place("Campfire", parent, w.x + x, w.y + z, 0f, 1f, Collide.None);
+                Place("Cauldron", parent, w.x + x + 3f, w.y + z - 2f, 0f, 1.2f);
+            }
+            foreach (var (x, z) in new[] { (-34f, 22f), (30f, 30f), (-26f, -30f), (36f, -12f) })
+            {
+                Place("BannerPole", parent, w.x + x, w.y + z, Range(rng, 0f, 360f), 1f, Collide.Trunk, trunkRadius: 0.12f);
+                Place("BeastSkull", parent, w.x + x + 1.5f, w.y + z - 1f, Range(rng, 0f, 360f), 0.8f, Collide.None);
+            }
+            for (int i = 0; i < 7; i++)
+            {
+                float a = i * Mathf.PI * 2f / 7f + Range(rng, -0.2f, 0.2f);
+                var at = GorgingPit + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Range(rng, 15f, 19f);
+                Place("RotshardCluster", parent, at, Range(rng, 0f, 360f), Range(rng, 0.8f, 1.3f), Collide.None, sink: 0.2f);
+            }
+            Place("RotshardCluster", parent, GorgingPit + new Vector2(3f, -2f), 40f, 1.6f, Collide.None, sink: 0.4f);
+            // Hrugg's seat: a heap of bones and a skull as big as a cart, his banner and a fire.
+            var s = HruggsSeat;
+            Place("BeastSkull", parent, s.x + 3f, s.y + 2f, 200f, 1.5f, Collide.None);
+            Place("BeastSkull", parent, s.x - 2f, s.y + 4f, 120f, 0.9f, Collide.None);
+            Place("BannerPole", parent, s.x + 4f, s.y - 3f, 220f, 1.3f, Collide.Trunk, trunkRadius: 0.15f);
+            Place("Campfire", parent, s.x - 5f, s.y - 6f, 0f, 1f, Collide.None);
+            Place("Log", parent, s.x + 1f, s.y + 6f, 30f);
+
+            // Blackwater Fen: the Drowned Abbey, a nave of broken walls and two rows of pillars running north-south, the altar at
+            // its south end; the Shard Pool east of it with green crystal breaking out of the island and round its shore.
+            var abbey = DrownedAbbey;
+            foreach (float side in new[] { -9f, 9f })
+            {
+                for (int i = 0; i < 4; i++)
+                    if (!(side < 0f && i == 2)) // a wall fallen in on the west side
+                        Place("RuinWall", parent, abbey.x + side, abbey.y + 18f - i * 10f, 0f, 1.6f, sink: 0.5f);
+                for (int i = 0; i < 4; i++)
+                    Place("RuinPillar", parent, abbey.x + side * 0.55f, abbey.y + 14f - i * 9f, Range(rng, 0f, 360f), 1.6f, sink: 0.4f);
+            }
+            Place("RuinWall", parent, abbey.x - 4f, abbey.y - 22f, 90f, 1.6f, sink: 0.5f);
+            Place("RuinWall", parent, abbey.x + 5f, abbey.y - 22f, 90f, 1.6f, sink: 0.5f);
+            Place("Waystone", parent, VessaAltar.x + 2f, VessaAltar.y - 3f, 0f, 1.3f, Collide.Mesh);
+            Place("RotshardCluster", parent, VessaAltar + new Vector2(-3f, -4f), 120f, 0.9f, Collide.None, sink: 0.2f);
+            Place("RuinPillar", parent, AbbeyGate.x - 4f, AbbeyGate.y + 2f, 0f, 1.4f, sink: 0.4f);
+            Place("RuinPillar", parent, AbbeyGate.x + 4f, AbbeyGate.y + 2f, 0f, 1.4f, sink: 0.4f);
+            var pool = ShardPool;
+            Place("RotshardCluster", parent, pool + new Vector2(-1f, -4f), 0f, 2.6f, Collide.None, sink: 0.3f);
+            for (int i = 0; i < 9; i++)
+            {
+                float a = i * Mathf.PI * 2f / 9f + Range(rng, -0.15f, 0.15f);
+                var at = pool + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Range(rng, 20f, 27f);
+                if (Vector2.Distance(at, ShardPoolShore) < 8f) continue;
+                Place("RotshardCluster", parent, at, Range(rng, 0f, 360f), Range(rng, 0.9f, 1.8f), Collide.None, sink: 0.3f);
+            }
+        }
+
         /// <summary>The west pass where the road from Hollowmere comes in, and the closed east pass toward Amberfall.</summary>
         private static void CreateGates()
         {
@@ -436,8 +614,9 @@ namespace Madlands.Client.Editor
                 if (!Wild(p, 7f) || _kit.Steepness(p) > 26f) continue;
                 bool inClearing = false;
                 foreach (var clearing in SpiderClearings) inClearing |= Vector2.Distance(p, clearing) < ClearingRadius;
-                if (inClearing) continue;
-                float density = 0.25f + Near(p.x, p.y, SpiderHollow, 150f) * 1.1f + Near(p.x, p.y, DrownedGrove, 85f) * 1.1f + Smooth(N(p.x, p.y, 0.02f, 1f, 41f) + 0.2f) * 0.4f;
+                if (inClearing || !OpenPlaceClear(p)) continue;
+                float density = 0.25f + Near(p.x, p.y, SpiderHollow, 150f) * 1.1f + Near(p.x, p.y, DrownedGrove, 85f) * 1.1f + Smooth(N(p.x, p.y, 0.02f, 1f, 41f) + 0.2f) * 0.4f
+                                + Near(p.x, p.y, BlackwaterFen, 100f) * 0.9f - Near(p.x, p.y, MudgutWallows, 75f) * 0.6f;
                 if (rng.NextDouble() > density * 0.7f) continue;
                 bool dry = _kit.Dry(p, 0.6f);
                 bool hollow = Near(p.x, p.y, SpiderHollow, 150f) > 0.3f;
@@ -445,6 +624,8 @@ namespace Madlands.Client.Editor
                 double roll = rng.NextDouble();
                 string tree = !dry ? (roll < 0.55 ? (roll < 0.28 ? "TreeMarsh1" : "TreeMarsh2") : "TreeDead")
                     : roll < 0.25 ? "TreeDead" : roll < 0.82 ? (roll < 0.53 ? "TreeMarsh1" : "TreeMarsh2") : roll < 0.91 ? "TreeOak1" : "TreeOak2";
+                // Blackwater's trees drowned with the abbey: most of them stand dead.
+                if (roll < 0.7 && Near(p.x, p.y, BlackwaterFen, 100f) > 0.25f) tree = "TreeDead";
                 bool marsh = tree.StartsWith("TreeMarsh", StringComparison.Ordinal);
                 Place(tree, trees, p.x, p.y, Range(rng, 0f, 360f), Range(rng, 0.9f, hollow ? 1.5f : 1.3f), Collide.Trunk,
                     sink: marsh ? 0f : dry ? 0.1f : 0.6f, trunkRadius: marsh ? 0.3f : 0.35f);
@@ -491,13 +672,13 @@ namespace Madlands.Client.Editor
             // Every creature so far: a pack keeps its members `spacing` apart from all of them, so a player who fights one
             // is not inside another's aggro radius (11-13 m, more against lower levels) and can pull them one at a time.
             var occupied = new List<Vector2>();
-            void Pack(int creature, Vector2 center, float radius, int count, float wander, bool water, float spacing = 0f)
+            void Pack(int creature, Vector2 center, float radius, int count, float wander, bool water, float spacing = 0f, Func<Vector2, bool> allowed = null)
             {
                 int placed = 0;
                 for (int tries = 0; placed < count && tries < count * 200; tries++)
                 {
                     var p = Around(rng, center, radius);
-                    if (!Wild(p, 7f)) continue;
+                    if (!Wild(p, 7f) || (allowed != null && !allowed(p))) continue;
                     // Out of the deep water; marsh creatures may stand in the shallows.
                     float h = _kit.GroundAt(p.x, p.y);
                     if (h < WaterLevel - (water ? 0.5f : 0.05f)) continue;
@@ -544,13 +725,49 @@ namespace Madlands.Client.Editor
             _kit.Spawn(Gutrot, TrollBridge.x + 14f, TrollBridge.y + 15f, Face(TrollBridge + new Vector2(14f, 15f), TrollBridge), 3f);
             // On the coven's doorstep (dry ground), facing the way in.
             _kit.Spawn(MotherRotmaw, SunkenCoven.x - 13f, SunkenCoven.y - 13f, 225f, 2f);
+
+            // ---------------------------------------------------------- levels 13-20 (docs/zones/rotwood.md)
+            // Mirecross's new people, and Fenhold's.
+            var m = Mirecross;
+            _kit.Spawn(SergeantCrane, m.x + 6f, m.y - 4f, 250f);
+            _kit.Spawn(MenderOsric, m.x - 7f, m.y - 3f, 90f);
+            _kit.Spawn(QuartermasterWynn, m.x - 3f, m.y + 10f, 160f);
+            var f = Fenhold;
+            _kit.Spawn(LieutenantVane, f.x - 2f, f.y + 5f, 180f);
+            _kit.Spawn(BrotherHalvard, f.x - 8f, f.y - 3f, 120f);
+            _kit.Spawn(CookBarra, f.x + 7f, f.y + 5f, 200f);
+
+            // Levels 13-15: snapjaws along the creek north of the bridge; Old Ironjaw on his bank below Pike's Landing.
+            var ironjaw = Ashore(IronjawBank, WaterLevel - 0.3f);
+            _kit.Spawn(OldIronjaw, ironjaw.x, ironjaw.y, Face(ironjaw, PikesLanding), 3f);
+            occupied.Add(ironjaw);
+            bool AwayFromLanding(Vector2 p) => Vector2.Distance(p, PikesLanding) > 24f;
+            Pack(Snapjaw, new Vector2(24f, 150f), 30f, 5, 3f, water: true, spacing: 21f, allowed: AwayFromLanding);
+            Pack(Snapjaw, new Vector2(8f, 198f), 30f, 5, 3f, water: true, spacing: 21f, allowed: AwayFromLanding);
+            Pack(Snapjaw, new Vector2(-14f, 236f), 34f, 3, 3f, water: true, spacing: 21f, allowed: AwayFromLanding);
+            // Levels 15-17: the Mudgut trolls round their fires, the bonecasters round the pit, Warchief Hrugg at the wallows' edge
+            // (far enough from the rest to be fought alone).
+            _kit.Spawn(WarchiefHrugg, HruggsSeat.x, HruggsSeat.y, Face(HruggsSeat, MudgutWallows), 2f);
+            occupied.Add(HruggsSeat);
+            bool AwayFromHrugg(Vector2 p) => Vector2.Distance(p, HruggsSeat) > 26f;
+            Pack(MudgutBonecaster, GorgingPit, 30f, 6, 2f, water: true, spacing: 19f, allowed: AwayFromHrugg);
+            Pack(MudgutTroll, MudgutWallows, 58f, 13, 3f, water: true, spacing: 19f, allowed: AwayFromHrugg);
+            // Levels 17-20: Blackwater. The Heart on its island, Vessa at the altar, the knights at their posts round the abbey,
+            // the rotshards walking the fen (none close enough to the Heart to join its fight).
+            _kit.Spawn(BlackwaterHeart, ShardPool.x, ShardPool.y + 3f, 0f, 1.5f);
+            _kit.Spawn(Vessa, VessaAltar.x, VessaAltar.y, 0f, 1f);
+            occupied.Add(VessaAltar);
+            bool AwayFromHeart(Vector2 p) => Vector2.Distance(p, ShardPool) > 30f && Vector2.Distance(p, ShardPoolShore) > 12f;
+            Pack(BlackwaterKnight, DrownedAbbey, 48f, 12, 2f, water: true, spacing: 17f, allowed: p => AwayFromHeart(p) && Vector2.Distance(p, AbbeyGate) > 6f);
+            Pack(Rotshard, ShardPool, 62f, 8, 4f, water: true, spacing: 21f, allowed: AwayFromHeart);
+            Pack(Rotshard, ShardPool + new Vector2(35f, 45f), 36f, 6, 4f, water: true, spacing: 21f, allowed: AwayFromHeart);
         }
 
         /// <summary>Mossy chests: one of each pool out at a time (Spider Hollow, the Drowned Grove, the Leech Pools).</summary>
         private static void CreateChests()
         {
             Physics.SyncTransforms();
-            void Chest(int pool, Vector2 at, Vector2 facing)
+            void Chest(int pool, Vector2 at, Vector2 facing, int chest = MossyChest)
             {
                 // The nearest dry spot clear of props (within 40 m).
                 var spot = at;
@@ -574,7 +791,7 @@ namespace Madlands.Client.Editor
                     if (found) break;
                     if (ring == 80) Debug.LogWarning($"[RotwoodBuilder] no dry spot for a chest near {at}");
                 }
-                _kit.ObjectSpawn(MossyChest, spot.x, spot.y, Face(spot, facing), pool);
+                _kit.ObjectSpawn(chest, spot.x, spot.y, Face(spot, facing), pool);
             }
             Chest(6, SpiderHollow + new Vector2(-24f, 30f), SpiderHollow);
             Chest(6, SpiderHollow + new Vector2(36f, -12f), SpiderHollow);
@@ -585,6 +802,30 @@ namespace Madlands.Client.Editor
             Chest(8, LeechPools + new Vector2(-30f, 18f), LeechPools);
             Chest(8, LeechPools + new Vector2(28f, 26f), LeechPools);
             Chest(8, LeechPools + new Vector2(4f, -42f), LeechPools);
+            // Levels 13-20: mossy chests up the creek, sunken strongboxes in the wallows and in Blackwater.
+            Chest(9, SnapjawCreek + new Vector2(30f, -40f), SnapjawCreek);
+            Chest(9, SnapjawCreek + new Vector2(-30f, 10f), SnapjawCreek);
+            Chest(9, PikesLanding + new Vector2(10f, 6f), PikesLanding);
+            Chest(10, MudgutWallows + new Vector2(-24f, 22f), MudgutWallows, SunkenStrongbox);
+            Chest(10, MudgutWallows + new Vector2(30f, -4f), MudgutWallows, SunkenStrongbox);
+            Chest(10, MudgutWallows + new Vector2(-6f, -38f), MudgutWallows, SunkenStrongbox);
+            Chest(11, DrownedAbbey + new Vector2(0f, 4f), DrownedAbbey, SunkenStrongbox);
+            Chest(11, ShardPool + new Vector2(32f, 14f), ShardPool, SunkenStrongbox);
+            Chest(11, BlackwaterFen + new Vector2(-10f, 40f), BlackwaterFen, SunkenStrongbox);
+        }
+
+        /// <summary>
+        /// The rotshard growths round the Gorging Pit ("Crystal in the Stew"): knee-high crystal the trolls dig out of the mud,
+        /// gathered by players who still need it, back 40 seconds later.
+        /// </summary>
+        private static void CreateGrowths(System.Random rng)
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI * 2f / 12f + Range(rng, -0.15f, 0.15f);
+                var at = Ashore(GorgingPit + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Range(rng, 10f, 24f), WaterLevel - 0.2f);
+                _kit.ObjectSpawn(RotshardGrowth, at.x, at.y, Range(rng, 0f, 360f));
+            }
         }
 
         /// <summary>
@@ -609,6 +850,16 @@ namespace Madlands.Client.Editor
             var rot = new Color(0.55f, 1f, 0.35f);
             _kit.PointLight(parent, CovenShallows.x, CovenShallows.y, 1.4f, rot, 12f, 2f);
             _kit.PointLight(parent, SunkenCoven.x, SunkenCoven.y, 2f, rot, 14f, 2.4f);
+            // Fenhold's fire and lanterns, the trolls' fires, the green of the pit, the altar and the Shard Pool.
+            _kit.PointLight(parent, Fenhold.x, Fenhold.y, 1.2f, new Color(1f, 0.6f, 0.25f), 10f, 2f);
+            foreach (var (x, z) in new[] { (-6f, 15f), (6f, 15f), (14f, -15f), (-15f, -12f) })
+                _kit.PointLight(parent, Fenhold.x + x, Fenhold.y + z, 2.6f, warm, 8f, 1.4f);
+            foreach (var (x, z) in new[] { (-16f, 6f), (14f, 12f) })
+                _kit.PointLight(parent, MudgutWallows.x + x, MudgutWallows.y + z, 1.2f, new Color(1f, 0.55f, 0.22f), 10f, 1.8f);
+            _kit.PointLight(parent, HruggsSeat.x - 5f, HruggsSeat.y - 6f, 1.2f, new Color(1f, 0.55f, 0.22f), 9f, 1.6f);
+            _kit.PointLight(parent, GorgingPit.x, GorgingPit.y, 1.6f, rot, 16f, 2.2f);
+            _kit.PointLight(parent, VessaAltar.x, VessaAltar.y, 1.8f, rot, 12f, 2f);
+            _kit.PointLight(parent, ShardPool.x, ShardPool.y, 3f, rot, 26f, 3f);
         }
 
         private static void CreateMapInfo()
@@ -617,6 +868,11 @@ namespace Madlands.Client.Editor
             {
                 new MapArea { name = "Reedwatch", center = Reedwatch, radius = ReedwatchRadius + 8f, music = "music_mirewatch", ambience = "amb_village", rest = true },
                 new MapArea { name = "Mirecross", center = Mirecross, radius = MirecrossRadius + 8f, ambience = "amb_village" },
+                new MapArea { name = "Fenhold", center = Fenhold, radius = FenholdRadius + 8f, ambience = "amb_village", rest = true },
+                new MapArea { name = "Pike's Landing", center = PikesLanding, radius = 22f },
+                new MapArea { name = "The Gorging Pit", center = GorgingPit, radius = 24f, music = "music_drowned" },
+                new MapArea { name = "The Drowned Abbey", center = DrownedAbbey, radius = 34f, music = "music_drowned", ambience = "amb_ruins" },
+                new MapArea { name = "The Shard Pool", center = ShardPool, radius = 34f, music = "music_drowned", ambience = "amb_ruins" },
                 new MapArea { name = "The West Pass", center = WestGate, radius = 30f },
                 new MapArea { name = "The East Pass", center = EastGate, radius = 30f },
                 new MapArea { name = "Gutrot's Bridge", center = TrollBridge, radius = 22f, music = "music_drowned" },
@@ -625,6 +881,9 @@ namespace Madlands.Client.Editor
                 new MapArea { name = "The Drowned Grove", center = DrownedGrove, radius = 70f, music = "music_drowned", ambience = "amb_ruins" },
                 new MapArea { name = "The Leech Pools", center = LeechPools, radius = 80f },
                 new MapArea { name = "Spider Hollow", center = SpiderHollow, radius = 110f, music = "music_greywood", ambience = "amb_forest" },
+                new MapArea { name = "Snapjaw Creek", center = SnapjawCreek, radius = 70f },
+                new MapArea { name = "The Mudgut Wallows", center = MudgutWallows, radius = 70f, music = "music_greywood" },
+                new MapArea { name = "Blackwater Fen", center = BlackwaterFen, radius = 90f, music = "music_drowned", ambience = "amb_ruins" },
             });
             // Green-grey mist on the pools: just over the water, under the causeway (1.35 m up) and the hubs.
             ZoneKit.AddGroundMist(info, WaterLevel + 0.45f, new Color(0.68f, 0.76f, 0.64f, 0.5f));

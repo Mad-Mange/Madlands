@@ -207,6 +207,8 @@ MonoBehaviour:
     Prefab: {fileID: 919132149155446097, guid: d0936ea0a36ac9640b226bb30f6bcd06, type: 3}
   - Name: RockSpireNatural
     Prefab: {fileID: 919132149155446097, guid: 0844d070d94248f4a9002fccd68ae7e6, type: 3}
+  - Name: RotshardCluster
+    Prefab: {fileID: 919132149155446097, guid: 56ea3e1216fb67943859e0b00b3e83ce, type: 3}
   - Name: RuinPillar
     Prefab: {fileID: 919132149155446097, guid: 4b31d2432f945a84c9ec813f8b502d6c, type: 3}
   - Name: RuinWall

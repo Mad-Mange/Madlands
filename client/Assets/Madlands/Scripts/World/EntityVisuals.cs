@@ -279,7 +279,14 @@ namespace Madlands.Client
             if (!Tinted.TryGetValue((source, color), out var tinted))
             {
                 tinted = new Material(source) { name = source.name + " (tinted)" };
-                tinted.SetColor("_BaseColor", color);
+                if (source.IsKeywordEnabled("_EMISSION"))
+                {
+                    // A glowing part (eyes, crystals) gets its light from the emission, as ArtImporter sets it up: a dark base
+                    // and the new color as the glow, or it would keep shining in its old color.
+                    tinted.SetColor("_BaseColor", color * 0.25f);
+                    tinted.SetColor("_EmissionColor", color * 1.1f);
+                }
+                else tinted.SetColor("_BaseColor", color);
                 Tinted.Add((source, color), tinted);
             }
             return tinted;
@@ -457,6 +464,23 @@ namespace Madlands.Client
         public const uint MarshTraderDisplay = 153;
         public const uint MirecrossCaptainDisplay = 154;
         public const uint CausewayWardenDisplay = 155;
+        // Rotwood Marsh, levels 13-20: Mirecross's new people, Fenhold's, and the foes of Snapjaw Creek, the Mudgut Wallows and
+        // Blackwater Fen.
+        public const uint SergeantDisplay = 156;
+        public const uint MirecrossMenderDisplay = 157;
+        public const uint MirecrossQuartermasterDisplay = 158;
+        public const uint FenholdLieutenantDisplay = 159;
+        public const uint DrownedOrderPriestDisplay = 160;
+        public const uint FenholdCookDisplay = 161;
+        public const uint SnapjawDisplay = 162;
+        public const uint IronjawDisplay = 163;
+        public const uint MudgutTrollDisplay = 164;
+        public const uint MudgutBonecasterDisplay = 165;
+        public const uint WarchiefHruggDisplay = 166;
+        public const uint RotshardDisplay = 167;
+        public const uint BlackwaterKnightDisplay = 168;
+        public const uint VessaDisplay = 169;
+        public const uint BlackwaterHeartDisplay = 170;
 
         /// <summary>The model file whose clips every humanoid race plays (retargeted by Unity).</summary>
         public const string HumanoidClips = "HumanoidAnimations";
@@ -772,6 +796,139 @@ namespace Madlands.Client
                     Dress(model, chest: "#5c616b", arms: "#5c616b", legs: "#4a3a2a", hair: "#c8c0b0");
                     Wear(model, "#3a4a2a", "Cloak");
                     return shape;
+                // ---------------------------------------------------------- Rotwood Marsh, levels 13-20
+                case SergeantDisplay:
+                    // Sergeant Dalla Crane: mail under Mirecross's blue tabard, steel on the shoulders.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#5c616b", arms: "#5c616b", legs: "#3a3a3a", hair: "#8a3a20");
+                    Wear(model, "#2f4a6a", "Tabard");
+                    Wear(model, "#7a828c", "Pauldrons");
+                    return shape;
+                case MirecrossMenderDisplay:
+                    // Mender Osric Vell: a pale healer's robe under a green apron stained with marsh water.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#c8c4b0", arms: "#c8c4b0", legs: "#b8b4a0", hair: "#6a6a6a");
+                    Wear(model, "#c8c4b0", "RobeSkirt", "RobeCuffs");
+                    Wear(model, "#5a6a3a", "Apron");
+                    return shape;
+                case MirecrossQuartermasterDisplay:
+                    // Quartermaster Wynn Harrow: a Korrin in a soldier's brown with a leather apron, her hair in a topknot.
+                    shape = Humanoid(parent, "Korrin", out model);
+                    if (model == null) return shape;
+                    model.SetHidden("Beard", true);
+                    model.SetHidden("BeardMetal", true);
+                    Dress(model, chest: "#5a4a3a", arms: "#5a4a3a", legs: "#3a3428", hair: "#3a2a1e");
+                    Wear(model, "#a88a62", "Apron");
+                    return shape;
+                case FenholdLieutenantDisplay:
+                    // Lieutenant Corra Vane: mail and steel shoulders, a dark green cloak against the damp.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#5c616b", arms: "#5c616b", legs: "#3a3a3a", hair: "#c8a060");
+                    Wear(model, "#7a828c", "Pauldrons");
+                    Wear(model, "#2f4a2a", "Cloak");
+                    return shape;
+                case DrownedOrderPriestDisplay:
+                    // Brother Halvard of the Drowned Order: an old man in a gray robe and cowl, the order's teal sash.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#7a7a6e", arms: "#7a7a6e", legs: "#6a6a5e", hair: "#dcdcd4", waist: "#2a5a5a");
+                    Wear(model, "#7a7a6e", "RobeSkirt", "RobeCuffs");
+                    Wear(model, "#2a5a5a", "Sash");
+                    return shape;
+                case FenholdCookDisplay:
+                    // Barra Tull, Fenhold's cook: a Korrin in shirtsleeves and a white apron.
+                    shape = Humanoid(parent, "Korrin", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#7a5a3a", arms: "#d49a78", legs: "#4a3a2a", hair: "#8a4a2a");
+                    Wear(model, "#e8e2d0", "Apron");
+                    return shape;
+                case SnapjawDisplay:
+                case IronjawDisplay:
+                {
+                    // The creek's crocodiles: olive hide with dark bands; Old Ironjaw gray with age and as long as a boat.
+                    bool old = displayId == IronjawDisplay;
+                    shape = Scaled(Creature(parent, displayId, "Crocodile", 1.0f, walkSpeed: 1f, runSpeed: 3f, out model), model, old ? 1.9f : 1.15f);
+                    if (model == null) return shape;
+                    model.Tint("Fur", Hex(old ? "#4e4e44" : "#3a4a2a"));
+                    model.Tint("FurLight", Hex(old ? "#a09c88" : "#8a8a5a"));
+                    model.Tint("Band", Hex(old ? "#34342c" : "#26301c"));
+                    model.Tint("Dark", Hex(old ? "#24241e" : "#1a2014"));
+                    return shape;
+                }
+                case MudgutTrollDisplay:
+                case MudgutBonecasterDisplay:
+                case WarchiefHruggDisplay:
+                {
+                    // The Mudgut trolls of the wallows, Gutrot's kin: mud-brown skin hung with weed; the bonecasters in bone hoods with
+                    // the green crystal burning in a hand; Warchief Hrugg a head taller than Gutrot, in a horned helm and a fur mantle.
+                    bool caster = displayId == MudgutBonecasterDisplay, chief = displayId == WarchiefHruggDisplay;
+                    shape = ArmsOut(Humanoid(parent, "BrightvaleHuman", out model), model, 16f);
+                    if (model == null) return shape;
+                    string skin = chief ? "#4f5a2e" : caster ? "#6a7048" : "#6a6a3a";
+                    Dress(model, chest: "#4a4228", arms: skin, legs: "#3a3422", hair: "#2a2a1a", skin: skin, hands: skin, feet: skin);
+                    Wear(model, "#4a4a2a", "Rags");
+                    if (caster)
+                    {
+                        Wear(model, "#d8d0b8", "BoneHood");
+                        model.Attach("LeftHand", Effects.Spawn("FxOrb", null, Vector3.zero, 0.11f, Hex("#7fff4a")), model.RestPosition("LeftHand") + new Vector3(0f, 0.08f, 0.05f));
+                    }
+                    if (chief)
+                    {
+                        Wear(model, "#5a5048", "HornedHelm");
+                        Wear(model, "#3a2a1c", "FurMantle");
+                    }
+                    shape.Radius = chief ? 0.8f : 0.6f;
+                    return Scaled(shape, model, chief ? 1.75f : caster ? 1.25f : 1.35f);
+                }
+                case RotshardDisplay:
+                case BlackwaterHeartDisplay:
+                {
+                    // Crystal walking out of Blackwater: the shardling's body grown green from the rot-shard; the Heart three times
+                    // their size, nearly black, with the light of the shard burning in its middle.
+                    bool heart = displayId == BlackwaterHeartDisplay;
+                    shape = Scaled(Creature(parent, displayId, "Shardling", 0.7f, walkSpeed: 1.5f, runSpeed: 4f, out model), model, heart ? 3.2f : 1.15f);
+                    if (model == null) return shape;
+                    model.Tint("StoneDark", Hex(heart ? "#141a14" : "#2f3a2a"));
+                    model.Tint("Stone", Hex(heart ? "#26301f" : "#4a5a3a"));
+                    model.Tint("CrystalGlow", Hex(heart ? "#3ad02a" : "#4fd23a"));
+                    model.Tint("CoreGlow", Hex(heart ? "#eaffa0" : "#d2ff7a"));
+                    return shape;
+                }
+                case BlackwaterKnightDisplay:
+                {
+                    // The knights of the Drowned Order, a hundred years under the water: corroded plate over a teal tabard, pale
+                    // drowned skin, green light where the eyes were.
+                    shape = Humanoid(parent, "BrightvaleHuman", out model);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#4a5048", arms: "#4a5048", legs: "#2f352f", hair: "#2a2a2a", skin: "#7a8a7a", hands: "#7a8a7a", feet: "#2a2a2a");
+                    Wear(model, "#5a6458", "Breastplate", "Helm", "Pauldrons", "Gauntlets", "Greaves");
+                    Wear(model, "#2a4a44", "Tabard");
+                    foreach (var x in new[] { -0.044f, 0.044f })
+                    {
+                        var eye = Effects.Spawn("FxOrb", null, Vector3.zero, 1f, Hex("#a8ff7a"));
+                        eye.localScale = new Vector3(0.038f, 0.022f, 0.014f);
+                        model.Attach("Head", eye, new Vector3(x, 1.706f, 0.121f));
+                    }
+                    return shape;
+                }
+                case VessaDisplay:
+                {
+                    // Vessa, Mother Rotmaw's eldest: the coven's hooded robe in black and teal, rot burning in both hands and a sliver
+                    // of the green shard turning over her head.
+                    shape = ArmsOut(Humanoid(parent, "BrightvaleHuman", out model), model, 8f);
+                    if (model == null) return shape;
+                    Dress(model, chest: "#16262a", arms: "#16262a", legs: "#16262a", hair: "#d8d8c8", skin: "#a8b49a");
+                    Wear(model, "#16262a", "RobeSkirt", "RobeCuffs", "Hood");
+                    foreach (var hand in new[] { "LeftHand", "RightHand" })
+                        model.Attach(hand, Effects.Spawn("FxOrb", null, Vector3.zero, 0.12f, Hex("#7fff4a")), model.RestPosition(hand) + new Vector3(0f, 0.08f, 0.05f));
+                    var shard = Effects.Spawn("FxShard", parent, new Vector3(0f, shape.Height + 0.4f, 0f), 0.45f, Hex("#7fff4a"));
+                    shard.gameObject.AddComponent<Spinner>();
+                    shape.Height += 0.5f;
+                    return Scaled(shape, model, 1.1f);
+                }
                 default:
                     return Placeholder(parent, displayId);
             }

@@ -4,6 +4,7 @@ using Madlands.Server.Persistence;
 using Madlands.Shared;
 using Madlands.Shared.Game;
 using Madlands.Shared.Movement;
+using Madlands.Shared.Net;
 using Madlands.Shared.Terrain;
 
 namespace Madlands.Server.Tests;
@@ -252,5 +253,81 @@ public class BiomeIntegrationTests
         c.Interact(brin.Guid);
         t.Pump(() => c.Gossip.Quests.Any(q => q.QuestId == 34));
     }
-}
 
+    /// <summary>
+    /// Rotwood Marsh's levels 13-20 on the real map (docs/zones/rotwood.md): Captain Varro in Mirecross sends a character to
+    /// Lieutenant Vane at Fenhold, who then offers the troll quests; the Gorging Pit is an explore objective in the Mudgut
+    /// Wallows, whose rotshard growths can be gathered for "Crystal in the Stew"; and Barra Tull's fire makes Fenhold a home.
+    /// </summary>
+    [Fact]
+    public async Task The_road_south_to_fenhold_and_the_wallows_can_be_done()
+    {
+        const uint ForwardCamp = 46, MudgutRaiders = 47, KinOfGutrot = 49, CrystalInTheStew = 50, RotshardCrystal = 3016;
+        var content = ContentLoader.Load(ContentPaths.FindContentRoot(AppContext.BaseDirectory)!);
+        await using var realm = await TestRealm.StartAsync(content: content, gmAll: true);
+        var (account, character) = await realm.NewPlayerAsync("fenhold", "Fenwalker");
+        using var t = new Traveller(realm, realm.Enter(account, character));
+        var c = t.Client;
+        t.Pump(() => c.State == ClientState.InWorld && c.Inventory.All.Any());
+        // Level 16, and the wallows' trolls leave a god alone.
+        t.Warlock.Command(".level 16");
+        t.Pump(() => c.Self.Values.Level == 16);
+        t.Warlock.Command(".god");
+        var player = realm.Game.OnlinePlayers.Single();
+
+        RemoteEntity Npc(string name)
+        {
+            RemoteEntity? found = null;
+            t.Pump(() => (found = c.World.Entities.FirstOrDefault(e => e.Name == name)) is not null, 10000);
+            return found!;
+        }
+        void Near(RemoteEntity npc)
+        {
+            var p = npc.Movement.Newest.Position;
+            t.Warlock.Command(FormattableString.Invariant($".tele 2 {p.X + 2f} {p.Z}"));
+            t.Pump(() => c.MapId == 2 && Vec3.HorizontalDistance(player.Position, p) < 4f, 15000);
+        }
+        void Offered(RemoteEntity npc, uint quest)
+        {
+            c.Interact(npc.Guid);
+            t.Pump(() => c.Gossip.Quests.Any(q => q.QuestId == quest));
+        }
+
+        // Mirecross: Captain Varro's road to the forward camp.
+        t.Warlock.Command(".tele 2 150 120");
+        t.Pump(() => c.MapId == 2 && c.State == ClientState.InWorld, 15000);
+        var varro = Npc("Captain Hale Varro");
+        Near(varro);
+        Offered(varro, ForwardCamp);
+        c.AcceptQuest(varro.Guid, ForwardCamp);
+        t.Pump(() => c.Quests.Find(ForwardCamp) is not null);
+
+        // Fenhold: Vane takes it back and offers the Mudgut raiders; Barra's fire becomes home.
+        t.Warlock.Command(".tele 200 -40");
+        t.Pump(() => Vec3.HorizontalDistance(player.Position, new Vec3(200f, 0f, -40f)) < 4f);
+        var vane = Npc("Lieutenant Corra Vane");
+        Near(vane);
+        Offered(vane, ForwardCamp);
+        c.TurnInQuest(vane.Guid, ForwardCamp);
+        t.Pump(() => c.Quests.IsCompleted(ForwardCamp));
+        Offered(vane, MudgutRaiders);
+        var barra = Npc("Barra Tull");
+        Near(barra);
+        c.Interact(barra.Guid, InteractOption.SetHome);
+        t.Pump(() => player.HomeMapId == 2 && Vec3.HorizontalDistance(player.HomePosition, new Vec3(200f, 0f, -30f)) < 20f);
+
+        // The Mudgut Wallows: the Gorging Pit counts, and its growths shine for a character who needs their crystal.
+        t.Warlock.Command(".quest add " + KinOfGutrot);
+        t.Warlock.Command(".quest add " + CrystalInTheStew);
+        t.Pump(() => c.Quests.Find(KinOfGutrot) is not null && c.NeedsItem(RotshardCrystal));
+        t.Warlock.Command(".tele 262 -160");
+        t.Pump(() => c.Quests.Find(KinOfGutrot)!.IsComplete, 10000);
+        RemoteEntity? growth = null;
+        t.Pump(() => (growth = c.World.Entities.Where(e => e.IsObject && e.ObjectItem == RotshardCrystal)
+                          .OrderBy(e => Vec3.HorizontalDistance(e.Movement.Newest.Position, player.Position)).FirstOrDefault()) is not null);
+        Assert.Equal("Rotshard Growth", growth!.Name);
+        Near(growth);
+        c.Interact(growth.Guid);
+        t.Pump(() => c.Inventory.Count(RotshardCrystal) == 1 && c.Quests.Find(CrystalInTheStew)!.Progress[0] == 1);
+    }
+}

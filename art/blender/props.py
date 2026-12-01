@@ -200,15 +200,17 @@ def beast_skull():
     return mb.finish()
 
 
-def crystal_cluster():
+def crystal_cluster(name="CrystalCluster", glow=None, tip=("CrystalGlowTip", "#9af0ff"), seed=11):
     """
     Shard crystals breaking out of a dark rock: six-sided crystals fanning out from its middle, the
     tall ones in the center, little ones around its foot; their points glow brighter than their sides.
+    `glow` and `tip` are (material name, color) of the crystals' sides and points (the shard's cyan by default).
     """
-    rng = random.Random(11)
+    rng = random.Random(seed)
     m = mats()
-    mb = lp.MeshBuilder("CrystalCluster")
-    tip_mat = lp.material("CrystalGlowTip", "#9af0ff", emission=2.5)
+    mb = lp.MeshBuilder(name)
+    side_mat = lp.material(glow[0], glow[1], emission=2.0) if glow else m["CrystalGlow"]
+    tip_mat = lp.material(tip[0], tip[1], emission=2.5)
     base = _above(sc.lumpy(sc.ellipsoid((0, 0, -0.05), (1.0, 0.9, 0.5)), 0.06, 0.6, 11), -0.35)
     sc.star_mesh(mb, sc.Star(base, (0, 0, 0.0), limit=2.0), m["StoneDark"], None, lp.res(8, 4), lp.res(16, 8), smooth=False,
                  material_at=lambda c: m["Stone"] if c.z > 0.22 else None)
@@ -226,7 +228,7 @@ def crystal_cluster():
         verts.append((x + tilt[0] * height, y + tilt[1] * height, height))
         side_faces = [(i, (i + 1) % sides, sides + (i + 1) % sides, sides + i) for i in range(sides)]
         tip_faces = [(sides + i, sides + (i + 1) % sides, 2 * sides) for i in range(sides)]
-        mb.add_faces(verts, {m["CrystalGlow"]: side_faces, tip_mat: tip_faces}, closed=True)
+        mb.add_faces(verts, {side_mat: side_faces, tip_mat: tip_faces}, closed=True)
 
     for k in range(8):
         a = 2 * math.pi * k / 8 + rng.uniform(-0.3, 0.3)
@@ -239,6 +241,14 @@ def crystal_cluster():
         d = rng.uniform(0.55, 0.85)
         crystal(math.cos(a) * d, math.sin(a) * d, rng.uniform(0.35, 0.6), rng.uniform(0.05, 0.08), (math.cos(a) * 0.7, math.sin(a) * 0.7))
     return mb.finish()
+
+
+def rotshard_cluster():
+    """
+    The rot-shard of Blackwater (docs/zones/rotwood.md): the same crystal grown sickly green out of the marsh, where the
+    piece of the fallen shard poisons the water. Big as a landmark, small as the growths gathered round the Gorging Pit.
+    """
+    return crystal_cluster("RotshardCluster", glow=("RotshardGlow", "#4fd23a"), tip=("RotshardGlowTip", "#d2ff7a"), seed=23)
 
 
 # ---------------------------------------------------------------- village
@@ -930,7 +940,7 @@ def ruin_wall():
 
 
 PROPS = {
-    "CrystalCluster": crystal_cluster,
+    "CrystalCluster": crystal_cluster, "RotshardCluster": rotshard_cluster,
     "Palisade": palisade, "Gate": gate,
     "Tent": tent, "Signpost": signpost, "Waystone": waystone, "Fence": fence,
     "Crate": crate, "Barrel": barrel, "Chest": chest, "Strongbox": strongbox, "Sacks": sacks, "Campfire": campfire, "BannerPole": banner_pole,

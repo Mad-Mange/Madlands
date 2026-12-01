@@ -9,6 +9,7 @@
   "objects": "objects.json",
   "spawn": { "x": -160.00, "z": -62.00, "yawDegrees": 0.0 },
   "restAreas": [
-    { "name": "Reedwatch", "x": -160.00, "z": -40.00, "radius": 46.0 }
+    { "name": "Reedwatch", "x": -160.00, "z": -40.00, "radius": 46.0 },
+    { "name": "Fenhold", "x": 200.00, "z": -30.00, "radius": 28.0 }
   ]
 }

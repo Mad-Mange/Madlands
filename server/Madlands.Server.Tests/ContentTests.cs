@@ -1,4 +1,5 @@
 using Madlands.Content;
+using Madlands.Server.Combat;
 using Madlands.Server.Quests;
 using Madlands.Shared;
 using Madlands.Shared.Game;
@@ -334,6 +335,39 @@ public class ContentLoaderTests
             foreach (var objective in quest.Objectives)
                 Assert.True(QuestAreas.For(db, objective).Count > 0, $"Quest {quest.Id}: no map area for a {objective.Type} objective");
         }
+    }
+
+    /// <summary>
+    /// Rotwood Marsh is the zone for levels 10 to 20 (docs/zones/rotwood.md): its quests, with the creatures their kill and
+    /// collect objectives need, give four fifths of the experience from 10 to 20; the rest comes from what players meet on the
+    /// way, chests and rest. Every level from 10 to 20 has quests meant for it.
+    /// </summary>
+    [Fact]
+    public void Rotwood_quests_carry_a_character_from_level_10_to_20()
+    {
+        var db = ContentLoader.Load(ContentPaths.FindContentRoot(AppContext.BaseDirectory)!);
+        var onMap = db.Maps[2].Spawns.Select(s => s.Creature).ToHashSet();
+        var quests = db.Quests.Values.Where(q => onMap.Contains(q.Ender)).ToList();
+        static double KillXp(int playerLevel, CreatureDefinition c) => Experience.ForKill(playerLevel, (c.MinLevel + c.MaxLevel) / 2, c.Xp);
+        double xp = db.FindBiome("rotwood_marsh")!.DiscoveryXp;
+        foreach (var quest in quests)
+        {
+            xp += quest.Rewards.Xp;
+            foreach (var objective in quest.Objectives)
+            {
+                if (objective.Type == ObjectiveType.Kill) xp += objective.Count * KillXp(quest.Level, db.Creatures[objective.Creature]);
+                if (objective.Type != ObjectiveType.Collect) continue;
+                // A dropped item: its creature killed until enough have dropped (gathered ones give nothing).
+                var dropper = db.Creatures.Values.FirstOrDefault(c => onMap.Contains(c.Id) && db.LootTables.TryGetValue(c.Loot, out var t)
+                                                                      && t.Items.Any(i => i.Item == objective.Item));
+                if (dropper is null) continue;
+                float chance = db.LootTables[dropper.Loot].Items.First(i => i.Item == objective.Item).Chance;
+                xp += objective.Count / chance * KillXp(quest.Level, dropper);
+            }
+        }
+        int needed = Enumerable.Range(10, 10).Sum(level => db.Levels.XpToNext(level));
+        Assert.True(xp >= needed * 0.8, $"Rotwood's quests give {xp:F0} of the {needed} experience from level 10 to 20");
+        for (int level = 10; level <= 20; level++) Assert.True(quests.Any(q => q.Level == level), $"no Rotwood quest for level {level}");
     }
 
     [Fact]

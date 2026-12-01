@@ -7,6 +7,8 @@
     },
     { "id": 2, "name": "Weathered Chest", "displayId": 2, "loot": 17, "respawnSeconds": 300 },
     { "id": 3, "name": "Bandit Strongbox", "displayId": 3, "loot": 18, "respawnSeconds": 600 },
-    { "id": 4, "name": "Mossy Chest", "displayId": 2, "loot": 27, "respawnSeconds": 360 }
+    { "id": 4, "name": "Mossy Chest", "displayId": 2, "loot": 27, "respawnSeconds": 360 },
+    { "id": 5, "name": "Rotshard Growth", "displayId": 4, "item": 3016, "minCount": 1, "maxCount": 1, "respawnSeconds": 40, "questOnly": true },
+    { "id": 6, "name": "Sunken Strongbox", "displayId": 3, "loot": 37, "respawnSeconds": 420 }
   ]
 }

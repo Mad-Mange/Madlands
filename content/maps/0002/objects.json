@@ -10,6 +10,27 @@
     { "object": 4, "x": 116.40, "z": -95.77, "yawDegrees": 228, "pool": 7 },
     { "object": 4, "x": -126.67, "z": -174.17, "yawDegrees": 152, "pool": 8 },
     { "object": 4, "x": -110.90, "z": -264.84, "yawDegrees": 1, "pool": 8 },
-    { "object": 4, "x": -83.17, "z": -173.12, "yawDegrees": 220, "pool": 8 }
+    { "object": 4, "x": -83.17, "z": -173.12, "yawDegrees": 220, "pool": 8 },
+    { "object": 4, "x": -22.00, "z": 215.00, "yawDegrees": 108, "pool": 9 },
+    { "object": 4, "x": 6.00, "z": 268.00, "yawDegrees": 239, "pool": 9 },
+    { "object": 4, "x": 52.40, "z": 173.05, "yawDegrees": 306, "pool": 9 },
+    { "object": 5, "x": 238.45, "z": -161.83, "yawDegrees": 185 },
+    { "object": 5, "x": 243.53, "z": -173.54, "yawDegrees": 36 },
+    { "object": 5, "x": 246.62, "z": -152.84, "yawDegrees": 257 },
+    { "object": 5, "x": 252.95, "z": -147.60, "yawDegrees": 34 },
+    { "object": 5, "x": 253.89, "z": -170.84, "yawDegrees": 131 },
+    { "object": 5, "x": 260.47, "z": -176.43, "yawDegrees": 190 },
+    { "object": 5, "x": 261.38, "z": -141.93, "yawDegrees": 132 },
+    { "object": 5, "x": 271.36, "z": -142.97, "yawDegrees": 87 },
+    { "object": 5, "x": 272.79, "z": -174.82, "yawDegrees": 106 },
+    { "object": 5, "x": 273.60, "z": -165.13, "yawDegrees": 134 },
+    { "object": 5, "x": 274.45, "z": -160.45, "yawDegrees": 297 },
+    { "object": 5, "x": 276.94, "z": -151.30, "yawDegrees": 319 },
+    { "object": 6, "x": 229.18, "z": -109.05, "yawDegrees": 146, "pool": 10 },
+    { "object": 6, "x": 244.00, "z": -178.00, "yawDegrees": 9, "pool": 10 },
+    { "object": 6, "x": 282.50, "z": -144.00, "yawDegrees": 277, "pool": 10 },
+    { "object": 6, "x": 85.00, "z": -254.00, "yawDegrees": 180, "pool": 11 },
+    { "object": 6, "x": 115.00, "z": -210.00, "yawDegrees": 166, "pool": 11 },
+    { "object": 6, "x": 202.30, "z": -254.65, "yawDegrees": 259, "pool": 11 }
   ]
 }

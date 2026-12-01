@@ -68,6 +68,24 @@ before the next; nothing past Rotwood is built until AICritic has reviewed it.
       addresses it) and what a short scripted run with sparse frames can show
 - [x] Docs: zone design `docs/zones/rotwood.md`, `docs/Biomes/README.md`, CLAUDE.md (the README progress table and log when the slice is committed)
 
+## Phase 4: Rotwood to level 20 (2026-12-01)
+
+The slice carried a character to about 12-13; the cap is 20. Two more acts on the same map (docs/zones/rotwood.md):
+
+- [x] Places in `RotwoodBuilder`: a trail up the creek to Snapjaw Creek and Pike's Landing; a track south from the east
+      causeway to Fenhold (a forward camp, a rest area and an inn), the Mudgut Wallows with the Gorging Pit and Hrugg's
+      seat, and Blackwater Fen with the Drowned Abbey (a dry floor inside its walls) and the Shard Pool's island
+- [x] Creatures 72-80 (Snapjaw, Old Ironjaw, Mudgut Troll and Bonecaster, Warchief Hrugg, Rotshard, Blackwater Knight,
+      Vessa, the Blackwater Heart) and NPCs 66-71, their looks in `EntityVisuals` (tinted crocodiles, trolls, knights,
+      the shardling grown green); glowing parts take their tint as their glow. Spells 939-951 (wind-ups for Ground
+      Pound, Rot Pulse and Blackwater Surge, Troll Blood heals a hurt troll, Shield Bash stuns), potions 510-511
+- [x] Quests 40-61, items 1330-1366, junk, quest items and potions 4012-4013, loot 28-37, the Rotshard Growth to
+      gather (object 5, `RotshardCluster` from `art/blender/props.py`) and Sunken Strongboxes (object 6)
+- [x] Experience: quests 36-39 rescaled with the new ones; `ContentLoaderTests.Rotwood_quests_carry_a_character_from_level_10_to_20`
+- [x] Tests: the navigation test walks to every new place; `BiomeIntegrationTests.The_road_south_to_fenhold_and_the_wallows_can_be_done`
+      takes Varro's road to Vane, makes Fenhold home, explores the pit and gathers a crystal on the real map
+- [ ] AICritic: a scenario for Fenhold and the wallows, then a review of the new acts
+
 ## Later (not this round)
 
 Amberfall Highlands and the rest in the pack's order; class spells past level 10; real dungeon instances; mounts,

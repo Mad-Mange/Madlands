@@ -129,7 +129,8 @@ public class NavigationTests
     /// <summary>
     /// Rotwood Marsh (map 2, docs/zones/rotwood.md, RotwoodBuilder): from where travellers arrive over the west pass, the
     /// causeway reaches Reedwatch through its gates, the three pools of "Something in the Water", the Leech Pools,
-    /// Spider Hollow, the Drowned Grove, Mirecross over the troll bridge and the Sunken Coven, along paths not much
+    /// Spider Hollow, the Drowned Grove, Mirecross over the troll bridge and the Sunken Coven, and for levels 13-20 the creek up
+    /// to Pike's Landing, Fenhold, the Mudgut Wallows and Blackwater Fen (the abbey, the altar, the Shard Pool), along paths not much
     /// longer than the way as the crow flies would allow for a winding causeway. No foe stands in Reedwatch or in water
     /// deeper than half a meter, and the arrival is clear of the travel link back.
     /// </summary>
@@ -151,6 +152,11 @@ public class NavigationTests
                      ("Reedwatch", -160f, -40f, 1.4f), ("Stillpool", -62f, -112f, 1.6f), ("Greenrush", -236f, 62f, 1.6f), ("Witchlight", 28f, -22f, 1.6f),
                      ("the Leech Pools", -122f, -168f, 1.6f), ("Spider Hollow", -212f, 118f, 1.6f), ("the Drowned Grove", 78f, -98f, 1.6f),
                      ("Mirecross", 150f, 132f, 1.6f), ("the Sunken Coven", 222f, 206f, 1.7f), ("the East Pass", 336f, 42f, 1.6f),
+                     // Levels 13-20: up the creek, Fenhold and on to the wallows and Blackwater, and every quest place there.
+                     ("Snapjaw Creek", 45f, 200f, 1.6f), ("Pike's Landing", -4f, 262f, 1.6f), ("Fenhold", 200f, -30f, 1.6f),
+                     ("the Mudgut Wallows", 232f, -102f, 1.6f), ("the Gorging Pit", 262f, -160f, 1.7f), ("Hrugg's seat", 272f, -108f, 1.7f),
+                     ("the Drowned Abbey", 88f, -226f, 1.6f), ("Vessa's altar", 80f, -272f, 1.7f), ("the Shard Pool's shore", 150f, -222f, 1.7f),
+                     ("the Shard Pool's island", 165f, -259f, 1.8f),
                  })
         {
             Assert.True(query.TryGetNearest(At(x, z), out var target), $"no navmesh at {name}");
