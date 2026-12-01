@@ -111,7 +111,8 @@ death, loot), `ui` (bags, character, quest log, spellbook, map, an NPC dialog an
 regression test for trees hiding the player or the target. `warlock` plays a level 5 Warlock with its Ember
 Imp (summon, the pet bar's orders and reactions through `pet_command`, Shadow Bolt and Soul Rot). `rotwood` crosses the East
 Pass into Rotwood Marsh (map 2, docs/Biomes), walks the causeway to Reedwatch, does Herbalist Brin's first quest with
-`quest` and fights leeches and bog spiders. Each has a goal for the AI explorer, a class, GM setup
+`quest` and fights leeches and bog spiders; `fenhold` takes the troll quests at Fenhold, fights a Mudgut troll and
+a bonecaster at the Gorging Pit and looks at Blackwater's Shard Pool (levels 15-20). Each has a goal for the AI explorer, a class, GM setup
 lines, a start location and a script for `--mode scripted`. `all` plays world, combat, ui and navigation.
 
 **Developer GM menu** (`docs/GMMenu/README.md`): scenario scripts, never Codex, may also use `gm_command`

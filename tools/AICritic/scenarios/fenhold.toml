@@ -1,0 +1,127 @@
+# Rotwood Marsh, levels 15-20 (docs/zones/rotwood.md): Fenhold, the soldiers' forward camp, the Mudgut trolls of the
+# wallows south-east of it and a look at Blackwater Fen, where the Blackwater Heart stands in the Shard Pool.
+name = "fenhold"
+description = "Take the troll quests at Fenhold, walk the track to the Mudgut Wallows, fight a troll and a bonecaster at the Gorging Pit, and look at Blackwater's Shard Pool."
+goal = """Play a level 16 Warrior in Fenhold, Rotwood Marsh's forward camp on a dry rise. Talk to Lieutenant Corra Vane
+and take her quest (quest do=accept), then Brother Halvard's. Walk out of the camp's south-east gap and along the
+track to the Mudgut Wallows, fight a Mudgut Troll (they heal themselves when hurt: keep hitting), rest, then go to the
+Gorging Pit, fight a Mudgut Bonecaster (a caster that hexes you) and loot both. Look at your quest log. Finally go to the
+shore of the Shard Pool in Blackwater Fen and look at the Blackwater Heart on its island (a boss for a group: do not
+attack it). Judge whether Fenhold reads as a safe camp with people to talk to, whether the track and the wallows are easy
+to find, whether the trolls and their camp read as trolls (huts, fires, bone totems, green crystal round the pit), whether
+the fights are readable (the troll's heal, the bonecaster's bolts and hex), whether the quest progress shows, and whether
+Blackwater looks like a drowned fen with something dangerous in it. The trolls, knights and crystal creatures reuse
+older models with new colors."""
+class = "warrior"
+# A level 16 character arriving from the first half of the marsh, dressed as one would be by then: a weapon from Mother
+# Rotmaw's hoard and the green armor of Mirecross's and Fenhold's quests.
+setup = [".level 16", ".additem 1321", ".additem 1335", ".additem 1340", ".additem 1338", ".additem 1342"]
+start = "fenhold"
+max_actions = 38
+
+[[script]]
+action = "equip"
+name = "Coven-Breaker Blade"
+[[script]]
+action = "equip"
+name = "Ironjaw-Scale Hauberk"
+[[script]]
+action = "equip"
+name = "Mudgut-Hide Leggings"
+[[script]]
+action = "equip"
+name = "Sergeant's Spaulders"
+[[script]]
+action = "equip"
+name = "Fenhold Militia Shield"
+# Up to the fire, where Vane stands, and over to Halvard (west of the straight lines to avoid the fire and the crates).
+[[script]]
+action = "walk_to"
+x = 195
+z = -27
+[[script]]
+action = "interact"
+name = "Lieutenant Corra Vane"
+[[script]]
+action = "quest"
+do = "accept"
+[[script]]
+action = "close_windows"
+[[script]]
+action = "walk_to"
+x = 194
+z = -31
+[[script]]
+action = "interact"
+name = "Brother Halvard"
+[[script]]
+action = "quest"
+do = "accept"
+[[script]]
+action = "close_windows"
+# Out through the camp's south side and along the raised track to the wallows.
+[[script]]
+action = "walk_to"
+x = 206
+z = -50
+seconds = 20
+[[script]]
+action = "walk_to"
+x = 210
+z = -52
+[[script]]
+action = "walk_to"
+x = 222
+z = -80
+[[script]]
+action = "walk_to"
+x = 232
+z = -102
+[[script]]
+action = "target"
+name = "Mudgut Troll"
+[[script]]
+action = "attack"
+seconds = 12
+[[script]]
+action = "attack"
+seconds = 8
+[[script]]
+action = "loot"
+# Catch your breath out of combat before the next fight, as a player would.
+[[script]]
+action = "wait"
+seconds = 10
+[[script]]
+action = "wait"
+seconds = 10
+# On foot toward the pit from its north-west edge, so its bonecasters come one or two at a time.
+[[script]]
+action = "walk_to"
+x = 244
+z = -128
+[[script]]
+action = "target"
+name = "Mudgut Bonecaster"
+[[script]]
+action = "attack"
+seconds = 12
+[[script]]
+action = "loot"
+[[script]]
+action = "open_window"
+window = "questlog"
+[[script]]
+action = "close_windows"
+[[script]]
+action = "goto"
+location = "shard_pool_shore"
+[[script]]
+action = "face"
+yaw = 159
+[[script]]
+action = "camera"
+pitch = 12
+distance = 10
+[[script]]
+action = "screenshot"

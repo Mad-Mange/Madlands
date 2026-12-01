@@ -84,7 +84,10 @@ The slice carried a character to about 12-13; the cap is 20. Two more acts on th
 - [x] Experience: quests 36-39 rescaled with the new ones; `ContentLoaderTests.Rotwood_quests_carry_a_character_from_level_10_to_20`
 - [x] Tests: the navigation test walks to every new place; `BiomeIntegrationTests.The_road_south_to_fenhold_and_the_wallows_can_be_done`
       takes Varro's road to Vane, makes Fenhold home, explores the pit and gathers a crystal on the real map
-- [ ] AICritic: a scenario for Fenhold and the wallows, then a review of the new acts
+- [x] AICritic: the `fenhold` scenario (Vane's and Halvard's quests, the track to the wallows, a troll and a bonecaster at
+      the pit, a look at the Shard Pool; scripted run 20261201-015646: every step passes). `rotwood`'s walk to Stillpool
+      goes round the regenerated marsh trees' stilt roots (every step passes again, run 20261201-014540)
+- [ ] An AICritic review (Codex) of the new acts
 
 ## Later (not this round)
 

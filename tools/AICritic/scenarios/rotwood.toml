@@ -15,7 +15,7 @@ class = "warrior"
 # Arriving from Hollowmere means arriving with its gear: the weapon from Gloomjaw's hoard (equipped by the script).
 setup = [".level 11", ".additem 1280"]
 start = "east_pass"
-max_actions = 38
+max_actions = 40
 
 [[script]]
 action = "equip"
@@ -55,7 +55,8 @@ action = "quest"
 do = "accept"
 [[script]]
 action = "close_windows"
-# The pools on foot (corners of the server's navmesh path, each leg a straight walk): out of the south gate (through its middle) to Stillpool,
+# The pools on foot (corners of the server's navmesh path, each leg a straight walk at least 4.5 m from the marsh trees'
+# stilt roots): out of the south gate (through its middle) to Stillpool,
 # across the open water to Witchlight, back west north of Reedwatch to Greenrush, and in at the west gate.
 [[script]]
 action = "walk_to"
@@ -67,9 +68,17 @@ x = -160
 z = -92
 [[script]]
 action = "walk_to"
-x = -96
-z = -96
+x = -114
+z = -102
 seconds = 30
+[[script]]
+action = "walk_to"
+x = -102
+z = -97
+[[script]]
+action = "walk_to"
+x = -88
+z = -95
 [[script]]
 action = "walk_to"
 x = -62
