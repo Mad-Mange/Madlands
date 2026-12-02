@@ -65,6 +65,9 @@ namespace Madlands.Client
         private InventoryUi _inventory;
         private LootUi _loot;
         private VendorUi _vendor;
+        private CraftingUi _crafting;
+        /// <summary>A station's crafting window is open (scripted runs wait for it).</summary>
+        public bool CraftingOpen => _crafting != null && _crafting.IsOpen;
         private QuestUi _quests;
         private MapUi _map;
         private SpellbookUi _spellbook;
@@ -205,6 +208,7 @@ namespace Madlands.Client
             _inventory = new InventoryUi(windows, overlay, Client, _itemTooltip, ShowError);
             _loot = new LootUi(windows, Client, _itemTooltip);
             _vendor = new VendorUi(windows, Client, _itemTooltip, _inventory);
+            _crafting = new CraftingUi(windows, Client, _itemTooltip, _inventory);
             _quests = new QuestUi(windows, Client, _itemTooltip);
             _spellDrag = new SpellDrag(overlay, Client);
             _spellDrag.Dropped += OnSpellDropped;
@@ -345,6 +349,11 @@ namespace Madlands.Client
                 _quests.CloseDialog();
                 _vendor.Open(wares);
             };
+            c.CraftingOpened += station =>
+            {
+                _quests.CloseDialog();
+                _crafting.Open(station);
+            };
             c.QuestLogChanged += () => _quests.RefreshLog();
             c.QuestProgressed += OnQuestProgressed;
             c.QuestStateChanged += OnQuestStateChanged;
@@ -393,6 +402,7 @@ namespace Madlands.Client
             _sounds.Update();
             _inventory.PlaceCharacter(_vendor.IsOpen || _loot.IsOpen || _quests.DialogOpen);
             _vendor.Update();
+            _crafting.Update();
             _quests.Update();
             network.WorldView.SetConversationNpc(_quests.DialogOpen ? _quests.Npc : _vendor.Npc);
             _characterButton.EnableInClassList("active", _inventory.CharacterOpen);
@@ -1073,6 +1083,7 @@ namespace Madlands.Client
             {
                 case ReceiveSource.Loot: _chat.AddLine(Loc.T("chat.receiveLoot", item), "loot"); break;
                 case ReceiveSource.Vendor: _chat.AddLine(Loc.T("chat.purchase", item), "loot"); break;
+                case ReceiveSource.Created: _chat.AddLine(Loc.T("chat.created", item), "loot"); break;
                 default: _chat.AddLine(Loc.T("chat.receiveItem", item), "loot"); break;
             }
         }
@@ -1218,6 +1229,8 @@ namespace Madlands.Client
                 case CastResult.TargetDead: return Loc.T("cast.targetDead");
                 case CastResult.InCombat: return Loc.T("cast.inCombat");
                 case CastResult.NoPet: return Loc.T("cast.noPet");
+                case CastResult.MissingReagents: return Loc.T("cast.missingReagents");
+                case CastResult.NoRoom: return Loc.T("cast.noRoom");
                 default: return null;
             }
         }

@@ -111,6 +111,12 @@ public sealed class QuestSystem
             _map.SendSystemMessage(player, hasStone ? "This inn is now your home." : "This inn is now your home. Free a bag slot and speak to the innkeeper to receive a Home Stone.");
             return;
         }
+        if (option == InteractOption.Craft)
+        {
+            if ((npc.NpcFlags & NpcFlags.Crafter) != 0) Items.SendCraftingStation(player, npc);
+            else Items.Fail(player, ActionError.CantInteract);
+            return;
+        }
         if (option == InteractOption.Vendor)
         {
             if (vendor) Items.SendVendor(player, npc);

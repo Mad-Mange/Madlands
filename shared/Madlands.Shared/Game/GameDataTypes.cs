@@ -40,6 +40,14 @@ namespace Madlands.Shared.Game
         public float TelegraphRadius;
         /// <summary>How a unit under the spell's aura looks (a crystal around it ...); 0 = no change. Client lookup id.</summary>
         public uint AuraDisplayId;
+        /// <summary>A recipe: the item it makes (0 for other spells) and how many.</summary>
+        public uint CreatesItem;
+        public byte CreatesCount;
+        /// <summary>The items a cast uses up (a recipe's materials).</summary>
+        public readonly List<Reagent> Reagents = new List<Reagent>();
+        public const int MaxReagents = 8;
+
+        public bool IsRecipe => CreatesItem != 0;
 
         public bool Has(SpellFlags flag) => (Flags & flag) != 0;
         public bool IsAutoAttack => (Flags & SpellFlags.AutoAttack) != 0;
@@ -66,6 +74,14 @@ namespace Madlands.Shared.Game
             w.WriteByte(LearnLevel);
             w.WriteFloat(TelegraphRadius);
             w.WriteUInt(AuraDisplayId);
+            w.WriteUInt(CreatesItem);
+            w.WriteByte(CreatesCount);
+            w.WriteByte((byte)Reagents.Count);
+            foreach (var reagent in Reagents)
+            {
+                w.WriteUInt(reagent.Item);
+                w.WriteUShort(reagent.Count);
+            }
         }
 
         public static SpellInfo Read(ref PacketReader r)
@@ -90,6 +106,11 @@ namespace Madlands.Shared.Game
             s.LearnLevel = r.ReadByte();
             s.TelegraphRadius = r.ReadFloat();
             s.AuraDisplayId = r.ReadUInt();
+            s.CreatesItem = r.ReadUInt();
+            s.CreatesCount = r.ReadByte();
+            int reagents = r.ReadByte();
+            if (reagents > MaxReagents) throw new PacketException("Spell with " + reagents + " reagents.");
+            for (int i = 0; i < reagents; i++) s.Reagents.Add(new Reagent { Item = r.ReadUInt(), Count = r.ReadUShort() });
             return s;
         }
     }

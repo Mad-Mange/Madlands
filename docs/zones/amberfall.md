@@ -57,7 +57,7 @@ x = east, z = north, meters. Water level 30 m (the tarn and the stream; all of i
 |---|---|---|---|
 | 81 | Foreman Hadda Brask | Coppergate, the foreman's hall | The mine: crawlers, the Broodmother, the deep gate, the Deepstone |
 | 82 | Huntmaster Corwin Bale | Coppergate, by the east gate | The boars, the bears, Old Rustbristle |
-| 83 | Smith Dagna Copperhand | Coppergate, the smithy | Copper for the forge (ore to gather); sells weapons |
+| 83 | Smith Dagna Copperhand | Coppergate, the smithy | Copper for the forge (ore to gather); sells weapons; her forge is the zone's crafting station (ADR 0018) |
 | 84 | Mabli Stout | The Copper Kettle | Innkeeper: food and drink, choose Coppergate as home |
 | 85 | Trader Ottis Varn | Coppergate, the market | General goods (greater potions) |
 | 86 | Captain Rhosyn Ashford | Amberwatch, the keep's door | The orcs, Splitrock Hold, Grukka, the Colossus, Kragg |
@@ -120,6 +120,7 @@ apart, the orcs closer round their fires on purpose; named foes stand away from 
 | 86 | Kragg the Breaker | 30 | Foreman Hadda | Hadda | 83, 84, 85 (a group) |
 | 87 | A Quiet Mountain | 30 | Foreman Hadda | Captain Rhosyn | 86 |
 | 88 | Feed for the Pit Ponies | 21 | Ostler Bryn | Bryn | 62; gather spilt feed sacks; rewards the Coppergate Pit Pony (the zone's mount) |
+| 89 | Hammer and Anvil | 22 | Smith Dagna | Dagna | 66; smelt three copper bars at her forge (the crafting introduction) |
 
 Experience: 20 to 30 takes 367 500 (the table goes on as before, each level 100 more than the last step's growth: 25 200
 for 20 to 21 up to 49 500 for 29 to 30). The quests give 277 000 (3 400-21 600 each), their objectives' creatures about 24 000 more
@@ -136,6 +137,13 @@ Copper Veins (object 7, the `CopperVein` model) in the upper works give copper o
 Broken Seal-Stones (object 8, only for "Seal-Stones") lie round the Old Seal in the deep pit. Spilled Feed Sacks (object 10,
 the `Sacks` model, only for "Feed for the Pit Ponies") lie round the feed cart the boars ran off the trade road below Coppergate. Highland Strongboxes
 (object 9) in the woods (pool 12), the upper works and Splitrock (13), the crags and the deep pit (14).
+
+## Crafting
+
+Dagna's forge (ADR 0018) offers four recipes: Smelt Copper (2 Copper Ore into a Copper Bar), Copper Band (4 bars, a ring
+for level 22), Copper-Riveted Gauntlets (6 bars and 2 Matted Bear Pelts, level 23) and Coppersmith's Hammer (8 bars, a
+mace for level 24). Copper Ore (item 7001) comes from Copper Deposits (object 11, anyone can dig them: eight in the upper
+works, eight on the Slate Crags), from copperback crawlers and from the slatebound; the pelts from crag bears.
 
 ## Building it
 

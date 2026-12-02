@@ -79,6 +79,7 @@ namespace Madlands.ClientCore
         private readonly LootableUpdate _lootableMsg = new LootableUpdate();
         private readonly GossipMenu _gossip = new GossipMenu();
         private readonly VendorInventory _vendor = new VendorInventory();
+        private readonly CraftingStation _station = new CraftingStation();
         private readonly QuestLogUpdate _questLog = new QuestLogUpdate();
         private readonly QuestGiverStatusUpdate _questStatus = new QuestGiverStatusUpdate();
         private readonly QuestCompleted _questCompleted = new QuestCompleted();
@@ -217,6 +218,8 @@ namespace Madlands.ClientCore
         public event Action<EntityGuid> LootableChanged;
         public event Action<GossipMenu> GossipOpened;
         public event Action<VendorInventory> VendorOpened;
+        /// <summary>An NPC's station opened: its recipes (cast one with the NPC as the target).</summary>
+        public event Action<CraftingStation> CraftingOpened;
         public event Action QuestLogChanged;
         /// <summary>Quest id, objective index and the new count (chat: "Mire Croaker slain: 3/6").</summary>
         public event Action<uint, int, int> QuestProgressed;
@@ -733,6 +736,10 @@ namespace Madlands.ClientCore
                     case Opcode.LootableUpdate: HandleLootable(ref r); break;
                     case Opcode.GossipMenu: HandleGossip(ref r); break;
                     case Opcode.VendorInventory: HandleVendor(ref r); break;
+                    case Opcode.CraftingStation:
+                        _station.Read(ref r);
+                        CraftingOpened?.Invoke(_station);
+                        break;
                     case Opcode.QuestLogUpdate: HandleQuestLog(ref r); break;
                     case Opcode.QuestGiverStatusUpdate: HandleQuestStatus(ref r); break;
                     case Opcode.QuestCompleted: HandleQuestCompleted(ref r); break;

@@ -123,7 +123,7 @@ namespace Madlands.Client
         private void TalkTo(ClientSettings settings)
         {
             _nextTalkAt = Time.time + 1f;
-            if (hud.Quests.DialogOpen)
+            if (hud.Quests.DialogOpen || hud.CraftingOpen)
             {
                 _talked = true;
                 return;
@@ -132,6 +132,12 @@ namespace Madlands.Client
             {
                 if (entity.Name != settings.TalkTo) continue;
                 Client.SetTarget(entity.Guid);
+                // -open crafting with -talkto: the NPC's station instead of its dialog.
+                if (System.Array.IndexOf(settings.OpenWindows, "crafting") >= 0)
+                {
+                    Client.Interact(entity.Guid, Shared.Net.InteractOption.Craft);
+                    return;
+                }
                 if (settings.QuestId != 0) Client.GossipOpened += OpenQuestOnce;
                 Client.Interact(entity.Guid);
                 return;

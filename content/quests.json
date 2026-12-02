@@ -2505,6 +2505,32 @@
           }
         ]
       }
+    },
+    {
+      "id": 89,
+      "title": "Hammer and Anvil",
+      "level": 22,
+      "minLevel": 21,
+      "giver": 83,
+      "ender": 83,
+      "requires": [
+        66
+      ],
+      "details": "You have a good eye for ore. Let us see if you have the hands for it.\n\nThere are copper deposits in the upper works and on the crags that nobody has claimed: dig some out, or take it off the crawlers that eat it. Then use my forge. Two ore make a bar. Bring me three bars of your own smelting.",
+      "summary": "Smelt 3 Copper Bars at Smith Dagna Copperhand's forge in Coppergate and bring them to her. Copper Ore comes from copper deposits in the upper works and the Slate Crags.",
+      "progress": "Three bars. The forge does the work; you only have to keep your fingers out of it.",
+      "completion": "Even pour, no slag. Not bad at all.\n\nThe forge is yours whenever you are in Coppergate. Bring me bars and I will show you a band, a hammer and a pair of gauntlets worth the copper.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 7002,
+          "count": 3
+        }
+      ],
+      "rewards": {
+        "xp": 8600,
+        "money": 340
+      }
     }
   ]
 }

@@ -118,7 +118,7 @@ namespace Madlands.Client.Editor
         private const int AmberwoodBoar = 90, CragBear = 91, OldRustbristle = 92, CopperbackCrawler = 93, BroodmotherKesh = 94,
             SplitrockRaider = 95, SplitrockShaman = 96, GrukkaIronhide = 97, Slatebound = 98, OreboundColossus = 99,
             DeepstoneGolem = 100, SplitrockIronguard = 101, KraggTheBreaker = 102, OstlerHalloway = 103, PitPony = 104;
-        private const int CopperVeinObject = 7, SealStoneObject = 8, HighlandStrongbox = 9, FeedSackObject = 10;
+        private const int CopperVeinObject = 7, SealStoneObject = 8, HighlandStrongbox = 9, FeedSackObject = 10, CopperDepositObject = 11;
         /// <summary>Where the boars ran the feed cart off the trade road ("Feed for the Pit Ponies").</summary>
         private static readonly Vector2 FeedCart = new Vector2(-232f, 9f);
 
@@ -750,6 +750,17 @@ namespace Madlands.Client.Editor
             {
                 var at = Clear(At(KraggsFloor + new Vector2(0f, 18f), i * 36f + Range(rng, -12f, 12f), Range(rng, 12f, 24f)));
                 _kit.ObjectSpawn(SealStoneObject, at.x, at.y, Range(rng, 0f, 360f));
+            }
+            // Copper deposits anyone can dig for Dagna's forge: in the upper works between the quest's veins, and on the crags.
+            for (int i = 0; i < 8; i++)
+            {
+                var at = Clear(At(UpperWorks, i * 45f + 15f + Range(rng, -8f, 8f), Range(rng, 24f, 38f)));
+                _kit.ObjectSpawn(CopperDepositObject, at.x, at.y, Range(rng, 0f, 360f));
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                var at = Clear(At(SlateCrags, i * 45f + Range(rng, -12f, 12f), Range(rng, 20f, 60f)));
+                _kit.ObjectSpawn(CopperDepositObject, at.x, at.y, Range(rng, 0f, 360f));
             }
             // Feed sacks spilt along the trade road below Coppergate, round the cart the boars ran off it.
             for (int i = 0; i < 9; i++)

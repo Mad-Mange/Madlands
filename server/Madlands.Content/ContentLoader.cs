@@ -44,7 +44,7 @@ public static class ContentLoader
         content.ValidateItems(items, spells, classes, levels);
         content.ValidateLoot(loot, items, creatures);
         content.ValidateObjects(objects, items, loot, maps);
-        content.ValidateQuests(quests, creatures, items, classes, maps, levels, loot, objects);
+        content.ValidateQuests(quests, spells, creatures, items, classes, maps, levels, loot, objects);
         content.ValidateBiomes(biomes, maps, races, levels);
         if (errors.Count > 0) throw new ContentException(errors);
         return new ContentDatabase(maps, races, classes, factions, spells, creatures, levels, items, loot, quests, objects, biomes);
@@ -257,6 +257,9 @@ public static class ContentLoader
                     if (cs.Chance <= 0 || cs.Chance > 1) Error($"{where}: spell {cs.Spell} chance must be in (0, 1]");
                     if (cs.HealthBelow is < 0 or > 100) Error($"{where}: spell {cs.Spell} healthBelow must be in 0..100");
                 }
+                foreach (var id in c.Crafts)
+                    if (!spellsById.TryGetValue(id, out var recipe) || recipe.Creates is null) Error($"{where} crafts spell {id}, which is not a recipe (a createItem spell)");
+                if (c.Crafts.Count > Shared.Net.CraftingStation.MaxRecipes) Error($"{where} offers too many recipes");
                 if (c.Companion is { } pet)
                 {
                     if (pet.FollowDistance is < 1 or > 10) Error($"{where}: companion followDistance must be in 1..10");
@@ -287,6 +290,26 @@ public static class ContentLoader
             ValidateIds("items.json", items.Select(i => ((long)i.Id, i.Name)), uint.MaxValue);
             var spellsById = spells.GroupBy(s => s.Id).ToDictionary(g => g.Key, g => g.First());
             var classIds = classes.Select(c => c.Id).ToHashSet();
+            var itemsById = items.GroupBy(i => i.Id).ToDictionary(g => g.Key, g => g.First());
+            foreach (var s in spells)
+            {
+                string where = $"spells.json: spell {s.Id} '{s.Name}'";
+                var creates = s.Effects.Where(e => e.Type == SpellEffectType.CreateItem).ToList();
+                if (creates.Count > 1) Error($"{where}: a recipe makes one item (one createItem effect)");
+                foreach (var e in creates)
+                {
+                    if (!itemsById.TryGetValue(e.Item, out var made)) Error($"{where} makes item {e.Item}, which does not exist");
+                    else if (e.Count < 1 || e.Count > made.StackSize) Error($"{where}: it makes 1..{made.StackSize} (a stack) of item {e.Item}");
+                    if (s.Target is not (SpellTarget.Self or SpellTarget.None)) Error($"{where}: a recipe is cast on yourself");
+                }
+                if (s.Reagents.Count > 0 && creates.Count == 0) Error($"{where}: only recipes (createItem) use reagents");
+                if (s.Reagents.Count > SpellInfo.MaxReagents) Error($"{where} uses more than {SpellInfo.MaxReagents} reagents");
+                foreach (var r in s.Reagents)
+                {
+                    if (!itemsById.ContainsKey(r.Item)) Error($"{where} uses reagent item {r.Item}, which does not exist");
+                    if (r.Count < 1 || r.Count > 1000) Error($"{where}: reagent counts are 1..1000");
+                }
+            }
             foreach (var item in items)
             {
                 string where = $"items.json: item {item.Id} '{item.Name}'";
@@ -433,7 +456,7 @@ public static class ContentLoader
             }
         }
 
-        public void ValidateQuests(List<QuestDefinition> quests, List<CreatureDefinition> creatures, List<ItemDefinition> items,
+        public void ValidateQuests(List<QuestDefinition> quests, List<SpellDefinition> spells, List<CreatureDefinition> creatures, List<ItemDefinition> items,
             List<ClassDefinition> classes, List<LoadedMap> maps, LevelTable levels, List<LootTableDefinition> loot,
             List<GameObjectDefinition> objects)
         {
@@ -447,6 +470,10 @@ public static class ContentLoader
             // Items a player can get somewhere (collect objectives must be possible).
             var obtainable = loot.SelectMany(t => t.Items.Select(i => i.Item).Concat(t.Groups.SelectMany(g => g.Items)))
                 .Concat(creatures.SelectMany(c => c.Vendor)).Concat(objects.Select(o => o.Item)).ToHashSet();
+            // And what the stations' recipes make.
+            var spellsById = spells.GroupBy(s => s.Id).ToDictionary(g => g.Key, g => g.First());
+            foreach (var id in creatures.SelectMany(c => c.Crafts))
+                if (spellsById.TryGetValue(id, out var recipe) && recipe.Creates is { } made) obtainable.Add(made.Item);
 
             foreach (var q in quests)
             {

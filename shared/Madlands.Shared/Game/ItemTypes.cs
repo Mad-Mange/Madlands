@@ -139,6 +139,8 @@ namespace Madlands.Shared.Game
         Quest = 1,
         Vendor = 2,
         Other = 3,
+        /// <summary>Made with a recipe (crafting).</summary>
+        Created = 4,
     }
 
     [System.Flags]
@@ -151,6 +153,8 @@ namespace Madlands.Shared.Game
         Vendor = 1 << 2,
         /// <summary>Offers to set the player's home and replace a missing home stone.</summary>
         Innkeeper = 1 << 3,
+        /// <summary>Lets players make things at its station (a smith's forge): its recipes.</summary>
+        Crafter = 1 << 4,
     }
 
     /// <summary>
@@ -211,6 +215,13 @@ namespace Madlands.Shared.Game
         public static bool operator ==(ItemPos a, ItemPos b) => a.Equals(b);
         public static bool operator !=(ItemPos a, ItemPos b) => !a.Equals(b);
         public override string ToString() => Container + ":" + Slot;
+    }
+
+    /// <summary>A recipe's material: an item and how many of it.</summary>
+    public struct Reagent
+    {
+        public uint Item;
+        public ushort Count;
     }
 
     public struct ItemStat

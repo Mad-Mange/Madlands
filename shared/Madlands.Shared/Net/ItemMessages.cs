@@ -91,6 +91,8 @@ namespace Madlands.Shared.Net
         Vendor = 1,
         /// <summary>Make this inn the player's home.</summary>
         SetHome = 2,
+        /// <summary>"Show me what I can make here": the NPC's recipes (<see cref="CraftingStation"/>).</summary>
+        Craft = 3,
     }
 
     /// <summary>Speaks with an NPC. The server answers with a <see cref="GossipMenu"/> or a <see cref="VendorInventory"/>.</summary>
@@ -381,6 +383,36 @@ namespace Madlands.Shared.Net
     }
 
     /// <summary>What a vendor sells; prices are in the items' <see cref="ItemInfo"/>.</summary>
+    /// <summary>
+    /// The recipes an NPC's station offers (spells that make an item, <see cref="SpellInfo.CreatesItem"/>). The player casts
+    /// one with the NPC as the target; the server checks the player is standing at the station.
+    /// </summary>
+    public sealed class CraftingStation : IMessage
+    {
+        public const int MaxRecipes = 64;
+
+        public EntityGuid Npc;
+        public readonly List<uint> SpellIds = new List<uint>();
+
+        public Opcode Opcode => Opcode.CraftingStation;
+
+        public void Write(PacketWriter w)
+        {
+            w.WriteGuid(Npc);
+            w.WriteUShort((ushort)SpellIds.Count);
+            foreach (var id in SpellIds) w.WriteUInt(id);
+        }
+
+        public void Read(ref PacketReader r)
+        {
+            SpellIds.Clear();
+            Npc = r.ReadGuid();
+            int count = r.ReadUShort();
+            if (count > MaxRecipes) throw new PacketException("Too many recipes: " + count + ".");
+            for (int i = 0; i < count; i++) SpellIds.Add(r.ReadUInt());
+        }
+    }
+
     public sealed class VendorInventory : IMessage
     {
         public const int MaxItems = 128;

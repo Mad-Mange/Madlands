@@ -53,8 +53,9 @@ public class CombatProtocolTests
             Id = 201, Name = "Frost Shard", Description = "Brr.", Icon = 201, School = SpellSchool.Frost, Target = SpellTarget.Enemy,
             Flags = SpellFlags.RequiresFacing | SpellFlags.HarmfulAura, MinRange = 0, MaxRange = 30, CastTimeMs = 1500, CooldownMs = 0,
             GcdMs = 1500, PowerType = PowerType.Mana, Cost = 20, AuraDurationMs = 5000, ProjectileSpeed = 22, LearnLevel = 2,
-            TelegraphRadius = 6, AuraDisplayId = 1,
+            TelegraphRadius = 6, AuraDisplayId = 1, CreatesItem = 7002, CreatesCount = 2,
         });
+        data.Spells[0].Reagents.Add(new Reagent { Item = 7001, Count = 3 });
         data.Factions.Add(new FactionInfo { Id = 1, Name = "Settlers", Friendly = new ushort[] { 1 }, Hostile = new ushort[] { 2 } });
         data.Classes.Add(new ClassInfo { Id = 2, Name = "Shardmage", PowerType = PowerType.Mana });
         data.XpToNextLevel.AddRange(new[] { 400, 900 });
@@ -65,6 +66,8 @@ public class CombatProtocolTests
             (s.Name, s.Description, s.School, s.CastTimeMs, s.Cost, s.AuraDurationMs, s.ProjectileSpeed, s.LearnLevel));
         Assert.Equal(SpellFlags.RequiresFacing | SpellFlags.HarmfulAura, s.Flags);
         Assert.Equal((6f, 1u), (s.TelegraphRadius, s.AuraDisplayId));
+        Assert.Equal((7002u, (byte)2), (s.CreatesItem, s.CreatesCount));
+        Assert.Equal((7001u, (ushort)3), (s.Reagents.Single().Item, s.Reagents.Single().Count));
         Assert.Equal(new ushort[] { 2 }, copy.Factions.Single().Hostile);
         Assert.Equal("Shardmage", copy.Classes.Single().Name);
         Assert.Equal(new[] { 400, 900 }, copy.XpToNextLevel);

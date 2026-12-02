@@ -183,6 +183,11 @@ public enum SpellEffectType
     Interrupt,
     /// <summary>Removes up to <see cref="SpellEffectDefinition.Count"/> harmful auras from a friend, newest first (Cleanse).</summary>
     Dispel,
+    /// <summary>
+    /// Makes <see cref="SpellEffectDefinition.Count"/> of <see cref="SpellEffectDefinition.Item"/> for the caster (a recipe); the
+    /// spell's reagents are used up. Recipes are cast at an NPC's station (<see cref="CreatureDefinition.Crafts"/>).
+    /// </summary>
+    CreateItem,
 }
 
 public enum EffectTargets
@@ -218,8 +223,10 @@ public sealed class SpellEffectDefinition
     public int Creature { get; set; }
     /// <summary>Interrupt: how long the interrupted spell stays locked (ms).</summary>
     public int LockoutMs { get; set; }
-    /// <summary>Dispel: how many auras at most.</summary>
+    /// <summary>Dispel: how many auras at most. CreateItem: how many items.</summary>
     public int Count { get; set; } = 1;
+    /// <summary>CreateItem: the item made.</summary>
+    public uint Item { get; set; }
 }
 
 public enum AuraEffectType
@@ -299,6 +306,11 @@ public sealed class SpellDefinition
     public List<SpellFlags> Flags { get; set; } = new();
     public List<SpellEffectDefinition> Effects { get; set; } = new();
     public AuraDefinition? Aura { get; set; }
+    /// <summary>Items the cast uses up when it completes (a recipe's materials); the caster must hold them to start it.</summary>
+    public List<ItemCount> Reagents { get; set; } = new();
+
+    /// <summary>The createItem effect of a recipe, or null.</summary>
+    public SpellEffectDefinition? Creates => Effects.FirstOrDefault(e => e.Type == SpellEffectType.CreateItem);
 
     public SpellFlags AllFlags => Flags.Aggregate(SpellFlags.None, (a, f) => a | f);
     public bool Has(SpellFlags flag) => (AllFlags & flag) != 0;
@@ -358,6 +370,8 @@ public sealed class CreatureDefinition
     public string Gossip { get; set; } = "";
     /// <summary>Item ids it sells; empty = not a vendor.</summary>
     public List<uint> Vendor { get; set; } = new();
+    /// <summary>Recipes (createItem spells) players can make at its station, like a smith's forge; empty = none.</summary>
+    public List<uint> Crafts { get; set; } = new();
     /// <summary>What the NPC is for players: its symbol over the head and on the maps, and its title.</summary>
     public NpcRole Role { get; set; }
     /// <summary>Items it holds (only their looks matter): a weapon and a shield or held item.</summary>

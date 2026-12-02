@@ -79,6 +79,12 @@ public class ItemProtocolTests
         var vendorCopy = Roundtrip(vendor);
         Assert.Equal(Npc, vendorCopy.Vendor);
         Assert.Equal(vendor.ItemIds, vendorCopy.ItemIds);
+
+        var station = new CraftingStation { Npc = Npc };
+        station.SpellIds.AddRange(new uint[] { 520, 521 });
+        var stationCopy = Roundtrip(station);
+        Assert.Equal(Npc, stationCopy.Npc);
+        Assert.Equal(station.SpellIds, stationCopy.SpellIds);
     }
 
     [Fact]

@@ -285,6 +285,9 @@
     {"id": 1406, "name": "Heart of the Mountain", "icon": 1406, "quality": "rare", "class": "armor", "slot": "trinket", "requiredLevel": 30, "sellPrice": 1700, "stats": {"stamina": 12, "spellPower": 18}},
     {"id": 1407, "name": "Band of the Old Seal", "icon": 1407, "quality": "rare", "class": "armor", "slot": "finger", "requiredLevel": 30, "sellPrice": 1600, "stats": {"strength": 8, "agility": 8, "stamina": 9}},
     {"id": 1408, "name": "Lorebinder's Staff", "icon": 1408, "displayId": 2007, "quality": "rare", "class": "weapon", "slot": "twoHand", "kind": "staff", "requiredLevel": 30, "sellPrice": 1800, "weapon": {"minDamage": 62, "maxDamage": 92, "speedMs": 3200}, "stats": {"intellect": 18, "spirit": 11, "spellPower": 22}},
+    {"id": 1410, "name": "Copper-Riveted Gauntlets", "icon": 1410, "displayId": 3306, "quality": "uncommon", "class": "armor", "slot": "hands", "requiredLevel": 23, "sellPrice": 460, "stats": {"armor": 160, "strength": 9, "stamina": 8}, "description": "Made at Dagna's forge in Coppergate."},
+    {"id": 1411, "name": "Coppersmith's Hammer", "icon": 1411, "displayId": 2008, "quality": "uncommon", "class": "weapon", "slot": "mainHand", "kind": "mace", "requiredLevel": 24, "sellPrice": 480, "weapon": {"minDamage": 40, "maxDamage": 64, "speedMs": 2600}, "stats": {"strength": 8, "stamina": 7}, "description": "Made at Dagna's forge in Coppergate."},
+    {"id": 1412, "name": "Copper Band", "icon": 1393, "quality": "uncommon", "class": "armor", "slot": "finger", "requiredLevel": 22, "sellPrice": 400, "stats": {"strength": 4, "agility": 4, "stamina": 6}, "description": "Made at Dagna's forge in Coppergate."},
     {"id": 1409, "name": "Coppergate Champion's Blade", "icon": 1409, "displayId": 2005, "quality": "rare", "class": "weapon", "slot": "mainHand", "kind": "sword", "requiredLevel": 30, "sellPrice": 1800, "weapon": {"minDamage": 52, "maxDamage": 86, "speedMs": 2400}, "stats": {"strength": 10, "agility": 8, "stamina": 9}},
     {"id": 2024, "name": "Amberwood Tusk", "icon": 3003, "quality": "poor", "class": "junk", "stackSize": 10, "sellPrice": 60},
     {"id": 2025, "name": "Matted Bear Pelt", "icon": 2003, "quality": "poor", "class": "junk", "stackSize": 10, "sellPrice": 65},
@@ -300,6 +303,8 @@
     {"id": 3024, "name": "Slate Core", "icon": 3024, "quality": "common", "class": "quest", "stackSize": 10},
     {"id": 3025, "name": "Seal-Stone Fragment", "icon": 3025, "quality": "common", "class": "quest", "stackSize": 10},
     {"id": 3026, "name": "Sack of Pony Oats", "icon": 3026, "quality": "common", "class": "quest", "stackSize": 10},
+    {"id": 7001, "name": "Copper Ore", "icon": 7001, "quality": "common", "class": "tradeGoods", "stackSize": 20, "sellPrice": 6, "description": "Raw copper from the mountain. A smith's forge can smelt it."},
+    {"id": 7002, "name": "Copper Bar", "icon": 7002, "quality": "common", "class": "tradeGoods", "stackSize": 20, "sellPrice": 20, "description": "Smelted copper, ready for the anvil."},
     {"id": 4014, "name": "Greater Healing Potion", "icon": 4003, "quality": "common", "class": "consumable", "requiredLevel": 22, "stackSize": 5, "buyPrice": 420, "sellPrice": 105, "useSpell": 512, "description": "Use: Restores 380 to 460 health."},
     {"id": 4015, "name": "Greater Mana Potion", "icon": 4004, "quality": "common", "class": "consumable", "requiredLevel": 22, "stackSize": 5, "buyPrice": 420, "sellPrice": 105, "useSpell": 513, "description": "Use: Restores 400 to 480 mana."}
   ]

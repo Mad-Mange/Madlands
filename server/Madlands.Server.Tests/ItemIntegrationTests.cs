@@ -19,6 +19,8 @@ public class ItemIntegrationTests
     private const uint Hearthbread = 4001, MinorHealingDraught = 4003, SmallLinenPouch = 5001;
     private const uint CroakerQuest = 1, BoneCharmQuest = 2, TalkQuest = 5, ScoutQuest = 6;
     private const uint PitPonyItem = 6002, PitPonySpell = 514, AttackSpell = 1;
+    private const int SmithDagna = 83;
+    private const uint CopperOre = 7001, CopperBar = 7002, SmeltCopper = 520, CoppersmithsHammer = 522;
     private const byte Warrior = 1;
 
     private sealed class Session : IDisposable
@@ -141,6 +143,52 @@ public class ItemIntegrationTests
         c.UseItem(s.Find(PitPonyItem), c.LocalGuid);
         s.Pump(() => s.CastErrors.Count > errors);
         Assert.Equal(CastResult.InCombat, s.CastErrors[^1]);
+    }
+
+    [Fact]
+    public async Task A_smith_s_forge_smelts_ore_into_bars_only_at_the_forge_and_with_the_materials()
+    {
+        var (realm, s) = await StartAsync(null, At(SmithDagna, 2, 1));
+        await using var _ = realm;
+        using var __ = s;
+        var c = s.Client;
+        CraftingStation? station = null;
+        c.CraftingOpened += st => station = st;
+        s.Command(".level 22");
+        s.Command($".additem {CopperOre} 5");
+        s.Pump(() => s.Count(CopperOre) == 5);
+
+        var dagna = s.Find("Smith Dagna Copperhand");
+        c.Interact(dagna.Guid);
+        s.Pump(() => s.Gossips > 0);
+        Assert.True((c.Gossip.Flags & NpcFlags.Crafter) != 0);
+        c.Interact(dagna.Guid, InteractOption.Craft);
+        s.Pump(() => station is not null);
+        Assert.Contains(SmeltCopper, station!.SpellIds);
+        Assert.True(c.Data.TryGetSpell(SmeltCopper, out var smelt) && smelt.IsRecipe && smelt.CreatesItem == CopperBar);
+        Assert.Equal(CopperOre, smelt.Reagents.Single().Item);
+
+        // At the forge: two ore make a bar.
+        c.CastSpell(SmeltCopper, dagna.Guid);
+        s.Pump(() => s.Count(CopperBar) == 1 && s.Count(CopperOre) == 3);
+        Assert.Contains(s.Received, r => r.Item == CopperBar && r.Source == ReceiveSource.Created);
+
+        // Not enough bars for a hammer; no recipe without the forge.
+        int errors = s.CastErrors.Count;
+        c.CastSpell(CoppersmithsHammer, dagna.Guid);
+        s.Pump(() => s.CastErrors.Count > errors);
+        Assert.Equal(CastResult.MissingReagents, s.CastErrors[^1]);
+        errors = s.CastErrors.Count;
+        c.CastSpell(SmeltCopper, EntityGuid.Empty);
+        s.Pump(() => s.CastErrors.Count > errors);
+        Assert.Equal(CastResult.NotKnown, s.CastErrors[^1]);
+        s.Command(".tele 25 25");
+        s.Pump(() => Vec3.HorizontalDistance(c.LocalMovement.Position, new Vec3(25, 0, 25)) < 1);
+        errors = s.CastErrors.Count;
+        c.CastSpell(SmeltCopper, dagna.Guid);
+        s.Pump(() => s.CastErrors.Count > errors);
+        Assert.Equal(CastResult.NotKnown, s.CastErrors[^1]);
+        Assert.Equal(3, s.Count(CopperOre));
     }
 
     [Fact]

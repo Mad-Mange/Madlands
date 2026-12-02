@@ -107,7 +107,10 @@ The third zone, after the pack's design (`MadLands_BiomePack/concepts/03_amberfa
       junk, quest items 3019-3025 with icons, potions 4014-4015; loot 38-51; objects 7-9; quests 62-87
 - [x] Tests: `Amberfall_quests_carry_a_character_from_level_20_to_30`, `Amberfall_can_be_walked_from_the_rainshadow_gap_to_every_place`
 - [x] AICritic: locations and the `amberfall` scenario
-- [ ] A Codex review of the zone; music of its own (Suno); the crafting and mounts of the pack's design
+- [x] A Codex review of the zone (`/critic-explore amberfall`, IMPROVE 6.6: the camera beside roofs, fixed)
+- [x] The pack's mount and crafting introduction: the Coppergate Pit Pony ("Feed for the Pit Ponies", ADR 0017) and Dagna's
+      forge ("Hammer and Anvil", ADR 0018)
+- [ ] Music of its own (Suno): four takes made (a highland theme, Copperdeep), not yet downloaded
 
 ## Later (not this round)
 

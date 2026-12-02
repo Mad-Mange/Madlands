@@ -82,6 +82,10 @@ namespace Madlands.Shared.Game
         InCombat = 18,
         /// <summary>The spell needs the caster's companion, and there is none (or it is dead).</summary>
         NoPet = 19,
+        /// <summary>A recipe: the caster lacks some of its materials (reagents).</summary>
+        MissingReagents = 20,
+        /// <summary>A recipe: no room in the bags for what it makes.</summary>
+        NoRoom = 21,
     }
 
     public enum Reaction : byte

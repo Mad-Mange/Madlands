@@ -170,11 +170,14 @@ public class ContentLoaderTests
                   { "id": 4, "name": "Battle Pony", "target": "self", "effects": [ { "type": "applyAura" } ],
                     "aura": { "durationMs": 0, "displayId": 193, "effects": [ { "type": "mount" } ] } },
                   { "id": 5, "name": "Endless", "target": "self", "effects": [ { "type": "applyAura" } ],
-                    "aura": { "durationMs": 0, "effects": [ { "type": "modSpeed", "amount": 10 } ] } }
+                    "aura": { "durationMs": 0, "effects": [ { "type": "modSpeed", "amount": 10 } ] } },
+                  { "id": 6, "name": "Make Nothing", "target": "self", "effects": [ { "type": "createItem", "item": 999 } ],
+                    "reagents": [ { "item": 998, "count": 0 } ] },
+                  { "id": 7, "name": "Pockets", "target": "self", "reagents": [ { "item": 998 } ], "effects": [ { "type": "heal", "min": 1, "max": 2 } ] }
                 ] }
                 """);
             File.WriteAllText(Path.Combine(root.FullName, "creatures.json"),
-                """{ "creatures": [ { "id": 1, "name": "Wolf", "displayId": 102, "faction": 99, "spells": [ { "spell": 404 } ] } ] }""");
+                """{ "creatures": [ { "id": 1, "name": "Wolf", "displayId": 102, "faction": 99, "spells": [ { "spell": 404 } ], "crafts": [3] } ] }""");
             File.WriteAllText(Path.Combine(root.FullName, "maps", "0001", "spawns.json"), """{ "spawns": [ { "creature": 5, "x": 2, "z": 2 } ] }""");
             File.WriteAllText(Path.Combine(root.FullName, "levels.json"), """{ "maxLevel": 3, "xpToNextLevel": [100] }""");
 
@@ -191,6 +194,11 @@ public class ContentLoaderTests
             Assert.Contains(ex.Errors, e => e.Contains("applyAura needs an aura"));
             Assert.Contains(ex.Errors, e => e.Contains("spell 4 'Battle Pony'") && e.Contains("a mount aura has durationMs 0 and breakOnCombat"));
             Assert.Contains(ex.Errors, e => e.Contains("spell 5 'Endless'") && e.Contains("aura durationMs must be positive"));
+            Assert.Contains(ex.Errors, e => e.Contains("spell 6 'Make Nothing' makes item 999, which does not exist"));
+            Assert.Contains(ex.Errors, e => e.Contains("spell 6 'Make Nothing' uses reagent item 998, which does not exist"));
+            Assert.Contains(ex.Errors, e => e.Contains("spell 6 'Make Nothing': reagent counts are 1..1000"));
+            Assert.Contains(ex.Errors, e => e.Contains("spell 7 'Pockets': only recipes (createItem) use reagents"));
+            Assert.Contains(ex.Errors, e => e.Contains("crafts spell 3, which is not a recipe"));
             Assert.Contains(ex.Errors, e => e.Contains("a cost needs a powerType"));
             Assert.Contains(ex.Errors, e => e.Contains("0 <= min <= max"));
             Assert.Contains(ex.Errors, e => e.Contains("faction 99, which does not exist"));

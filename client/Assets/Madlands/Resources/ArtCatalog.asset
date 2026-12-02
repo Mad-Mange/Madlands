@@ -721,6 +721,10 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: c2b75bf99c3b1eb4fa26614b88da204c, type: 3}
   - Name: ItemIcon6002
     Texture: {fileID: 2800000, guid: 3a50319f0ff64084e9f18e5d224ba775, type: 3}
+  - Name: ItemIcon7001
+    Texture: {fileID: 2800000, guid: 40cc43c4544e52841b3638f284496b24, type: 3}
+  - Name: ItemIcon7002
+    Texture: {fileID: 2800000, guid: ef7b3b392501b9947854c1bf41e34320, type: 3}
   - Name: ItemKnightShield
     Texture: {fileID: 2800000, guid: 7c0d979ae4699fd44986614b821536b9, type: 3}
   - Name: ItemOrnateMace
@@ -875,3 +879,5 @@ MonoBehaviour:
     Texture: {fileID: 2800000, guid: b190c30dda78fd64e8cf0cfb6ca70727, type: 3}
   - Name: SpellIcon514
     Texture: {fileID: 2800000, guid: c5833013a13918747ae497f390e7879a, type: 3}
+  - Name: SpellIcon520
+    Texture: {fileID: 2800000, guid: 44e13d2fb4ba4b041be1d5ce0c50b1b6, type: 3}

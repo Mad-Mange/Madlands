@@ -147,6 +147,14 @@ public sealed class SpellSystem
         if (!god && spell.Cost > 0 && (caster.PowerType != spell.PowerType || caster.Power < spell.Cost)) return CastResult.NoPower;
 
         if (spell.Target == SpellTarget.Pet && (target is null || target.IsDead || target.Map != _map)) return CastResult.NoPet;
+        if (caster is Player crafter && (spell.Reagents.Count > 0 || spell.Creates is not null))
+        {
+            // A recipe: the materials must be in the bags when it starts and when it finishes, and what it makes must fit.
+            foreach (var reagent in spell.Reagents)
+                if (crafter.Inventory.Count(reagent.Item) < reagent.Count) return CastResult.MissingReagents;
+            if (spell.Creates is { } made && _map.Content.Items.TryGetValue(made.Item, out var item) && crafter.Inventory.SpaceFor(item) < made.Count)
+                return CastResult.NoRoom;
+        }
         if (spell.Target == SpellTarget.Enemy)
         {
             if (target is null) return CastResult.NoTarget;
@@ -196,6 +204,12 @@ public sealed class SpellSystem
                 _cooldownMsg.DurationMs = spell.CooldownMs;
                 _map.Send(player, _cooldownMsg);
             }
+        }
+
+        if (caster is Player crafter && spell.Reagents.Count > 0)
+        {
+            foreach (var reagent in spell.Reagents) crafter.Inventory.Remove(reagent.Item, reagent.Count);
+            _map.Items.Flush(crafter);
         }
 
         _goMsg.Caster = caster.Guid;
@@ -334,6 +348,13 @@ public sealed class SpellSystem
                 break;
             case SpellEffectType.Dispel:
                 _map.Auras.Dispel(target, effect.Count, now);
+                break;
+            case SpellEffectType.CreateItem:
+                if (caster is Player maker && _map.Content.Items.TryGetValue(effect.Item, out var created))
+                {
+                    _map.Items.Give(maker, created, effect.Count, ReceiveSource.Created);
+                    _map.Items.Flush(maker);
+                }
                 break;
         }
     }

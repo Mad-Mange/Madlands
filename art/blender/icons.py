@@ -1379,6 +1379,48 @@ def pony_head():
     return [mb.finish()]
 
 
+def copper_material(item_id):
+    """Crafting materials: copper ore (slate with copper breaking out of it) and a smelted copper bar."""
+    mb = lp.MeshBuilder("CopperMaterial")
+    rng = random.Random(item_id)
+    copper = lp.material("CraftCopper", "#c8743a", metallic=0.6, roughness=0.45)
+    copper_bright = lp.material("CraftCopperBright", "#f0a25a", metallic=0.7, roughness=0.35)
+    if item_id == 7001:
+        slate = lp.material("CraftSlate", "#5e6168")
+        mb.hull([(rng.uniform(-0.3, 0.3), rng.uniform(-0.22, 0.22), rng.uniform(0.1, 0.55)) for _ in range(16)], slate)
+        for _ in range(7):
+            cx, cz = rng.uniform(-0.24, 0.24), rng.uniform(0.18, 0.52)
+            mb.hull([(cx + rng.uniform(-0.1, 0.1), -0.2 + rng.uniform(-0.06, 0.03), cz + rng.uniform(-0.1, 0.1)) for _ in range(6)],
+                    copper_bright if rng.random() < 0.5 else copper)
+    else:
+        # A trapezoid ingot, its top a little brighter, a stamp in it.
+        mb.hull([(x * w, y * d, z) for z, w, d in ((0.18, 0.42, 0.2), (0.5, 0.34, 0.13)) for x in (-1, 1) for y in (-1, 1)], copper)
+        mb.box((0, -0.06, 0.5), (0.5, 0.18, 0.02), copper_bright)
+        mb.box((0, -0.1, 0.52), (0.12, 0.04, 0.02), lp.material("CraftStamp", "#8a4a22"))
+    return [mb.finish()]
+
+
+def forge_work():
+    """Making something at a forge (the recipes' cast): a hammer over an anvil, sparks flying."""
+    mb = lp.MeshBuilder("ForgeWork")
+    sk = Sketch(mb)
+    iron = lp.material("ForgeIron", "#5a5e66")
+    iron_light = lp.material("ForgeIronLight", "#8a909a")
+    wood = lp.material("ForgeWood", "#8a6238")
+    spark = lp.material("ForgeSpark", "#ffb64a", emission=2.0)
+    sk.poly([(-0.42, 0.42), (0.30, 0.42), (0.42, 0.50), (0.18, 0.50), (0.10, 0.34), (-0.18, 0.34), (-0.30, 0.50), (-0.42, 0.50)], iron, 0)
+    sk.poly([(-0.16, 0.34), (0.08, 0.34), (0.14, 0.12), (0.24, 0.06), (-0.32, 0.06), (-0.22, 0.12)], iron, 0)
+    sk.poly([(-0.42, 0.48), (0.30, 0.48), (0.40, 0.52), (-0.42, 0.52)], iron_light, 1)
+    sk.line((0.38, 0.96), (0.02, 0.66), 0.06, wood, 2)
+    sk.poly([(-0.12, 0.62), (0.08, 0.80), (0.16, 0.72), (-0.04, 0.54)], iron_light, 3)
+    for x, z, r in ((-0.30, 0.66, 0.035), (-0.18, 0.74, 0.03), (0.22, 0.62, 0.03), (-0.36, 0.58, 0.025), (0.30, 0.70, 0.025)):
+        sk.circle(x, z, r, spark, 4)
+    return [mb.finish()]
+
+
+ICONS["ItemIcon7001"] = (lambda: copper_material(7001), 20.0, 14.0)
+ICONS["ItemIcon7002"] = (lambda: copper_material(7002), 20.0, 18.0)
+ICONS["SpellIcon520"] = (forge_work, 0.0, 0.0)
 ICONS["ItemIcon6002"] = (pony_head, 0.0, 0.0)
 ICONS["SpellIcon514"] = (pony_head, 0.0, 0.0)
 

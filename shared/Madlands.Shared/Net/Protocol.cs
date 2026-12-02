@@ -6,7 +6,7 @@ namespace Madlands.Shared.Net
         /// Bump on ANY wire-format or shared-rule change. Checked in the handshake; a mismatching
         /// client is rejected with <see cref="RejectReason.ProtocolMismatch"/> ("please update").
         /// </summary>
-        public const ushort Current = 22;
+        public const ushort Current = 23;
 
         /// <summary>LiteNetLib connection key; filters out stray traffic before the handshake.</summary>
         public const string ConnectionKey = "Madlands";
@@ -96,6 +96,7 @@ namespace Madlands.Shared.Net
         GmDebugGeometry = 0x8022,
         PetState = 0x8023,
         Discoveries = 0x8024,
+        CraftingStation = 0x8025,
 
         // Server -> Client (account API)
         AuthResponse = 0x8101,

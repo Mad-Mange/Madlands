@@ -13,6 +13,7 @@
     { "id": 7, "name": "Copper Vein", "displayId": 5, "item": 3020, "minCount": 1, "maxCount": 2, "respawnSeconds": 45, "questOnly": true },
     { "id": 8, "name": "Broken Seal-Stone", "displayId": 6, "item": 3025, "minCount": 1, "maxCount": 1, "respawnSeconds": 40, "questOnly": true },
     { "id": 9, "name": "Highland Strongbox", "displayId": 3, "loot": 51, "respawnSeconds": 420 },
-    { "id": 10, "name": "Spilled Feed Sack", "displayId": 7, "item": 3026, "minCount": 1, "maxCount": 1, "respawnSeconds": 40, "questOnly": true }
+    { "id": 10, "name": "Spilled Feed Sack", "displayId": 7, "item": 3026, "minCount": 1, "maxCount": 1, "respawnSeconds": 40, "questOnly": true },
+    { "id": 11, "name": "Copper Deposit", "displayId": 5, "item": 7001, "minCount": 1, "maxCount": 3, "respawnSeconds": 90, "questOnly": false }
   ]
 }

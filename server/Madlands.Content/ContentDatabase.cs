@@ -101,6 +101,7 @@ public sealed class ContentDatabase
         if (_questsByGiver.ContainsKey(creature.Id) || _questsByEnder.ContainsKey(creature.Id)) flags |= NpcFlags.QuestGiver;
         if (creature.Vendor.Count > 0) flags |= NpcFlags.Vendor;
         if (creature.Role == NpcRole.Innkeeper) flags |= NpcFlags.Innkeeper;
+        if (creature.Crafts.Count > 0) flags |= NpcFlags.Crafter;
         return flags;
     }
 

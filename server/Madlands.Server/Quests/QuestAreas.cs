@@ -6,7 +6,7 @@ namespace Madlands.Server.Quests;
 /// <summary>
 /// Works out where a quest objective can be done, for the world map: the explore place itself, or circles
 /// around the spawn points of the creatures involved (the ones to kill, the ones whose loot drops the item
-/// to collect or the objects it grows on, else the vendors selling it, the one to talk to). Spawns close to
+/// to collect or the objects it grows on, else the vendors selling it or the stations making it, the one to talk to). Spawns close to
 /// each other share a circle.
 /// </summary>
 public static class QuestAreas
@@ -31,8 +31,12 @@ public static class QuestAreas
             case ObjectiveType.Collect:
                 var sources = Around(content, id => content.Creatures.TryGetValue(id, out var creature) && Drops(content, creature, objective.Item), MinRadius,
                     id => content.Objects.TryGetValue(id, out var obj) && obj.Item == objective.Item);
-                return sources.Count > 0 ? sources
-                    : Around(content, id => content.Creatures.TryGetValue(id, out var creature) && creature.Vendor.Contains(objective.Item), NpcRadius);
+                if (sources.Count > 0) return sources;
+                var sellers = Around(content, id => content.Creatures.TryGetValue(id, out var creature) && creature.Vendor.Contains(objective.Item), NpcRadius);
+                if (sellers.Count > 0) return sellers;
+                // Made with a recipe: where the station's NPC stands (Dagna's forge for copper bars).
+                return Around(content, id => content.Creatures.TryGetValue(id, out var creature) && creature.Crafts.Any(spell =>
+                    content.Spells.TryGetValue(spell, out var recipe) && recipe.Creates?.Item == objective.Item), NpcRadius);
             default:
                 return new List<QuestArea>();
         }

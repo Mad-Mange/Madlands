@@ -410,7 +410,10 @@ public sealed class GameServer : IDisposable
             }
             case Opcode.CastSpell:
                 _castSpell.Read(ref reader);
-                map.Spells.TryCast(player, _castSpell.SpellId, _castSpell.Target, _castSpell.CastId, now);
+                // A recipe is cast at a station that offers it: aimed at the NPC, it is made by the player.
+                if (map.Items.IsCraftingAt(player, _castSpell.Target, _castSpell.SpellId))
+                    map.Spells.TryCast(player, _castSpell.SpellId, player.Guid, _castSpell.CastId, now, ignoreKnown: true);
+                else map.Spells.TryCast(player, _castSpell.SpellId, _castSpell.Target, _castSpell.CastId, now);
                 break;
             case Opcode.CancelCast:
                 map.Spells.Interrupt(player, CastResult.Cancelled, now);
@@ -768,7 +771,7 @@ public sealed class GameServer : IDisposable
         var msg = new GameData();
         foreach (var s in content.Spells.Values.OrderBy(s => s.Id))
         {
-            msg.Spells.Add(new SpellInfo
+            var spellInfo = new SpellInfo
             {
                 Id = s.Id,
                 Name = s.Name,
@@ -786,13 +789,18 @@ public sealed class GameServer : IDisposable
                 Cost = s.Cost,
                 AuraDurationMs = s.Aura?.DurationMs ?? 0,
                 AuraDisplayId = s.Aura?.DisplayId ?? 0,
+                CreatesItem = s.Creates?.Item ?? 0,
+                CreatesCount = (byte)Math.Clamp(s.Creates?.Count ?? 0, 0, 255),
                 ProjectileSpeed = s.ProjectileSpeed,
                 LearnLevel = (byte)Math.Min(learnLevels.GetValueOrDefault(s.Id, 0), 255),
                 // A wind-up that hits everyone around the caster can be dodged: the client rings the area while it is cast.
                 TelegraphRadius = s.CastTimeMs > 0
                     ? s.Effects.Where(e => e.Targets == EffectTargets.EnemiesNearCaster).Select(e => e.Radius).DefaultIfEmpty(0f).Max()
                     : 0f,
-            });
+            };
+            foreach (var reagent in s.Reagents)
+                spellInfo.Reagents.Add(new Reagent { Item = reagent.Item, Count = (ushort)Math.Clamp(reagent.Count, 1, ushort.MaxValue) });
+            msg.Spells.Add(spellInfo);
         }
         msg.Factions.AddRange(content.FactionTable.All.OrderBy(f => f.Id));
         foreach (var c in content.Classes.Values.OrderBy(c => c.Id))

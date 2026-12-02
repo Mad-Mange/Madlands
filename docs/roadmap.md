@@ -278,7 +278,8 @@ Every phase ends in something playable and tested. Architectural decisions are i
 ## Phase 9 – Depth (ongoing)
 
 - [ ] Talents and specializations
-- [ ] Professions: gathering and crafting
+- [ ] Professions: gathering and crafting. First step (2026-12-02, [ADR 0018](adr/0018-crafting.md)): recipes are spells
+      made at an NPC's station from gathered materials, Dagna's forge in Amberfall; no skills or learned recipes yet
 - [ ] Auction house and reputation
 - [ ] PvP: duels first, then battlegrounds
 - [ ] Achievements and raids

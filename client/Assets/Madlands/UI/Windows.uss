@@ -462,6 +462,17 @@
     margin-left: 6px;
 }
 
+/* A recipe's materials under its name (the crafting window); red where the bags hold too few. */
+.list-reagent {
+    margin-left: 8px;
+    font-size: 12px;
+    color: rgb(190, 196, 214);
+}
+
+.list-reagent.missing {
+    color: rgb(255, 90, 80);
+}
+
 .vendor-grid {
     flex-direction: row;
     flex-wrap: wrap;

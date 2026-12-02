@@ -17,6 +17,7 @@ public sealed class ItemSystem
     private readonly InventoryUpdate _inventoryMsg = new();
     private readonly MoneyUpdate _moneyMsg = new();
     private readonly ItemReceived _receivedMsg = new();
+    private readonly CraftingStation _stationMsg = new();
     private readonly ActionFailed _failedMsg = new();
     private readonly VendorInventory _vendorMsg = new();
     private readonly Cooldown _cooldownMsg = new();
@@ -179,6 +180,25 @@ public sealed class ItemSystem
     }
 
     private static ushort HomeMap(Player player) => player.HomeMapId == 0 ? (ushort)player.Race.StartMap : player.HomeMapId;
+
+    // ------------------------------------------------------------------ crafting stations
+
+    /// <summary>The recipes of an NPC's station (its forge): the player picks one in the crafting window.</summary>
+    public void SendCraftingStation(Player player, Creature npc)
+    {
+        _stationMsg.Npc = npc.Guid;
+        _stationMsg.SpellIds.Clear();
+        _stationMsg.SpellIds.AddRange(npc.Template.Crafts);
+        _map.Send(player, _stationMsg);
+    }
+
+    /// <summary>True if the player stands at an NPC's station that offers the recipe (the cast's target is that NPC).</summary>
+    public bool IsCraftingAt(Player player, EntityGuid npcGuid, uint spellId)
+    {
+        if (npcGuid.IsEmpty || npcGuid == player.Guid) return false;
+        var npc = _map.FindInteractable(player, npcGuid, out var error);
+        return npc is not null && error == ActionError.None && npc.Template.Crafts.Contains(spellId);
+    }
 
     // ------------------------------------------------------------------ vendors
 
