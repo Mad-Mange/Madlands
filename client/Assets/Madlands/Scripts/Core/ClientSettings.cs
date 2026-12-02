@@ -83,6 +83,8 @@ namespace Madlands.Client
         public bool AutoGather;
         /// <summary>An item id whose tooltip is shown once the bags are open.</summary>
         public uint TooltipItem;
+        /// <summary>A world point (x, z) pointed at on the open world map, else on the minimap (quest circle tooltips).</summary>
+        public float[] MapHover;
         /// <summary>A bag slot (1-4) whose slots are marked in the bags, as if the pointer were on it (screenshots).</summary>
         public int MarkBag;
         /// <summary>Item ids to equip from the bags once the -exec lines ran.</summary>
@@ -239,6 +241,11 @@ namespace Madlands.Client
                         break;
                     case "-pressbar" when next != null:
                         s.PressBar = Array.ConvertAll(next.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries), b => int.Parse(b, CultureInfo.InvariantCulture));
+                        i++;
+                        break;
+                    case "-maphover" when next != null:
+                        s.MapHover = Array.ConvertAll(next.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries), v => float.Parse(v, CultureInfo.InvariantCulture));
+                        if (s.MapHover.Length != 2) s.MapHover = null;
                         i++;
                         break;
                     case "-tooltip" when next != null:

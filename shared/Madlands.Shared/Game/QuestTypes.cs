@@ -40,13 +40,36 @@ namespace Madlands.Shared.Game
         Complete = 2,
     }
 
-    /// <summary>A circle on a map where an objective can be done (meters).</summary>
+    /// <summary>A circle on a map where an objective can be done (meters), and who or what is there for it.</summary>
     public struct QuestArea
     {
+        /// <summary>The longest list of names (<see cref="Creatures"/>, <see cref="Objects"/>) in UTF-8 bytes.</summary>
+        public const int MaxNamesBytes = 128;
+
         public ushort Map;
         public float X;
         public float Z;
         public float Radius;
+        /// <summary>
+        /// The creatures in the circle the objective is about, by name and comma-separated (the world map's tooltip): the
+        /// ones to kill, the ones dropping the item to collect, the NPC to talk to or to get the item from (see
+        /// <see cref="Source"/>). Empty for a place to explore.
+        /// </summary>
+        public string Creatures;
+        /// <summary>The objects in the circle that give the item to collect ("Copper Deposit"), comma-separated.</summary>
+        public string Objects;
+        public QuestAreaSource Source;
+    }
+
+    /// <summary>Where the item of a collect objective comes from in a <see cref="QuestArea"/>.</summary>
+    public enum QuestAreaSource : byte
+    {
+        /// <summary>From creatures (killed and looted) or objects (gathered); also any other objective.</summary>
+        Spawns = 0,
+        /// <summary>Bought from the NPCs named.</summary>
+        Vendor = 1,
+        /// <summary>Made at the station of the NPCs named (crafting).</summary>
+        Crafter = 2,
     }
 
     public struct QuestObjectiveInfo
@@ -173,6 +196,9 @@ namespace Madlands.Shared.Game
                 w.WriteFloat(areas[a].X);
                 w.WriteFloat(areas[a].Z);
                 w.WriteFloat(areas[a].Radius);
+                w.WriteString(areas[a].Creatures);
+                w.WriteString(areas[a].Objects);
+                w.WriteByte((byte)areas[a].Source);
             }
         }
 
@@ -187,6 +213,9 @@ namespace Madlands.Shared.Game
                 area.X = r.ReadFloat();
                 area.Z = r.ReadFloat();
                 area.Radius = r.ReadFloat();
+                area.Creatures = r.ReadString(QuestArea.MaxNamesBytes);
+                area.Objects = r.ReadString(QuestArea.MaxNamesBytes);
+                area.Source = (QuestAreaSource)r.ReadByte();
                 if (!float.IsFinite(area.X) || !float.IsFinite(area.Z) || !float.IsFinite(area.Radius)) throw new PacketException("Bad quest area.");
                 areas.Add(area);
             }

@@ -322,7 +322,7 @@ namespace Madlands.Client
             foreach (var card in worn) _root.Add(card);
             if (!right) _root.Add(main);
             _root.RemoveFromClassList("hidden");
-            Place(anchor, 1 + worn.Count);
+            Place(anchor.worldBound, 1 + worn.Count);
         }
 
         /// <summary>A plain text tooltip (quest rewards of money, buttons).</summary>
@@ -334,8 +334,25 @@ namespace Madlands.Client
             if (!string.IsNullOrEmpty(body)) Line(card, body, "tip-line dim");
             _root.Add(card);
             _root.RemoveFromClassList("hidden");
-            Place(anchor, 1);
+            Place(anchor.worldBound, 1);
         }
+
+        /// <summary>
+        /// A tooltip of lines (text and style classes, e.g. "tip-line dim") beside a spot of the screen in panel
+        /// coordinates: the maps' quest areas under the pointer. <see cref="MoveTo"/> follows the pointer.
+        /// </summary>
+        public void ShowLines(string title, string titleClasses, IReadOnlyList<(string Text, string Classes)> lines, Rect near)
+        {
+            _root.Clear();
+            var card = Card();
+            Line(card, title, titleClasses);
+            foreach (var (text, classes) in lines) Line(card, text, classes);
+            _root.Add(card);
+            _root.RemoveFromClassList("hidden");
+            Place(near, 1);
+        }
+
+        public void MoveTo(Rect near) => Place(near, 1);
 
         private void Describe(VisualElement card, ItemInfo item, int count, GameClient client, long? price)
         {
@@ -401,10 +418,9 @@ namespace Madlands.Client
             }
         }
 
-        private void Place(VisualElement anchor, int cards)
+        private void Place(Rect bound, int cards)
         {
             // Away from the screen edge: right of things on the left half, left of things on the right half.
-            var bound = anchor.worldBound;
             var layer = _layer.layout;
             float width = cards * CardWidth + (cards - 1) * CardGap;
             float left = bound.center.x < layer.width * 0.5f ? bound.xMax + 8f : bound.x - 8f - width;

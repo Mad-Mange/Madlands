@@ -72,7 +72,8 @@ builds/client/Madlands.exe -screen-fullscreen 0 -autoconnect -name Magetest -cla
 # Spell effects are quick: -screenshotburst 40 takes 40 pictures a quarter second apart (fight_1.png .. fight_40.png).
 # Items and quests: -open bags,character,questlog,spellbook,map,world opens windows (world: the map zoomed out to the whole world), -talkto "Old Tamsin" (+ -quest 1) opens an NPC dialog (with -open crafting: its station's recipes),
 # -loot opens loot of corpses in reach, -gather gathers objects in reach (mushrooms) or opens a chest, -tooltip <item id> shows a bag item's
-# tooltip, -markbag 2 marks the slots of bag slot 2 in the bags (as when pointing at it), -equip 1020,1210 equips from the bags, -baritems "7=4003,13=4008" puts items onto action buttons 1-24 and
+# tooltip, -markbag 2 marks the slots of bag slot 2 in the bags (as when pointing at it), -maphover -103,-42 points at world x,z on the open map, else
+# on the minimap (a quest circle's tooltip), -equip 1020,1210 equips from the bags, -baritems "7=4003,13=4008" puts items onto action buttons 1-24 and
 # -pressbar 13,7 presses buttons (a second apart). -face 180 turns the character to a compass direction (framing).
 # -autorun runs forward from the start (-autorunafter 6: from 6 s in the world, after a mount's cast), -sprint holds the
 # sprint key (test sprint and stamina against the server).

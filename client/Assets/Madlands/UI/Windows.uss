@@ -709,6 +709,26 @@
     -unity-font-style: italic;
 }
 
+/* The quest circles' tooltip on the maps: the place, per quest its title, its objectives there and what is there for them. */
+.tip-title.map-place {
+    color: rgb(255, 255, 255);
+}
+
+.tip-line.map-quest {
+    margin-top: 6px;
+    color: rgb(255, 210, 90);
+    -unity-font-style: bold;
+}
+
+.tip-line.map-objective {
+    margin-left: 8px;
+}
+
+.tip-line.map-source {
+    margin-left: 8px;
+    color: rgb(190, 196, 214);
+}
+
 /* ---------------------------------------------------------------- world: quest marks */
 
 .nameplate .quest-mark {

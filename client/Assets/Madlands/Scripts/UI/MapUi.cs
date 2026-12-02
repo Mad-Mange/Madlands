@@ -16,7 +16,8 @@ namespace Madlands.Client
     /// in, however far away (on the minimap's rim, pointing the way, when it is out of sight), and the
     /// roads out to other regions (docs/Biomes), the one to the next region in gold (also on the minimap's
     /// rim). A right-click on the world map (or scrolling out) shows the whole world: the painted map of the
-    /// Madlands with every region's state; a left-click (or scrolling in) goes back.
+    /// Madlands with every region's state; a left-click (or scrolling in) goes back. Pointing at a yellow circle on
+    /// either map shows a tooltip: the quests and objectives done there, and what to kill or gather for them.
     /// </summary>
     public sealed class MapUi
     {
@@ -70,6 +71,20 @@ namespace Madlands.Client
             public Vector2 Center;
             public float Radius;
             public string Text;
+            /// <summary>The quest and the objective's index (0 for a turn-in): the tooltip lists each objective once.</summary>
+            public uint Quest;
+            public int Objective;
+            /// <summary>The tooltip's lines: "[23] Hammer and Anvil", the objective with its progress, what is here for it.</summary>
+            public string Heading;
+            public string Line;
+            public string Sources;
+        }
+
+        private enum HoverView
+        {
+            None,
+            Minimap,
+            WorldMap,
         }
 
         private readonly VisualElement _regions;
@@ -117,10 +132,23 @@ namespace Madlands.Client
         private bool _zoomedOut;
         private readonly VisualElement _miniExits;
         private readonly List<Exit> _exits = new List<Exit>();
+        // The quest circles under the pointer, shown in the shared tooltip.
+        private readonly ItemTooltip _tooltip;
+        private HoverView _hoverView;
+        /// <summary>The pointer in panel coordinates.</summary>
+        private Vector2 _hoverPoint;
+        /// <summary>Automation (-maphover): a world point (x, z) stands in for the pointer.</summary>
+        private bool _hoverForced;
+        private Vector2 _hoverWorld;
+        private bool _tooltipShown;
+        private int _tooltipKey;
+        private readonly List<QuestPlace> _hits = new List<QuestPlace>();
+        private readonly List<(string Text, string Classes)> _tipLines = new List<(string Text, string Classes)>();
 
-        public MapUi(VisualElement layer, GameClient client)
+        public MapUi(VisualElement layer, GameClient client, ItemTooltip tooltip)
         {
             _client = client;
+            _tooltip = tooltip;
             _arrowTexture = MakeArrow();
 
             _minimap = new VisualElement { pickingMode = PickingMode.Position };
@@ -148,6 +176,8 @@ namespace Madlands.Client
                 e.StopPropagation();
             });
             _minimap.RegisterCallback<ClickEvent>(_ => ToggleWorldMap());
+            _minimap.RegisterCallback<PointerMoveEvent>(e => Hover(HoverView.Minimap, e.position));
+            _minimap.RegisterCallback<PointerLeaveEvent>(_ => EndHover(HoverView.Minimap));
 
             var frame = new VisualElement { pickingMode = PickingMode.Ignore };
             frame.AddToClassList("minimap-frame");
@@ -181,6 +211,8 @@ namespace Madlands.Client
             _pickMarker.AddToClassList("hidden");
             _worldView.Add(_pickMarker);
             _worldView.RegisterCallback<ClickEvent>(OnWorldClick);
+            _worldView.RegisterCallback<PointerMoveEvent>(e => Hover(HoverView.WorldMap, e.position));
+            _worldView.RegisterCallback<PointerLeaveEvent>(_ => EndHover(HoverView.WorldMap));
             // Right-click or scroll out: the whole world.
             _worldView.RegisterCallback<PointerDownEvent>(e =>
             {
@@ -496,7 +528,11 @@ namespace Madlands.Client
         public void Update()
         {
             if (_pick != null && !_window.IsOpen) EndPick();
-            if (_map == null || _map.worldMap == null || _map.worldMapSize <= 0f) return;
+            if (_map == null || _map.worldMap == null || _map.worldMapSize <= 0f)
+            {
+                HideHover();
+                return;
+            }
             var me = _client.LocalMovement;
             string area = _map.AreaAt(me.Position.X, me.Position.Z);
             if (area != _area)
@@ -509,6 +545,141 @@ namespace Madlands.Client
             RefreshQuestPlaces();
             UpdateMinimap(me.Position, me.Yaw);
             if (_window.IsOpen) UpdateWorldMap(me.Position, me.Yaw);
+            UpdateHover(me.Position);
+        }
+
+        // ------------------------------------------------------------------ quest circles under the pointer
+
+        private void Hover(HoverView view, Vector2 panelPoint)
+        {
+            _hoverView = view;
+            _hoverPoint = panelPoint;
+            _hoverForced = false;
+        }
+
+        private void EndHover(HoverView view)
+        {
+            if (_hoverView != view) return;
+            _hoverView = HoverView.None;
+            _hoverForced = false;
+            // At once, not next frame: what the pointer moved onto may show its own tooltip in this one.
+            HideHover();
+        }
+
+        /// <summary>
+        /// Points at a world position (x, z) as if the pointer were there: on the world map when it is open, else on
+        /// the minimap (automation, -maphover).
+        /// </summary>
+        public void HoverAt(float x, float z)
+        {
+            _hoverView = _window.IsOpen && !_zoomedOut ? HoverView.WorldMap : HoverView.Minimap;
+            _hoverWorld = new Vector2(x, z);
+            _hoverForced = true;
+        }
+
+        private void HideHover()
+        {
+            if (!_tooltipShown) return;
+            _tooltipShown = false;
+            _tooltip.Hide();
+        }
+
+        /// <summary>
+        /// The tooltip of the quest circles under the pointer: the place's name, then per quest its title and each
+        /// objective done there, with who or what is in the circle for it.
+        /// </summary>
+        private void UpdateHover(Vec3 me)
+        {
+            if (_hoverView == HoverView.WorldMap && (!_window.IsOpen || _zoomedOut || _pick != null)) _hoverView = HoverView.None;
+            _hits.Clear();
+            Vector2 world = default;
+            if (_hoverView != HoverView.None && TryHoverWorld(me, out world, out float minMeters))
+                foreach (var place in _questPlaces)
+                    if (Vector2.Distance(place.Center, world) <= Mathf.Max(place.Radius, minMeters)) _hits.Add(place);
+            if (_hits.Count == 0)
+            {
+                HideHover();
+                return;
+            }
+
+            var near = new Rect(_hoverPoint.x - 12f, _hoverPoint.y - 12f, 24f, 24f);
+            string title = _map.AreaAt(world.x, world.y) ?? _map.mapName;
+            int key = _placesVersion * 31 + title.GetHashCode();
+            foreach (var hit in _hits) key = key * 31 + (int)hit.Quest * 8 + hit.Objective;
+            if (_tooltipShown && key == _tooltipKey)
+            {
+                _tooltip.MoveTo(near);
+                return;
+            }
+
+            _tipLines.Clear();
+            uint quest = 0;
+            for (int i = 0; i < _hits.Count; i++)
+            {
+                var hit = _hits[i];
+                bool listed = false;
+                for (int j = 0; j < i && !listed; j++) listed = _hits[j].Quest == hit.Quest && _hits[j].Objective == hit.Objective;
+                if (listed) continue;
+                if (hit.Quest != quest)
+                {
+                    quest = hit.Quest;
+                    _tipLines.Add((hit.Heading, "tip-line map-quest"));
+                }
+                _tipLines.Add((hit.Line, "tip-line map-objective"));
+                if (!string.IsNullOrEmpty(hit.Sources)) _tipLines.Add((hit.Sources, "tip-line map-source"));
+            }
+            _tooltip.ShowLines(title, "tip-title map-place", _tipLines, near);
+            _tooltipShown = true;
+            _tooltipKey = key;
+        }
+
+        /// <summary>The world point (x, z) under the pointer, and the smallest circle drawn there (meters).</summary>
+        private bool TryHoverWorld(Vec3 me, out Vector2 world, out float minMeters)
+        {
+            world = default;
+            minMeters = 0f;
+            if (_hoverView == HoverView.Minimap)
+            {
+                float ppm = MinimapPixels / Zooms[_zoom];
+                float half = MinimapPixels * 0.5f;
+                if (_hoverForced)
+                    _hoverPoint = _minimap.LocalToWorld(new Vector2(half + (_hoverWorld.x - me.X) * ppm, half - (_hoverWorld.y - me.Z) * ppm));
+                var local = _minimap.WorldToLocal(_hoverPoint) - new Vector2(half, half);
+                // The minimap is round.
+                if (local.sqrMagnitude > half * half) return false;
+                world = new Vector2(me.X + local.x / ppm, me.Z - local.y / ppm);
+                minMeters = 4f / ppm;
+                return true;
+            }
+            float pixels = ImagePixels;
+            float imagePpm = pixels / _map.worldMapSize;
+            if (_hoverForced)
+                _hoverPoint = _worldImage.LocalToWorld(new Vector2((_hoverWorld.x - _map.worldMapMin.x) * imagePpm,
+                    pixels - (_hoverWorld.y - _map.worldMapMin.y) * imagePpm));
+            var p = _worldImage.WorldToLocal(_hoverPoint);
+            world = new Vector2(_map.worldMapMin.x + p.x / imagePpm, _map.worldMapMin.y + (pixels - p.y) / imagePpm);
+            minMeters = 6f / (WorldMapPixels / _map.worldMapSize);
+            return true;
+        }
+
+        /// <summary>Who or what is in a quest circle for its objective, one line each ("Kill: Copper Crawler").</summary>
+        private static string Sources(QuestObjectiveInfo objective, QuestArea area)
+        {
+            bool creatures = !string.IsNullOrEmpty(area.Creatures);
+            switch (objective.Type)
+            {
+                case ObjectiveType.Kill:
+                    return creatures ? Loc.T("map.kill", area.Creatures) : null;
+                case ObjectiveType.Talk:
+                    return creatures ? Loc.T("map.talkTo", area.Creatures) : null;
+                case ObjectiveType.Collect:
+                    string from = !creatures ? null
+                        : Loc.T(area.Source == QuestAreaSource.Vendor ? "map.soldBy" : area.Source == QuestAreaSource.Crafter ? "map.madeAt" : "map.droppedBy", area.Creatures);
+                    string gather = string.IsNullOrEmpty(area.Objects) ? null : Loc.T("map.gatherFrom", area.Objects);
+                    return from != null && gather != null ? from + "\n" + gather : from ?? gather;
+                default:
+                    return null;
+            }
         }
 
         private void UpdateMinimap(Vec3 me, float yaw)
@@ -704,12 +875,18 @@ namespace Madlands.Client
                     var o = info.ObjectiveList[i];
                     int done = i < quest.Progress.Length ? quest.Progress[i] : 0;
                     if (done >= o.Count || o.Areas == null) continue;
-                    string text = QuestUi.LevelTag(info.Level, level) + " " + QuestUi.ObjectiveLine(o, done);
+                    string heading = QuestUi.LevelTag(info.Level, level) + " " + info.Title;
+                    string line = QuestUi.ObjectiveLine(o, done);
+                    string text = QuestUi.LevelTag(info.Level, level) + " " + line;
                     bool labeled = false;
                     foreach (var area in o.Areas)
                     {
                         if (area.Map != _map.mapId) continue;
-                        var place = new QuestPlace { Center = new Vector2(area.X, area.Z), Radius = area.Radius, Text = text };
+                        var place = new QuestPlace
+                        {
+                            Center = new Vector2(area.X, area.Z), Radius = area.Radius, Text = text,
+                            Quest = info.Id, Objective = i, Heading = heading, Line = line, Sources = Sources(o, area),
+                        };
                         _questPlaces.Add(place);
                         if (labeled) continue;
                         labeled = true;

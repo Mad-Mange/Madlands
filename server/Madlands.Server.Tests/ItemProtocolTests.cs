@@ -141,12 +141,16 @@ public class ItemProtocolTests
             Id = 7, Title = "Shards in the Wrong Hands", Level = 5, Details = "Go.", Objectives = "Kill and collect.", Progress = "Well?",
             Completion = "Thanks.", EnderName = "Captain Edda Brand", RewardXp = 900, RewardMoney = 150,
         };
-        quest.EnderPlaces.Add(new QuestArea { Map = 1, X = 20, Z = -163, Radius = 10 });
+        quest.EnderPlaces.Add(new QuestArea { Map = 1, X = 20, Z = -163, Radius = 10, Creatures = "Captain Edda Brand", Objects = "" });
         quest.ObjectiveList.Add(new QuestObjectiveInfo { Type = ObjectiveType.Kill, Target = 3, Count = 6, Text = "Shard Bandit slain" });
         quest.ObjectiveList.Add(new QuestObjectiveInfo
         {
-            Type = ObjectiveType.Explore, Target = 0, Count = 1, Text = "Scout the camp",
-            Areas = new List<QuestArea> { new QuestArea { Map = 1, X = 95, Z = 75, Radius = 22 }, new QuestArea { Map = 2, X = -3, Z = 4, Radius = 30 } },
+            Type = ObjectiveType.Collect, Target = 7001, Count = 1, Text = "Copper Ore",
+            Areas = new List<QuestArea>
+            {
+                new QuestArea { Map = 1, X = 95, Z = 75, Radius = 22, Creatures = "Copper Crawler, Slatebound Miner", Objects = "Copper Deposit" },
+                new QuestArea { Map = 2, X = -3, Z = 4, Radius = 30, Creatures = "Dagna Coppervein", Objects = "", Source = QuestAreaSource.Crafter },
+            },
         });
         quest.RewardItems.Add(new QuestItemReward { Item = 4003, Count = 2 });
         quest.RewardChoices.Add(new QuestItemReward { Item = 1020, Count = 1 });

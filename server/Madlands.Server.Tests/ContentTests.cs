@@ -467,11 +467,14 @@ public class ContentLoaderTests
         Assert.True(wolves[0].Radius >= MathF.Sqrt(100f + 100f / 9f) + 5f);
         Assert.Equal(200f, wolves[1].X);
         Assert.Equal(QuestAreas.MinRadius, wolves[1].Radius);
+        // Each circle names what to kill there (the world map's tooltip).
+        Assert.Equal(("Wolf", "", QuestAreaSource.Spawns), (wolves[0].Creatures, wolves[0].Objects, wolves[0].Source));
 
         var meat = QuestAreas.For(content, new QuestObjectiveDefinition { Type = ObjectiveType.Collect, Item = 3001, Count = 3 });
         Assert.Equal((ushort)1, Assert.Single(meat).Map);
         Assert.Equal(-100f, meat[0].X);
         Assert.Equal(10f + QuestAreas.Margin, meat[0].Radius);
+        Assert.Equal("Boar", meat[0].Creatures);
 
         var place = Assert.Single(QuestAreas.For(content, new QuestObjectiveDefinition { Type = ObjectiveType.Explore, Map = 1, X = 5, Z = 6, Radius = 30 }));
         Assert.Equal(30f, place.Radius);
@@ -481,6 +484,41 @@ public class ContentLoaderTests
         // An NPC (a quest ender) stands where it spawns.
         var boar = Assert.Single(QuestAreas.Npc(content, 2));
         Assert.Equal((-100f, 50f, (ushort)1), (boar.X, boar.Z, boar.Map));
+    }
+
+    [Fact]
+    public void Quest_areas_name_the_droppers_and_the_objects_of_an_item_in_each_circle()
+    {
+        var map = new MapDefinition { Id = 1, Name = "Mine" };
+        var spawns = new List<SpawnDefinition>
+        {
+            new() { Creature = 1, X = 0, Z = 0 },
+            new() { Creature = 1, X = 10, Z = 0 },
+            new() { Creature = 2, X = 0, Z = 10 },
+            // Kept out: it drops nothing.
+            new() { Creature = 3, X = 5, Z = 5 },
+        };
+        var objects = new List<ObjectSpawnDefinition> { new() { Object = 11, X = 5, Z = -5 }, new() { Object = 11, X = 15, Z = -5 } };
+        var content = new ContentDatabase(
+            new[] { new LoadedMap(map, HeightMap.CreateFlat(-100, -100, 10, 21, 21, 0f), spawns: spawns, objects: objects) },
+            creatures:
+            [
+                new CreatureDefinition { Id = 1, Name = "Copper Crawler", Loot = 7 },
+                new CreatureDefinition { Id = 2, Name = "Slatebound Miner", Loot = 7 },
+                new CreatureDefinition { Id = 3, Name = "Rock Hare" },
+            ],
+            lootTables: [new LootTableDefinition { Id = 7, Items = { new LootItemDefinition { Item = 7001, Chance = 0.4f } } }],
+            objects: [new GameObjectDefinition { Id = 11, Name = "Copper Deposit", Item = 7001 }]);
+
+        var ore = Assert.Single(QuestAreas.For(content, new QuestObjectiveDefinition { Type = ObjectiveType.Collect, Item = 7001, Count = 8 }));
+        // The most common first.
+        Assert.Equal(("Copper Crawler, Slatebound Miner", "Copper Deposit"), (ore.Creatures, ore.Objects));
+        Assert.Empty(Assert.Single(QuestAreas.For(content, new QuestObjectiveDefinition { Type = ObjectiveType.Explore, Map = 1, Radius = 20 })).Creatures ?? "");
+
+        // As many names as fit, each whole.
+        var names = QuestAreas.Names(Enumerable.Range(0, 20).Select(i => "A Very Long Creature Name " + i));
+        Assert.True(System.Text.Encoding.UTF8.GetByteCount(names) <= QuestArea.MaxNamesBytes);
+        Assert.EndsWith("Name 3", names);
     }
 }
 

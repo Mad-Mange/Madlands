@@ -97,6 +97,7 @@ namespace Madlands.Client
             if (settings.TalkTo != null && !_talked && Time.time >= _nextTalkAt) TalkTo(settings);
             if (settings.TooltipItem != 0 && _windowsOpened && Time.time > _enteredAt + 3f) hud.ShowItemTooltip(settings.TooltipItem);
             if (settings.MarkBag != 0 && _windowsOpened && Time.time > _enteredAt + 3f) hud.MarkBag(settings.MarkBag);
+            if (settings.MapHover != null && _windowsOpened && Time.time > _enteredAt + 3f) hud.Map.HoverAt(settings.MapHover[0], settings.MapHover[1]);
             if (settings.AutoLoot) LootNearby();
             if (settings.AutoGather && Time.time >= _nextGatherAt) GatherNearby();
 
