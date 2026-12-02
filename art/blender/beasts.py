@@ -1055,47 +1055,53 @@ def build_shardling():
 # ---------------------------------------------------------------- leech (Rotwood Marsh, docs/zones/rotwood.md)
 
 LEECH_SEGMENTS = [  # (bone, y of its middle, half-width, half-height)
-    ("Tail", 0.62, 0.11, 0.07),
-    ("Back2", 0.40, 0.17, 0.11),
-    ("Back1", 0.18, 0.21, 0.13),
-    ("Front1", -0.06, 0.22, 0.14),
-    ("Front2", -0.30, 0.19, 0.12),
-    ("Head", -0.52, 0.14, 0.1),
+    ("Tail", 0.62, 0.11, 0.09),
+    ("Back2", 0.40, 0.17, 0.14),
+    ("Back1", 0.18, 0.21, 0.17),
+    ("Front1", -0.06, 0.22, 0.18),
+    ("Front2", -0.30, 0.19, 0.155),
+    ("Head", -0.52, 0.14, 0.12),
 ]
 
 
 def build_leech():
     """
-    A giant marsh leech, about 1.4 m long: a fat segmented body, olive-black with an orange stripe down the back and
-    a pale belly, a sucker at each end; the front sucker is a ring of hooked teeth. It moves like an inchworm: the
-    body arches and flattens in a wave from tail to head.
+    A giant marsh leech, about 1.4 m long: a fat, high-backed segmented body, olive-black with a bright orange stripe
+    down the back, a row of yellow spots along each side and a pale belly, a sucker at each end; the front sucker is a
+    ring of hooked teeth. It lies in water a forearm deep, so at rest it quests: the front half reared up out of the
+    water, swaying, its pale belly to the player. It moves like an inchworm: the body arches and flattens in a wave
+    from tail to head.
     """
     arm = lp.armature("Armature", [
-        ("Base", (0, 0.06, 0.12), (0, 0.06, 0.24), None),
-        ("Back1", (0, 0.06, 0.14), (0, 0.29, 0.14), "Base"),
-        ("Back2", (0, 0.29, 0.14), (0, 0.51, 0.12), "Back1"),
-        ("Tail", (0, 0.51, 0.12), (0, 0.72, 0.09), "Back2"),
-        ("Front1", (0, 0.06, 0.14), (0, -0.18, 0.15), "Base"),
-        ("Front2", (0, -0.18, 0.15), (0, -0.41, 0.14), "Front1"),
-        ("Head", (0, -0.41, 0.14), (0, -0.64, 0.13), "Front2"),
+        ("Base", (0, 0.06, 0.16), (0, 0.06, 0.3), None),
+        ("Back1", (0, 0.06, 0.19), (0, 0.29, 0.18), "Base"),
+        ("Back2", (0, 0.29, 0.18), (0, 0.51, 0.15), "Back1"),
+        ("Tail", (0, 0.51, 0.15), (0, 0.72, 0.11), "Back2"),
+        ("Front1", (0, 0.06, 0.19), (0, -0.18, 0.2), "Base"),
+        ("Front2", (0, -0.18, 0.2), (0, -0.41, 0.18), "Front1"),
+        ("Head", (0, -0.41, 0.18), (0, -0.64, 0.16), "Front2"),
     ])
     skin = lp.material("LeechSkin", "#2c3020")
-    stripe = lp.material("LeechStripe", "#b8662a")
-    belly = lp.material("LeechBelly", "#6f6a4a")
+    stripe = lp.material("LeechStripe", "#e8742a")
+    spot = lp.material("LeechSpot", "#f2c04a")
+    belly = lp.material("LeechBelly", "#b0a060")
     mouth = lp.material("LeechMouth", "#5a1a1a")
     tooth = lp.material("LeechTooth", "#d8d0b0")
     mb = lp.MeshBuilder("LeechBody")
     for bone, y, w, h in LEECH_SEGMENTS:
-        # Each segment: a squashed ellipsoid, overlapping its neighbours, a stripe on top and a pale belly under it.
+        # Each segment: a squashed ellipsoid, overlapping its neighbours, a broad stripe on top, a yellow spot on
+        # each side of it (on the skin's curve) and a pale belly under it.
         mb.sphere((0, y, h + 0.02), (w, 0.15, h), skin, bone, segments=10, rings=6, smooth=True)
-        mb.sphere((0, y, 0.035), (w * 0.85, 0.13, 0.04), belly, bone, segments=8, rings=4, smooth=True)
-        mb.sphere((0, y, 2 * h + 0.015), (w * 0.25, 0.12, 0.02), stripe, bone, segments=6, rings=3, smooth=True)
+        mb.sphere((0, y, 0.045), (w * 0.88, 0.135, 0.05), belly, bone, segments=8, rings=4, smooth=True)
+        mb.sphere((0, y, 2 * h + 0.012), (w * 0.34, 0.13, 0.028), stripe, bone, segments=6, rings=3, smooth=True)
+        for side in (-1, 1):
+            mb.sphere((side * w * 0.62, y, 1.78 * h + 0.02), (w * 0.17, 0.06, 0.035), spot, bone, segments=6, rings=3, smooth=True)
     # The rear sucker and the mouth: a ring of hooked teeth around a dark throat.
-    mb.sphere((0, 0.76, 0.07), (0.09, 0.06, 0.06), belly, "Tail", segments=8, rings=4, smooth=True)
-    mb.sphere((0, -0.68, 0.12), (0.12, 0.05, 0.1), mouth, "Head", segments=10, rings=5, smooth=True)
+    mb.sphere((0, 0.76, 0.09), (0.09, 0.06, 0.07), belly, "Tail", segments=8, rings=4, smooth=True)
+    mb.sphere((0, -0.68, 0.15), (0.12, 0.05, 0.11), mouth, "Head", segments=10, rings=5, smooth=True)
     for i in range(10):
         a = 2 * math.pi * i / 10
-        base = Vector((math.cos(a) * 0.1, -0.69, 0.12 + math.sin(a) * 0.085))
+        base = Vector((math.cos(a) * 0.1, -0.69, 0.15 + math.sin(a) * 0.095))
         tip = base + Vector((-math.cos(a) * 0.03, -0.05, -math.sin(a) * 0.025))
         mb.tube([(tuple(base), 0.014), (tuple(tip), 0.002)], tooth, "Head", sides=4)
     lp.bind(mb.finish(), arm)
@@ -1108,16 +1114,25 @@ def build_leech():
             pose[bone] = [("X", amplitude * cycle(t, -k * 0.12)), ("Z", amplitude * 0.35 * cycle(t, 0.25 - k * 0.1))]
         return pose
 
-    lp.sample_action(arm, "Idle", 60, lambda t: {"Head": [("X", 6 * cycle(t)), ("Z", 8 * cycle(t, 0.3))], "Tail": [("Z", 5 * cycle(t, 0.5))],
-                                                    "@root": (0, 0, 0.006 * cycle(t))}, loop=True)
+    def quest(t, sway=1.0):
+        # Questing: the front half reared up (a negative X turn lifts a forward-pointing bone), the head swaying
+        # as if it tastes the water for blood.
+        return {"Front1": [("X", -30 + 3 * sway * cycle(t)), ("Z", 6 * sway * cycle(t, 0.3))],
+                "Front2": [("X", -16 + 4 * sway * cycle(t, 0.1)), ("Z", 8 * sway * cycle(t, 0.35))],
+                "Head": [("X", -4 + 6 * sway * cycle(t, 0.2)), ("Z", 10 * sway * cycle(t, 0.4))],
+                "Back1": [("X", 4)], "Tail": [("Z", 5 * sway * cycle(t, 0.5))], "@root": (0, 0, 0.006 * sway * cycle(t))}
+
+    reared = quest(0, sway=0)
+    lp.sample_action(arm, "Idle", 60, quest, loop=True)
     lp.sample_action(arm, "Walk", 24, lambda t: wave(t, 14, 0.03), loop=True)
     lp.sample_action(arm, "Run", 14, lambda t: wave(t, 20, 0.05), loop=True)
-    rear = {"Front1": [("X", -28)], "Front2": [("X", -18)], "Head": [("X", -10)], "Back1": [("X", 6)], "@root": (0, 0.08, 0.04)}
+    rear = {"Front1": [("X", -40)], "Front2": [("X", -22)], "Head": [("X", -10)], "Back1": [("X", 8)], "@root": (0, 0.08, 0.04)}
     lunge = {"Front1": [("X", 12)], "Front2": [("X", 10)], "Head": [("X", 16)], "@root": (0, -0.22, 0)}
-    lp.keyframe_action(arm, "Attack", [(0, {}), (7, rear), (11, lunge), (20, {})])
-    lp.keyframe_action(arm, "Hit", [(0, {}), (3, {"Front1": [("X", -12)], "Back1": [("X", 10)], "@root": (0, 0.05, 0)}), (9, {})])
+    lp.keyframe_action(arm, "Attack", [(0, reared), (7, rear), (11, lunge), (20, reared)])
+    flinch = {"Front1": [("X", -34)], "Front2": [("X", -14)], "Head": [("X", -4)], "Back1": [("X", 12)], "@root": (0, 0.05, 0)}
+    lp.keyframe_action(arm, "Hit", [(0, reared), (3, flinch), (9, reared)])
     curl = {"Head": [("Z", 50)], "Front2": [("Z", 40)], "Front1": [("Z", 25)], "Back1": [("Z", -20)], "Back2": [("Z", -35)], "Tail": [("Z", -45)],
             "@root": (0, 0, -0.06)}
-    lp.keyframe_action(arm, "Death", [(0, {}), (12, curl), (30, curl)])
+    lp.keyframe_action(arm, "Death", [(0, reared), (12, curl), (30, curl)])
     return arm
 
