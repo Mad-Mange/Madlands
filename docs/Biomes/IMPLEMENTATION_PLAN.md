@@ -110,7 +110,7 @@ The third zone, after the pack's design (`MadLands_BiomePack/concepts/03_amberfa
 - [x] A Codex review of the zone (`/critic-explore amberfall`, IMPROVE 6.6: the camera beside roofs, fixed)
 - [x] The pack's mount and crafting introduction: the Coppergate Pit Pony ("Feed for the Pit Ponies", ADR 0017) and Dagna's
       forge ("Hammer and Anvil", ADR 0018)
-- [ ] Music of its own (Suno): four takes made (a highland theme, Copperdeep), not yet downloaded
+- [x] Music of its own (Suno): the highland theme "Amberfall Highlands" over the zone, "Copperdeep" in the mine (two takes each)
 
 ## Later (not this round)
 

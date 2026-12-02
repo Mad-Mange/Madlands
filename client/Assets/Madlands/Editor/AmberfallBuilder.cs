@@ -818,14 +818,14 @@ namespace Madlands.Client.Editor
 
         private static void CreateMapInfo()
         {
-            _kit.CreateMapInfo("Amberfall Highlands", "music_hollowmere", "amb_wilds", Coppergate + new Vector2(0f, -18f), 0f, new[]
+            _kit.CreateMapInfo("Amberfall Highlands", "music_amberfall", "amb_wilds", Coppergate + new Vector2(0f, -18f), 0f, new[]
             {
                 new MapArea { name = "Coppergate", center = Coppergate, radius = CoppergateRadius + 8f, music = "music_mirewatch", ambience = "amb_village", rest = true },
                 new MapArea { name = "Amberwatch", center = Amberwatch, radius = AmberwatchRadius + 8f, music = "music_mirewatch", ambience = "amb_village", rest = true },
                 new MapArea { name = "Splitrock Hold", center = SplitrockHold, radius = SplitrockRadius + 26f, music = "music_drowned" },
                 new MapArea { name = "The Old Seal", center = KraggsFloor, radius = 22f, music = "music_boss" },
-                new MapArea { name = "Copperdeep's Deep Pit", center = DeepPit, radius = 48f, music = "music_drowned", ambience = "amb_ruins" },
-                new MapArea { name = "Copperdeep", center = UpperWorks, radius = 52f, ambience = "amb_ruins" },
+                new MapArea { name = "Copperdeep's Deep Pit", center = DeepPit, radius = 48f, music = "music_copperdeep", ambience = "amb_ruins" },
+                new MapArea { name = "Copperdeep", center = UpperWorks, radius = 52f, music = "music_copperdeep", ambience = "amb_ruins" },
                 new MapArea { name = "Old Rustbristle's Wallow", center = RustbristleWallow, radius = 18f },
                 new MapArea { name = "The Rainshadow Gap", center = WestGate, radius = 34f },
                 new MapArea { name = "The East Pass", center = EastGate, radius = 30f },

@@ -52,6 +52,20 @@ PROMPTS = {
               "melody, hammered dulcimer, low string drone, soft wooden percussion, sparse plucked kalimba, humid and "
               "murky but gentle, a little strange, seamless loopable background music",
         negative="vocals, lyrics, choir, electronic, synth bass, pop, rock, heavy drums, epic trailer"),
+    "music_amberfall": dict(
+        title="Amberfall Highlands",
+        style="fantasy RPG highland overworld theme, instrumental, 76 bpm, A mixolydian, windswept autumn highlands, "
+              "golden amber woods, warm low whistle melody over a soft smallpipe drone, fingerpicked cittern, fiddle "
+              "harmonies, gentle bodhran, open sky and stone, proud and a little wistful, seamless loopable background "
+              "music",
+        negative="vocals, lyrics, choir, electronic, synth, pop, rock, heavy drums, epic trailer"),
+    # The copper mine under Amberfall.
+    "music_copperdeep": dict(
+        title="Copperdeep",
+        style="dark fantasy RPG mine delve ambience, instrumental, slow 60 bpm, D minor, deep cavern, low cello and "
+              "contrabass ostinato, distant hammer on anvil as sparse metallic rhythm, resonant low brass swells, "
+              "dripping echoes, cavern reverb, ominous but steady, ancient and heavy, seamless loopable background music",
+        negative="vocals, lyrics, choir, electronic beats, synth, pop, rock, jump scares, fast tempo"),
     # The login and character screens.
     "music_title": dict(
         title="Madlands",
@@ -79,6 +93,10 @@ TRACKS = {
     "music_greywood_1": "835d3f09-db68-467b-97e3-f82e31cbf0c6",
     "music_reedfen_1": "b97ada32-6cee-4483-b4bb-a32e8121cf73",
     "music_reedfen_2": "2bea0e76-2eb4-4eab-a0d4-f71990de351f",
+    "music_amberfall_1": "97ec4aee-6aa4-43cf-89fc-fea3920f9537",
+    "music_amberfall_2": "daa5b28f-3b2a-47a1-899a-26d07cc7965a",
+    "music_copperdeep_1": "6171126c-870b-47c4-8796-8c121be63ec9",
+    "music_copperdeep_2": "b630ab57-ac52-499d-9731-fcbe57597ce0",
     "music_title_1": "15ed8e3f-6f41-47e4-b61b-6a7f34b0276d",
     "music_boss_1": "e31bb5d9-af92-49b4-9148-e2a0a2827dc4",
     "music_boss_2": "736d19f7-e97b-409c-a4b2-3d9197434209",
