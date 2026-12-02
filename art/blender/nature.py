@@ -502,19 +502,44 @@ def stump():
     return mb.finish()
 
 
-def tree_marsh(seed):
+# ---------------------------------------------------------------- Rotwood Marsh
+
+# Crowns of the marsh's trees: (material name, leaves, sunlit, shaded).
+MARSH_GREEN = ("MarshLeaves", "#4a5a2a", "#6b7a3a", "#2f3a1c")
+MARSH_SICKLY = ("MarshLeavesSick", "#6e6428", "#8f8238", "#45401c")
+CYPRESS_GREEN = ("CypressLeaves", "#3d5733", "#5a7846", "#283b22")
+CYPRESS_RUST = ("CypressRust", "#7c5428", "#a06e34", "#4f341a")
+WILLOW = ("WillowLeaves", "#6f7d34", "#8f9c46", "#4b5524")
+DEAD = {"BarkGray": "#7d7468", "BarkGrayDark": "#5f5850", "DeadWood": "#a89f8e"}
+
+
+def _crown(palette):
+    """A crown's three materials (leaves, sunlit, shaded) from one of the palettes above."""
+    name, mid, light, dark = palette
+    return lp.material(name, mid), lp.material(name + "Light", light), lp.material(name + "Dark", dark)
+
+
+def _moss_strands(mb, rng, mat, anchor, count, length, spread=0.5):
+    """Old man's beard: hair-thin strands of moss hanging in a tuft from `anchor`, each a little kinked."""
+    for _ in range(count):
+        base = anchor + Vector((rng.uniform(-spread, spread), rng.uniform(-spread, spread), rng.uniform(-0.1, 0.05)))
+        drop = length * rng.uniform(0.45, 1.0)
+        sway = Vector((rng.uniform(-0.14, 0.14), rng.uniform(-0.14, 0.14), 0.0))
+        mb.tube([(base, 0.032), (base + sway * 0.5 + Vector((0, 0, -drop * 0.45)), 0.022),
+                 (base + sway + Vector((0, 0, -drop)), 0.004)], mat, sides=3)
+
+
+def tree_marsh(seed, palette=MARSH_GREEN):
     """
     A tree of Rotwood Marsh: a dark, leaning trunk lifted on arching stilt roots that reach down into the water, a
-    flat and ragged olive crown, and grey-green moss hanging in strands from the limbs.
+    flat and ragged crown (olive, or yellowing where the rot has got into it), and grey-green moss hanging in thin
+    strands from the limbs.
     """
     def build():
         rng = random.Random(seed)
-        m = mats()
         bark = lp.material("MarshBark", "#3f3a2e")
         bark_wet = lp.material("MarshBarkWet", "#2c2a22")
-        leaves = lp.material("MarshLeaves", "#4a5a2a")
-        light = lp.material("MarshLeavesLight", "#6b7a3a")
-        dark = lp.material("MarshLeavesDark", "#2f3a1c")
+        leaves, light, dark = _crown(palette)
         moss = lp.material("HangingMoss", "#7c8a52")
         mb = lp.MeshBuilder("TreeMarsh%d" % seed)
         h = rng.uniform(5.0, 6.0)
@@ -551,21 +576,258 @@ def tree_marsh(seed):
             shade = n.z + 0.4 * (c.z - h - 0.3)
             return light if shade > 0.7 else dark if shade < -0.2 else leaves
         carved(mb, crown, (top.x - 4.0, top.y - 4.0, h - 0.8), (top.x + 4.0, top.y + 4.0, h + 1.6), 0.1, 420, paint)
-        # Moss hanging in strands under the limbs and the crown.
+        # Moss hanging in thin strands under the limbs and the crown.
         for tip in tips:
-            for k in range(3):
-                base = tip + Vector((rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6), -0.05))
-                drop = rng.uniform(1.0, 1.9)
-                mb.tube([(base, 0.07), (base + Vector((0.05, 0.03, -drop * 0.5)), 0.05), (base + Vector((0.08, 0.05, -drop)), 0.015)], moss, sides=4)
+            _moss_strands(mb, rng, moss, tip + Vector((0, 0, -0.05)), 6, 1.8, 0.6)
         return mb.finish()
     return build
+
+
+def tree_cypress(seed, palette):
+    """
+    A bald cypress of the drowned woods: a trunk swelling into fluted buttresses where it stands in the water, knees
+    of root breaking the surface round it, and a tall, narrow crown of flat, feathery tiers on short level limbs,
+    moss hanging under them. Green, or rust-red where the marsh's autumn has come.
+    """
+    def build():
+        rng = random.Random(seed)
+        bark = lp.material("CypressBark", "#5b4b3a")
+        bark_wet = lp.material("MarshBarkWet", "#2c2a22")
+        leaves, light, dark = _crown(palette)
+        moss = lp.material("HangingMoss", "#7c8a52")
+        mb = lp.MeshBuilder("TreeCypress%d" % seed)
+        h = rng.uniform(8.0, 9.5)
+        lean = (rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25))
+        trunk = [Vector((lean[0] * t * t, lean[1] * t * t, -0.4 + (h + 0.4) * t)) for t in (0.0, 0.12, 0.3, 0.65, 1.0)]
+        parts = [sc.chain(trunk, [0.95, 0.5, 0.32, 0.23, 0.11])]
+        # Fluted buttresses down the swollen foot.
+        flutes = rng.randint(5, 7)
+        for i in range(flutes):
+            a = 2 * math.pi * i / flutes + rng.uniform(-0.2, 0.2)
+            c, s = math.cos(a), math.sin(a)
+            parts.append(sc.chain([(c * 0.15, s * 0.15, 2.0), (c * 0.72, s * 0.72, 0.3), (c * 1.15, s * 1.15, -0.4)], [0.07, 0.15, 0.19]))
+        # Knees: knobs of root standing out of the water round the tree.
+        for i in range(rng.randint(5, 8)):
+            a = rng.uniform(0, 2 * math.pi)
+            d = rng.uniform(1.5, 2.7)
+            x, y = math.cos(a) * d, math.sin(a) * d
+            parts.append(sc.cone((x, y, -0.4), (x + rng.uniform(-0.05, 0.05), y + rng.uniform(-0.05, 0.05), rng.uniform(0.3, 0.75)), 0.14, 0.05))
+        # Short, nearly level limbs in a spiral up the top half, each holding a flat pad of foliage.
+        pads = []
+        tiers = rng.randint(5, 6)
+        for i in range(tiers):
+            f = i / (tiers - 1)
+            start = _along(trunk, h * (0.42 + 0.48 * f))
+            a = i * 2.4 + rng.uniform(-0.4, 0.4)
+            reach = (1.8 - 1.0 * f) * rng.uniform(0.85, 1.15)
+            tip = start + Vector((math.cos(a) * reach, math.sin(a) * reach, rng.uniform(0.15, 0.4)))
+            parts.append(sc.chain([start, (start + tip) / 2 + Vector((0, 0, 0.08)), tip], [0.1, 0.07, 0.045]))
+            pads.append((tip, (1.35 - 0.6 * f) * rng.uniform(0.9, 1.1)))
+            # A smaller pad hugging the trunk on the other side keeps the crown from looking one-sided.
+            pads.append((start + Vector((-math.cos(a) * 0.5, -math.sin(a) * 0.5, 0.25)), (0.9 - 0.4 * f) * rng.uniform(0.85, 1.1)))
+        wood = _above(sc.lumpy(sc.union(*parts, k=0.15), 0.025, 0.45, seed), -0.5)
+        carved(mb, wood, (-3.2, -3.2, -0.6), (3.2, 3.2, h + 0.6), 0.055, 560, lambda c, n: bark_wet if c.z < 0.45 else bark)
+        top = trunk[-1]
+        lobes = [sc.ellipsoid(c, (r, r, r * 0.38)) for c, r in pads]
+        lobes.append(sc.ellipsoid((top.x, top.y, h + 0.15), (0.85, 0.85, 0.5)))
+        foliage = sc.lumpy(sc.union(*lobes, k=0.2), 0.09, 0.6, seed + 1)
+
+        def paint(c, n):
+            shade = n.z + 0.3 * (c.z - h * 0.7) / (h * 0.3)
+            return light if shade > 0.65 else dark if shade < -0.2 else leaves
+        carved(mb, foliage, (-3.4, -3.4, h * 0.3), (3.4, 3.4, h + 1.0), 0.09, 560, paint)
+        for c, r in pads[::3]:
+            _moss_strands(mb, rng, moss, c + Vector((0, 0, -0.2)), 4, 1.4, r * 0.4)
+        return mb.finish()
+    return build
+
+
+def tree_willow(seed):
+    """
+    A swamp willow: a short, thick trunk leaning out and splitting into arching leaders, a low dome of a crown, and
+    long curtains of leaves trailing from its rim almost down to the ground.
+    """
+    def build():
+        rng = random.Random(seed)
+        bark = lp.material("WillowBark", "#4e4434")
+        leaves, light, dark = _crown(WILLOW)
+        mb = lp.MeshBuilder("TreeWillow%d" % seed)
+        lean = Vector((rng.uniform(-0.7, 0.7), rng.uniform(-0.7, 0.7), 0.0))
+        fork = Vector((lean.x, lean.y, rng.uniform(2.1, 2.6)))
+        parts = [sc.chain([(0, 0, -0.4), (lean.x * 0.3, lean.y * 0.3, 1.0), tuple(fork)], [0.5, 0.42, 0.34])]
+        parts += _roots(rng, 5, 1.0, height=0.5, radius=0.18, base=0.25)
+        tips = []
+        for i in range(3):
+            a = 2 * math.pi * i / 3 + rng.uniform(-0.3, 0.3)
+            reach = rng.uniform(1.3, 1.9)
+            tip = fork + Vector((math.cos(a) * reach, math.sin(a) * reach, rng.uniform(1.6, 2.2)))
+            bend = fork + (tip - fork) * 0.5 + Vector((math.cos(a) * 0.25, math.sin(a) * 0.25, 0.15))
+            parts.append(sc.chain([fork, bend, tip], [0.26, 0.18, 0.12]))
+            tips.append(tip)
+        wood = _above(sc.lumpy(sc.union(*parts, k=0.18), 0.022, 0.4, seed), -0.5)
+        carved(mb, wood, (-3.2, -3.2, -0.6), (3.2, 3.2, 5.6), 0.05, 380, lambda c, n: bark)
+        # The crown: a low, broad dome over the leaders.
+        center = sum(tips, Vector()) / len(tips) + Vector((0, 0, 0.35))
+        lobes = [sc.ellipsoid(center, (2.1, 2.1, 1.0))] + [sc.ellipsoid(t + Vector((0, 0, 0.2)), (1.3, 1.3, 0.8)) for t in tips]
+        for i in range(6):
+            a = 2 * math.pi * i / 6 + rng.uniform(-0.3, 0.3)
+            r = rng.uniform(0.75, 1.05)
+            lobes.append(sc.sphere(center + Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, rng.uniform(-0.35, 0.15))), r))
+        dome = sc.lumpy(sc.union(*lobes, k=0.3), 0.14, 0.7, seed + 1)
+
+        def paint(c, n):
+            shade = n.z + 0.5 * (c.z - center.z)
+            return light if shade > 0.7 else dark if shade < -0.25 else leaves
+        carved(mb, dome, (center.x - 4.0, center.y - 4.0, center.z - 1.9), (center.x + 4.0, center.y + 4.0, center.z + 1.9), 0.1, 520, paint)
+        # The curtains: ribbons of leaves hanging from under the rim, of every length, flaring out a little and coming
+        # to a point; a shorter ring inside them gives the curtain depth. Gaps here and there show the trunk.
+        for ring, count, reach, shortest in ((0, 40, (1.75, 2.35), 0.3), (1, 22, (1.0, 1.5), 1.6)):
+            for k in range(count):
+                if rng.random() < 0.2:
+                    continue
+                a = 2 * math.pi * k / count + rng.uniform(-0.06, 0.06)
+                out = Vector((math.cos(a), math.sin(a), 0.0))
+                turn = a + math.pi / 2 + rng.uniform(-0.5, 0.5)
+                side = Vector((math.cos(turn), math.sin(turn), 0.0))
+                start = center + out * rng.uniform(*reach) + Vector((0, 0, rng.uniform(-0.5, -0.15)))
+                length = start.z - rng.uniform(shortest, 2.8)
+                flare = rng.uniform(0.15, 0.4)
+                width = rng.uniform(0.1, 0.17)
+                points = [start + out * flare * t ** 1.5 + Vector((0, 0, -length * t)) for t in (0.0, 0.35, 0.7, 1.0)]
+                rows = [(p - side * width * (1.0 - 0.6 * t), p + side * width * (1.0 - 0.6 * t)) for p, t in zip(points[:3], (0.0, 0.35, 0.7))]
+                mat = (leaves, dark, light)[(k + ring) % 3]
+                for (a0, b0), (a1, b1) in zip(rows, rows[1:]):
+                    mb.add([a0, b0, b1, a1], [(0, 1, 2, 3)], mat, double_sided=True)
+                mb.add([rows[-1][0], rows[-1][1], points[-1]], [(0, 1, 2)], mat, double_sided=True)
+        return mb.finish()
+    return build
+
+
+def _dead_paint(m, top):
+    """Grey dead wood: pale where it broke off at `top`, darker at its foot and underneath."""
+    def paint(c, n):
+        if c.z > top and n.z > 0.3:
+            return m["DeadWood"]
+        if c.z < 0.25 or n.z < -0.6:
+            return m["BarkGrayDark"]
+        return m["BarkGray"]
+    return paint
+
+
+def _shelf_fungus(mb, mat, under, center, out, radius):
+    """A bracket of shelf fungus sticking out of a trunk at `center`, pointing along `out`."""
+    shape = sc.ellipsoid(center + out * radius * 0.45, (radius, radius, radius * 0.32))
+    lo, hi = center - Vector((1, 1, 0.4)) * radius * 1.6, center + Vector((1, 1, 0.4)) * radius * 1.6
+    carved(mb, shape, tuple(lo), tuple(hi), radius / 8.0, 28, lambda c, n: mat if n.z > -0.2 else under)
+
+
+def tree_snag(seed):
+    """
+    A drowned snag: all that is left of a dead tree, a grey trunk broken off in splinters, a limb or two snapped
+    short, and shelf fungus climbing its side.
+    """
+    def build():
+        rng = random.Random(seed + 70)
+        # Darker than the dead trees on dry land: wet, rotting wood.
+        m = {"BarkGray": lp.material("SnagBark", "#5e564c"), "BarkGrayDark": lp.material("SnagBarkDark", "#433d36"),
+             "DeadWood": lp.material("SnagWood", "#8f8574")}
+        fungus = lp.material("ShelfFungus", "#b08a4e")
+        gills = lp.material("ShelfFungusUnder", "#d9c7a0")
+        mb = lp.MeshBuilder("TreeSnag%d" % seed)
+        # The first a stump broken off low, as wide as it is tall; the second a tall, leaning snag.
+        h = rng.uniform(1.6, 2.1) if seed == 1 else rng.uniform(4.3, 5.0)
+        lean = (rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5))
+        trunk = [Vector((lean[0] * t * t, lean[1] * t * t, -0.35 + (h + 0.35) * t)) for t in (0.0, 0.2, 0.55, 1.0)]
+        radii = [0.66, 0.5, 0.44, 0.4] if seed == 1 else [0.55, 0.38, 0.28, 0.17]
+        parts = [sc.chain(trunk, radii)] + _roots(rng, 6 if seed == 1 else 5, 1.3 if seed == 1 else 1.15, height=0.65, radius=0.2, base=0.25)
+        for i in range(1 if seed == 1 else 3):
+            a = rng.uniform(0, 2 * math.pi)
+            start = _along(trunk, h * rng.uniform(0.4, 0.8))
+            reach = rng.uniform(0.5, 1.2)
+            bend = start + Vector((math.cos(a) * reach * 0.6, math.sin(a) * reach * 0.6, reach * 0.3))
+            tip = start + Vector((math.cos(a + 0.4) * reach, math.sin(a + 0.4) * reach, reach * 0.8))
+            parts.append(sc.chain([start, bend, tip], [0.14, 0.09, 0.05]))
+        # Where the top snapped off: a jagged break (a height field over x and y, so no splinter floats free), with a
+        # few long teeth of wood left standing out of it.
+        top = trunk[-1]
+        for i in range(3):
+            a = 2 * math.pi * i / 3 + rng.uniform(-0.4, 0.4)
+            foot = top + Vector((math.cos(a) * radii[-1] * 0.55, math.sin(a) * radii[-1] * 0.55, -0.6))
+            parts.append(sc.cone(foot, foot + Vector((math.cos(a) * 0.06, math.sin(a) * 0.06, rng.uniform(0.7, 1.1))), radii[-1] * 0.35, 0.01))
+        jag = sc.waves(seed + 20, 0.2)
+        flat = np.array([1.0, 1.0, 0.0])
+        wood = sc.union(*parts, k=0.12)
+        wood = sc.intersect(sc.lumpy(wood, 0.028, 0.4, seed), _keep_below(lambda p: h - 0.3 + 0.35 * jag(p * flat)))
+        wood = _above(sc.union(wood, *parts[-3:]), -0.3)
+        carved(mb, wood, (-2.6, -2.6, -0.5), (2.6, 2.6, h + 1.0), 0.04, 520, _dead_paint(m, h - 0.5))
+        a = rng.uniform(0, 2 * math.pi)
+        for k in range(rng.randint(3, 5)):
+            z = rng.uniform(0.7, h * 0.7)
+            b = a + rng.uniform(-0.6, 0.6)
+            out = Vector((math.cos(b), math.sin(b), 0.0))
+            girth = radii[0] + (radii[-1] - radii[0]) * z / h
+            _shelf_fungus(mb, fungus, gills, _along(trunk, z) + out * girth * 0.85, out, rng.uniform(0.13, 0.2))
+        return mb.finish()
+    return build
+
+
+def fallen_tree():
+    """
+    A dead tree fallen across the marsh: a long grey trunk lying along X, broken at its top end; at the other its root
+    plate torn out of the mud and standing on edge with the roots splayed round it; snapped limbs sticking up, moss
+    along the top.
+    """
+    rng = random.Random(41)
+    m = {name: lp.material(name, color) for name, color in DEAD.items()}
+    m["Moss"] = lp.material("Moss", "#5b7a3c")
+    mud = lp.material("RootMud", "#3a3226")
+    mb = lp.MeshBuilder("FallenTree")
+    parts = [sc.chain([(-3.3, 0, 0.45), (-1.0, 0.1, 0.42), (1.5, -0.05, 0.36), (3.7, 0.1, 0.3)], [0.5, 0.42, 0.34, 0.25])]
+    # The root plate: a ragged clod of earth standing on edge, thinner at its rim.
+    plate = sc.lumpy(sc.ellipsoid((-3.6, 0, 0.8), (0.32, 1.35, 1.15)), 0.14, 0.55, 44)
+    parts.append(plate)
+    roots = []
+    for i in range(9):
+        a = 2 * math.pi * i / 9 + rng.uniform(-0.25, 0.25)
+        c, s = math.cos(a), math.sin(a)
+        start = (-3.5, c * 0.7, 0.8 + s * 0.6)
+        mid = (-3.7 - rng.uniform(0.1, 0.4), c * rng.uniform(1.2, 1.5), 0.8 + s * rng.uniform(0.9, 1.2))
+        tip = (-3.8 - rng.uniform(0.3, 1.0), c * rng.uniform(1.6, 2.2), 0.8 + s * rng.uniform(1.2, 1.6))
+        roots.append(sc.chain([start, mid, tip], [0.14, 0.08, 0.03]))
+    parts += roots
+    for x, side in ((-0.6, 1), (1.1, -1), (2.4, 1)):
+        parts.append(sc.chain([(x, 0, 0.6), (x + 0.25, side * rng.uniform(0.25, 0.5), 1.1 + rng.uniform(0, 0.35))], [0.15, 0.09]))
+    splinters = sc.waves(42, 0.25)
+    shape = sc.lumpy(sc.union(*parts, k=0.15), 0.02, 0.45, 41)
+    shape = sc.intersect(shape, sc.Shape(lambda p: p[:, 0] - 3.55 - 0.25 * splinters(p)))
+    shape = _above(shape, -0.25)
+    moss = _field(43, 0.9)
+
+    def in_plate(c):
+        return ((c.x + 3.6) / 0.5) ** 2 + (c.y / 1.5) ** 2 + ((c.z - 0.8) / 1.3) ** 2 < 1.0
+
+    def paint(c, n):
+        if in_plate(c):
+            return mud
+        if c.x < -3.4:
+            return m["BarkGrayDark"]
+        if c.x > 3.3 and n.x > 0.3:
+            return m["DeadWood"]
+        if n.z > 0.5 and -3.0 < c.x < 3.0 and moss(c) > 0.1:
+            return m["Moss"]
+        return m["BarkGrayDark"] if n.z < -0.5 else m["BarkGray"]
+    carved(mb, shape, (-4.7, -2.5, -0.3), (4.0, 2.5, 2.6), 0.04, 640, paint)
+    return mb.finish()
 
 
 PROPS = {
     "TreeOak1": tree_oak(1), "TreeOak2": tree_oak(2), "TreePine1": tree_pine(1), "TreePine2": tree_pine(2),
     "TreeDead": tree_dead, "Bush1": bush(1), "Bush2": bush(2),
     "Rock1": rock(1, 1.0, 220), "Rock2": rock(2, 1.4, 260, leaning=True), "Boulder": rock(3, 3.2, 460),
-    "TreeMarsh1": tree_marsh(1), "TreeMarsh2": tree_marsh(2),
+    "TreeMarsh1": tree_marsh(1), "TreeMarsh2": tree_marsh(2), "TreeMarsh3": tree_marsh(3, MARSH_SICKLY),
+    "TreeCypress1": tree_cypress(1, CYPRESS_GREEN), "TreeCypress2": tree_cypress(2, CYPRESS_RUST),
+    "TreeWillow1": tree_willow(1), "TreeWillow2": tree_willow(2), "TreeSnag1": tree_snag(1), "TreeSnag2": tree_snag(2),
+    "FallenTree": fallen_tree,
     "TreeAmber1": tree_oak(3, AMBER_LEAVES), "TreeAmber2": tree_oak(4, COPPER_LEAVES),
     "Reeds": reeds, "Mushrooms": mushrooms, "GlowcapMushrooms": lambda: mushrooms(glow=True), "Log": log, "Stump": stump,
 }

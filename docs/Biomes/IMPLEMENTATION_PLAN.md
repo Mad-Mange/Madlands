@@ -112,6 +112,16 @@ The third zone, after the pack's design (`MadLands_BiomePack/concepts/03_amberfa
       forge ("Hammer and Anvil", ADR 0018)
 - [x] Music of its own (Suno): the highland theme "Amberfall Highlands" over the zone, "Copperdeep" in the mine (two takes each)
 
+## Rotwood, a second look (2026-12-02)
+
+Codex's reviews of Rotwood scored its look 6: repeated vegetation, simple terrain, flat distant mountains.
+
+- [x] Music of its own (Suno): "Rotwood Marsh" over the zone (two takes) instead of Reedfen's theme
+- [x] Trees in stands of one kind (`RotwoodBuilder.MarshTree`): a yellowing marsh tree, green and rust bald cypresses with
+      knees, two willows, two snags, fallen trees, a few giants, dead trees leaning; hanging moss in thin strands
+- [x] The mountains: ridged crests and stepped cliff bands, a wood of pines and dead trees on their foot, boulders below
+- [x] The ground: peat patches, dry grass on the upper slopes, bog cotton and marsh marigolds; a hazy sky of its own
+
 ## Later (not this round)
 
 Sunscar Desert and the rest in the pack's order; real dungeon instances; mounts,

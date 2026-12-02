@@ -21,7 +21,7 @@ namespace Madlands.Client.Editor
     {
         public const int MapId = 2;
         private const float Size = 768f;
-        private const float MaxHeight = 140f;
+        private const float MaxHeight = 160f;
         public const float WaterLevel = 21f;
 
         // Places (x = east, z = north), meters.
@@ -141,6 +141,8 @@ namespace Madlands.Client.Editor
                 SunRotation = Quaternion.Euler(34f, -50f, 0f), SunColor = new Color(1f, 0.88f, 0.7f), SunIntensity = 1.25f,
                 FogColor = new Color(0.43f, 0.5f, 0.42f), FogStart = 55f, FogEnd = 420f,
                 AmbientSky = new Color(0.46f, 0.55f, 0.5f), AmbientEquator = new Color(0.4f, 0.45f, 0.35f), AmbientGround = new Color(0.22f, 0.22f, 0.16f),
+                // A damp, washed-out sky, grey-green toward the horizon rather than Hollowmere's clear blue.
+                Skybox = _kit.Sky(new Color(0.42f, 0.5f, 0.44f), new Color(0.3f, 0.32f, 0.26f), 1.7f, 1.15f),
             });
             CreateReedwatch();
             CreateMirecross();
@@ -150,6 +152,7 @@ namespace Madlands.Client.Editor
             CreateLandmarks();
             CreateSouthEast(new System.Random(3105));
             CreateWilds(new System.Random(3101));
+            CreateMountainsides(new System.Random(3107));
             CreateSpawns(new System.Random(3102));
             CreateChests();
             CreateGrowths(new System.Random(3106));
@@ -173,12 +176,34 @@ namespace Madlands.Client.Editor
             return z < -150f || z > 330f ? 999f : Mathf.Abs(x - cx);
         }
 
-        /// <summary>The mountains around the marsh, opened into passes where the causeway leaves west and east.</summary>
+        /// <summary>Ridged noise, 0..1: 1 along sharp crests, falling away into the valleys between them.</summary>
+        private static float Ridge(float x, float z, float frequency, float seed)
+        {
+            float n = 1f - Mathf.Abs(Mathf.PerlinNoise(x * frequency + seed, z * frequency - seed * 0.7f) * 2f - 1f);
+            return n * n;
+        }
+
+        /// <summary>Stairs: <paramref name="v"/> rounded down to steps of <paramref name="step"/>, each rising over the last <paramref name="rise"/> of it.</summary>
+        private static float Terrace(float v, float step, float rise)
+        {
+            float t = v / step, i = Mathf.Floor(t);
+            return (i + Smooth((t - i - (1f - rise)) / rise)) * step;
+        }
+
+        /// <summary>
+        /// The mountains around the marsh, opened into passes where the causeway leaves west and east: crags with sharp
+        /// ridges running down them, some flanks stepped into bands of cliff with ledges between.
+        /// </summary>
         private static float Mountains(float x, float z)
         {
             float edge = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) + N(x, z, 0.01f, 22f, 23f);
             float rim = Mathf.Max(0f, edge - 300f) / 90f;
             float m = rim * rim * 75f + Smooth((edge - 300f) / 50f) * (N(x, z, 0.025f, 9f, 17f) + N(x, z, 0.08f, 2f, 29f));
+            float crags = Smooth((edge - 320f) / 40f);
+            m += crags * (Ridge(x, z, 0.016f, 61f) * 16f + Ridge(x, z, 0.043f, 67f) * 5f);
+            float cliffs = Smooth(N(x, z, 0.008f, 1f, 73f) * 2.2f + 0.5f);
+            float stepped = Terrace(m + N(x, z, 0.015f, 6f, 71f) + N(x, z, 0.05f, 1.5f, 75f), 9f, 0.4f);
+            m = Mathf.Lerp(m, stepped, Smooth((m - 5f) / 10f) * cliffs);
             // The causeway leaves through the rim at both ends: the mountains open along it.
             float pass = Mathf.Max(Near(x, z, new Vector2(-372f, -20f), 60f), Near(x, z, new Vector2(372f, 42f), 60f));
             pass = Mathf.Max(pass, 1f - Smooth((RoadDistance(new Vector2(x, z)) - 8f) / 22f));
@@ -254,7 +279,14 @@ namespace Madlands.Client.Editor
                 float path = Mathf.Clamp01(Mathf.Max(road, hubs));
                 float mud = Mathf.Max(Smooth((WaterLevel + 0.85f - height) / 0.9f), Near(x, z, MudgutWallows, 62f) * 1.5f * Smooth(N(x, z, 0.05f, 1f, 93f) + 0.6f));
                 float forest = Mathf.Clamp01(Near(x, z, SpiderHollow, 150f) * 2.2f + Near(x, z, DrownedGrove, 80f) * 1.4f) * Smooth(N(x, z, 0.03f, 1f, 3f) + 0.6f);
-                float reeds = Smooth(N(x, z, 0.014f, 1f, 87f) * 1.8f + 0.2f) * (1f - Smooth((height - WaterLevel - 1.4f) / 1f));
+                // Peat: dark patches of leaf litter out in the marsh, so the moss is not one even green.
+                forest = Mathf.Max(forest, Smooth(N(x, z, 0.035f, 1f, 105f) * 1.8f - 0.35f) * 0.75f);
+                // The mountains' foot is wooded (the trees of CreateMountainsides stand there), their upper slopes dry grass
+                // between the stone.
+                float above = height - WaterLevel;
+                forest = Mathf.Max(forest, Smooth((above - 4f) / 4f) * (1f - Smooth((above - 26f) / 10f)) * Smooth(N(x, z, 0.04f, 1f, 109f) + 0.7f));
+                float alpine = Smooth((above - 18f) / 12f) * Smooth(N(x, z, 0.03f, 1f, 101f) * 1.5f + 0.5f);
+                float reeds = Mathf.Max(Smooth(N(x, z, 0.014f, 1f, 87f) * 1.8f + 0.2f) * (1f - Smooth((height - WaterLevel - 1.4f) / 1f)), alpine);
 
                 float left = 1f;
                 float Take(float amount)
@@ -272,7 +304,7 @@ namespace Madlands.Client.Editor
             });
         }
 
-        private static readonly string[] Cover = { "GrassTuft", "GrassTall", "Fern", "Pebbles", "GrassTuftMeadow" };
+        private static readonly string[] Cover = { "GrassTuft", "GrassTall", "Fern", "Pebbles", "GrassTuftMeadow", "BogCotton", "FlowersYellow" };
 
         private static void PlantGroundCover(System.Random rng)
         {
@@ -287,6 +319,9 @@ namespace Madlands.Client.Editor
                     w[ForestLayer] * Smooth(N(x, z, 0.06f, 1f, 97f) + 0.45f) * 0.7f,
                     w[PathLayer] * (1f - w[PathLayer]) * 1.1f + w[RockLayer] * (1f - w[RockLayer]) * 1.2f,
                     w[ReedbedLayer] * 0.6f * clump,
+                    // Bog cotton in white drifts on the wet ground, marsh marigolds in clumps along the water's edge.
+                    wet * Smooth(N(x, z, 0.05f, 1f, 107f) * 2f - 0.5f) * 0.9f * (1f - w[PathLayer]),
+                    wet * (1f - wet * 0.6f) * Smooth(N(x, z, 0.07f, 1f, 111f) * 2f - 0.5f) * 1.2f * (1f - w[PathLayer]),
                 };
             }, rng);
         }
@@ -600,15 +635,18 @@ namespace Madlands.Client.Editor
         // ------------------------------------------------------------------ the wilds
 
         /// <summary>
-        /// The flooded forest: dead trees standing in the water everywhere and gnarled oaks on the drier hummocks, thickest in
-        /// Spider Hollow and the Drowned Grove; reeds along every margin, lily pads on the open water, stumps, logs, rocks.
+        /// The flooded forest. Its trees grow in stands, so the kind changes as you go: stilt-rooted marsh trees (some
+        /// yellowing with the rot), tall bald cypresses with their knees round them (some rust-red), willows trailing their
+        /// curtains over the water's edge, and drowned dead trees and snags; thickest in Spider Hollow and the Drowned Grove,
+        /// dead in Blackwater. A few old giants stand out over the rest. Reeds along every margin, lily pads on the open water,
+        /// fallen trees, stumps, logs, rocks.
         /// </summary>
         private static void CreateWilds(System.Random rng)
         {
             var trees = ZoneKit.Group("Trees");
             var plants = ZoneKit.Group("Plants");
             int placed = 0;
-            for (int tries = 0; placed < 1500 && tries < 30000; tries++)
+            for (int tries = 0; placed < 1550 && tries < 30000; tries++)
             {
                 var p = new Vector2(Range(rng, -330f, 330f), Range(rng, -330f, 330f));
                 if (!Wild(p, 7f) || _kit.Steepness(p) > 26f) continue;
@@ -618,18 +656,29 @@ namespace Madlands.Client.Editor
                 float density = 0.25f + Near(p.x, p.y, SpiderHollow, 150f) * 1.1f + Near(p.x, p.y, DrownedGrove, 85f) * 1.1f + Smooth(N(p.x, p.y, 0.02f, 1f, 41f) + 0.2f) * 0.4f
                                 + Near(p.x, p.y, BlackwaterFen, 100f) * 0.9f - Near(p.x, p.y, MudgutWallows, 75f) * 0.6f;
                 if (rng.NextDouble() > density * 0.7f) continue;
+                string tree = MarshTree(rng, p);
+                bool dead = tree == "TreeDead" || tree.StartsWith("TreeSnag", StringComparison.Ordinal);
                 bool dry = _kit.Dry(p, 0.6f);
-                bool hollow = Near(p.x, p.y, SpiderHollow, 150f) > 0.3f;
-                // In the water: marsh trees on their stilt roots and drowned dead ones; on the hummocks mostly marsh trees, a few oaks.
-                double roll = rng.NextDouble();
-                string tree = !dry ? (roll < 0.55 ? (roll < 0.28 ? "TreeMarsh1" : "TreeMarsh2") : "TreeDead")
-                    : roll < 0.25 ? "TreeDead" : roll < 0.82 ? (roll < 0.53 ? "TreeMarsh1" : "TreeMarsh2") : roll < 0.91 ? "TreeOak1" : "TreeOak2";
-                // Blackwater's trees drowned with the abbey: most of them stand dead.
-                if (roll < 0.7 && Near(p.x, p.y, BlackwaterFen, 100f) > 0.25f) tree = "TreeDead";
-                bool marsh = tree.StartsWith("TreeMarsh", StringComparison.Ordinal);
-                Place(tree, trees, p.x, p.y, Range(rng, 0f, 360f), Range(rng, 0.9f, hollow ? 1.5f : 1.3f), Collide.Trunk,
-                    sink: marsh ? 0f : dry ? 0.1f : 0.6f, trunkRadius: marsh ? 0.3f : 0.35f);
+                // A few old giants among the living trees.
+                float scale = !dead && rng.NextDouble() < 0.04 ? Range(rng, 1.5f, 1.8f) : Range(rng, 0.8f, Near(p.x, p.y, SpiderHollow, 150f) > 0.3f ? 1.45f : 1.3f);
+                if (tree.StartsWith("TreeCypress", StringComparison.Ordinal)) scale *= 0.9f;
+                float sink = tree.StartsWith("TreeMarsh", StringComparison.Ordinal) ? 0f : dry ? 0.1f : tree.StartsWith("TreeCypress", StringComparison.Ordinal) ? 0.3f : 0.6f;
+                float trunk = tree.StartsWith("TreeCypress", StringComparison.Ordinal) ? 0.55f : tree.StartsWith("TreeWillow", StringComparison.Ordinal) ? 0.45f : tree.StartsWith("TreeMarsh", StringComparison.Ordinal) ? 0.3f : 0.38f;
+                var go = Place(tree, trees, p.x, p.y, Range(rng, 0f, 360f), scale, Collide.Trunk, sink: sink, trunkRadius: trunk);
+                // The dead lean where the mud gave under them.
+                if (dead) go.transform.rotation = Quaternion.Euler(Range(rng, -9f, 9f), 0f, Range(rng, -9f, 9f)) * go.transform.rotation;
                 placed++;
+            }
+            // Trees that fell: off the causeway and out of the camps, lying every way across the marsh.
+            for (int i = 0, tries = 0; i < 28 && tries < 3000; tries++)
+            {
+                var p = new Vector2(Range(rng, -320f, 320f), Range(rng, -320f, 320f));
+                if (!Wild(p, 12f) || !OpenPlaceClear(p) || _kit.GroundAt(p.x, p.y) < WaterLevel - 0.3f || _kit.Steepness(p) > 12f) continue;
+                bool inClearing = false;
+                foreach (var clearing in SpiderClearings) inClearing |= Vector2.Distance(p, clearing) < ClearingRadius + 4f;
+                if (inClearing) continue;
+                Place("FallenTree", plants, p.x, p.y, Range(rng, 0f, 360f), Range(rng, 0.85f, 1.2f), Collide.Mesh, sink: 0.15f);
+                i++;
             }
             for (int i = 0, tries = 0; i < 120 && tries < 4000; tries++)
             {
@@ -662,6 +711,86 @@ namespace Madlands.Client.Editor
                 string prop = roll < 0.35 ? "Bush1" : roll < 0.6 ? "Bush2" : roll < 0.8 ? "Mushrooms" : roll < 0.9 ? "GlowcapMushrooms" : "Rock1";
                 Place(prop, plants, p.x, p.y, Range(rng, 0f, 360f), Range(rng, 0.7f, 1.2f), prop == "Rock1" ? Collide.Mesh : Collide.None);
                 i++;
+            }
+        }
+
+        /// <summary>
+        /// The kind of tree at <paramref name="p"/>: stands of one kind follow a slow noise, with strays of the others in them.
+        /// </summary>
+        private static string MarshTree(System.Random rng, Vector2 p)
+        {
+            float stand = N(p.x, p.y, 0.011f, 1f, 47f) + N(p.x, p.y, 0.04f, 0.25f, 49f);
+            float rot = N(p.x, p.y, 0.018f, 1f, 53f);
+            bool dry = _kit.Dry(p, 0.6f);
+            bool shore = _kit.GroundAt(p.x, p.y) < WaterLevel + 1.1f && _kit.Dry(p, 0.05f);
+            double roll = rng.NextDouble();
+            string Dead() => roll < 0.5 ? "TreeDead" : roll < 0.78 ? "TreeSnag2" : "TreeSnag1";
+            string Marsh() => rot > 0.28f && roll < 0.75 ? "TreeMarsh3" : roll < 0.5 ? "TreeMarsh1" : "TreeMarsh2";
+            string Cypress() => rot > 0.05f ? "TreeCypress2" : "TreeCypress1";
+            // Blackwater's trees drowned with the abbey: most of them stand dead, the cypresses there gone to rust.
+            if (Near(p.x, p.y, BlackwaterFen, 100f) > 0.25f)
+                return roll < 0.62 ? Dead() : roll < 0.85 ? "TreeCypress2" : Marsh();
+            if (Near(p.x, p.y, DrownedGrove, 85f) > 0.3f && roll < 0.45) return Dead();
+            // Spider Hollow is living wet woodland: no dead stands there, only a dead tree here and there.
+            if (Near(p.x, p.y, SpiderHollow, 150f) > 0.3f)
+                return roll < 0.08 ? Dead() : roll < 0.2 && shore ? "TreeWillow1" : roll < 0.3 ? "TreeWillow2" : roll < 0.4 ? Cypress() : roll < 0.48 && dry ? "TreeOak2" : Marsh();
+            // Strays: one in ten is not of its stand.
+            if (rng.NextDouble() < 0.1)
+                return roll < 0.3 ? Dead() : roll < 0.55 ? Cypress() : roll < 0.75 && dry ? "TreeWillow" + (roll < 0.65 ? 1 : 2) : Marsh();
+            if (shore && stand > -0.15f && roll < 0.4) return roll < 0.2 ? "TreeWillow1" : "TreeWillow2";
+            if (stand > 0.3f) return !dry || roll < 0.7 ? Cypress() : Marsh();
+            if (stand < -0.35f) return dry && roll < 0.35 ? Marsh() : Dead();
+            if (dry && Near(p.x, p.y, SpiderHollow, 150f) > 0.3f && roll > 0.9) return roll > 0.95 ? "TreeOak1" : "TreeOak2";
+            return roll < 0.12 ? Dead() : Marsh();
+        }
+
+        /// <summary>
+        /// The mountains round the marsh (their cliffs are the terrain's own terraces): a wood of dark pines, dead trees and
+        /// snags climbing their foot and thinning out with height, boulders fallen at the bottom. Out of the passes, where
+        /// the causeway runs through.
+        /// </summary>
+        private static void CreateMountainsides(System.Random rng)
+        {
+            var parent = ZoneKit.Group("Mountainsides");
+            bool Clear(Vector2 p, float margin)
+            {
+                if (Mathf.Abs(p.x) > 375f || Mathf.Abs(p.y) > 375f) return false;
+                if (RoadDistance(p) < margin) return false;
+                foreach (var (center, radius, _) in Pads)
+                    if (Vector2.Distance(p, center) < radius + margin) return false;
+                return Vector2.Distance(p, SunkenCoven) > 30f;
+            }
+            float Slope(Vector2 p)
+            {
+                const float d = 2f;
+                float gx = HeightAt(p.x + d, p.y) - HeightAt(p.x - d, p.y), gz = HeightAt(p.x, p.y + d) - HeightAt(p.x, p.y - d);
+                return Mathf.Atan(new Vector2(gx, gz).magnitude / (2f * d)) * Mathf.Rad2Deg;
+            }
+
+            // The wood on the mountains' foot.
+            for (int placed = 0, tries = 0; placed < 420 && tries < 30000; tries++)
+            {
+                var p = new Vector2(Range(rng, -380f, 380f), Range(rng, -380f, 380f));
+                float m = Mountains(p.x, p.y);
+                if (m < 1.5f || rng.NextDouble() > 1.1f - m / 38f || !Clear(p, 12f)) continue;
+                if (Slope(p) > 33f) continue;
+                double roll = rng.NextDouble();
+                string tree = roll < 0.6 ? (roll < 0.3 ? "TreePine1" : "TreePine2") : roll < 0.78 ? "TreeDead" : roll < 0.9 ? "TreeSnag2" : "TreeMarsh2";
+                var go = Place(tree, parent, p.x, p.y, Range(rng, 0f, 360f), Range(rng, 0.75f, 1.25f), Collide.Trunk, sink: 0.3f, trunkRadius: 0.3f);
+                if (tree == "TreeDead" || tree == "TreeSnag2")
+                    go.transform.rotation = Quaternion.Euler(Range(rng, -8f, 8f), 0f, Range(rng, -8f, 8f)) * go.transform.rotation;
+                placed++;
+            }
+            // Boulders fallen to the foot of the slopes.
+            for (int count = 0, tries = 0; count < 90 && tries < 20000; tries++)
+            {
+                var p = new Vector2(Range(rng, -380f, 380f), Range(rng, -380f, 380f));
+                float m = Mountains(p.x, p.y);
+                if (m < 0.8f || m > 14f || !Clear(p, 10f)) continue;
+                double roll = rng.NextDouble();
+                string rock = roll < 0.35 ? "Boulder" : roll < 0.75 ? "Rock2" : "Rock1";
+                Place(rock, parent, p, Range(rng, 0f, 360f), Range(rng, 0.7f, 1.5f), sink: 0.4f);
+                count++;
             }
         }
 
@@ -864,7 +993,7 @@ namespace Madlands.Client.Editor
 
         private static void CreateMapInfo()
         {
-            var info = _kit.CreateMapInfo("Rotwood Marsh", "music_reedfen", "amb_marsh", Reedwatch + new Vector2(0f, -22f), 0f, new[]
+            var info = _kit.CreateMapInfo("Rotwood Marsh", "music_rotwood", "amb_marsh", Reedwatch + new Vector2(0f, -22f), 0f, new[]
             {
                 new MapArea { name = "Reedwatch", center = Reedwatch, radius = ReedwatchRadius + 8f, music = "music_mirewatch", ambience = "amb_village", rest = true },
                 new MapArea { name = "Mirecross", center = Mirecross, radius = MirecrossRadius + 8f, ambience = "amb_village" },

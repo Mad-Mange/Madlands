@@ -15,9 +15,16 @@ named ones to fight alone, an elite, a rare and two bosses for a group.
 
 ## Look
 
-Olive-teal fog that closes in sooner than Hollowmere's air; low green-grey mist lying on the water (`GroundMist`, two
-drifting sheets just over the water, under the causeway and the hubs); marsh trees on arching stilt roots with hanging
-moss (`TreeMarsh1`, `TreeMarsh2` in `art/blender/nature.py`) and drowned dead trees in the water; boardwalks on posts
+Olive-teal fog that closes in sooner than Hollowmere's air, under a damp, washed-out sky of its own (`ZoneKit.Sky`); low
+green-grey mist lying on the water (`GroundMist`, two drifting sheets just over the water, under the causeway and the
+hubs). The trees grow in stands, so the kind changes as you go (`RotwoodBuilder.MarshTree`, all in
+`art/blender/nature.py`): marsh trees on arching stilt roots with thin strands of hanging moss (`TreeMarsh1`, `TreeMarsh2`,
+and `TreeMarsh3` yellowing with the rot), tall bald cypresses with fluted feet and knees of root round them (`TreeCypress1`,
+`TreeCypress2` gone rust-red), willows trailing curtains of leaves at the water's edge (`TreeWillow1`, `TreeWillow2`),
+drowned dead trees and broken snags with shelf fungus leaning in the water (`TreeDead`, `TreeSnag1`, `TreeSnag2`), a few old
+giants over the rest, and fallen trees with their root plates torn up (`FallenTree`). Bog cotton drifts and marsh
+marigolds on the wet ground (`BogCotton`, `FlowersYellow`), dark peat between the moss. The mountains round the marsh rise
+into sharp ridges with bands of cliff on their flanks, a wood of pines and dead trees climbing their foot. Boardwalks on posts
 (`Boardwalk`, `art/blender/props.py`) out from Reedwatch and Mirecross; warm light from the hubs' lanterns and fires
 and a sickly green glow over the coven's cauldrons (point lights placed by the builder). In the south-east the trolls'
 wallows are churned mud round shallow pools; Blackwater lies lowest, drowned trees standing dead in it, and the rot-shard

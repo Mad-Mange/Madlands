@@ -203,6 +203,24 @@ def pebbles():
     return _one_material(mb.finish())
 
 
+def bog_cotton():
+    """Bog cotton: a tuft of fine sedge with stems standing out of it, each topped by a white tuft of cotton."""
+    rng = random.Random(61)
+    mb = lp.MeshBuilder("BogCotton")
+    leaf_root, leaf_tip = lp.material("BogCottonLeaf", "#4d5a2a"), lp.material("BogCottonLeafTip", "#8a8f4a")
+    cotton = lp.material("BogCottonHead", "#f1eee2")
+    _tuft(mb, rng, 9, 0.3, leaf_root, leaf_tip, spread=0.1, width=0.014)
+    for k in range(6):
+        a = 2 * math.pi * k / 6 + rng.uniform(-0.5, 0.5)
+        r = rng.uniform(0.03, 0.14)
+        x, y = math.cos(a) * r, math.sin(a) * r
+        h = rng.uniform(0.36, 0.55)
+        lean = 0.12
+        _flower_stem(mb, x, y, a, h, lean, leaf_root, leaf_tip)
+        mb.sphere((x + math.cos(a) * lean * h, y + math.sin(a) * lean * h, h + 0.025), 0.034, cotton, segments=6, rings=4)
+    return _one_material(mb.finish())
+
+
 GROUND = {
     "GrassTuft": grass_tuft("GrassTuft", 1, "#45682b", "#7ea64a"),
     "GrassTuftMeadow": grass_tuft("GrassTuftMeadow", 2, "#6c8b3b", "#a4b45f", blades=10, height=0.34),
@@ -212,6 +230,7 @@ GROUND = {
     "FlowersBlue": flowers("FlowersBlue", 5, "#6f74d8", "#5258b8", "bells"),
     "Fern": fern,
     "Pebbles": pebbles,
+    "BogCotton": bog_cotton,
 }
 
 def lily_pads():

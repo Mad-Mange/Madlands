@@ -52,6 +52,13 @@ PROMPTS = {
               "melody, hammered dulcimer, low string drone, soft wooden percussion, sparse plucked kalimba, humid and "
               "murky but gentle, a little strange, seamless loopable background music",
         negative="vocals, lyrics, choir, electronic, synth bass, pop, rock, heavy drums, epic trailer"),
+    "music_rotwood": dict(
+        title="Rotwood Marsh",
+        style="fantasy RPG swamp overworld theme, instrumental, slow 64 bpm, E aeolian, dark rotting marsh under grey mist, "
+              "low bass clarinet and duduk melody, hurdy-gurdy drone, muted plucked bouzouki, soft hand drum and dry wooden "
+              "clicks, sparse low marimba, damp and brooding with a thread of hope, old witchcraft in the fog, seamless "
+              "loopable background music",
+        negative="vocals, lyrics, choir, humming, electronic, synth, pop, rock, heavy drums, epic trailer, horror"),
     "music_amberfall": dict(
         title="Amberfall Highlands",
         style="fantasy RPG highland overworld theme, instrumental, 76 bpm, A mixolydian, windswept autumn highlands, "
@@ -93,6 +100,8 @@ TRACKS = {
     "music_greywood_1": "835d3f09-db68-467b-97e3-f82e31cbf0c6",
     "music_reedfen_1": "b97ada32-6cee-4483-b4bb-a32e8121cf73",
     "music_reedfen_2": "2bea0e76-2eb4-4eab-a0d4-f71990de351f",
+    "music_rotwood_1": "33f7c0e1-e6cd-44fe-9352-8f7aa4fb6066",
+    "music_rotwood_2": "a9f3b5e1-b8de-4bb1-9bff-cbbe901f8435",
     "music_amberfall_1": "97ec4aee-6aa4-43cf-89fc-fea3920f9537",
     "music_amberfall_2": "daa5b28f-3b2a-47a1-899a-26d07cc7965a",
     "music_copperdeep_1": "6171126c-870b-47c4-8796-8c121be63ec9",

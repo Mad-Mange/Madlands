@@ -91,6 +91,8 @@ MonoBehaviour:
     Prefab: {fileID: 919132149155446097, guid: 6db75583486a2de44ba61dafcfd63d98, type: 3}
   - Name: FxWave
     Prefab: {fileID: 919132149155446097, guid: 810d65391837f6f4ea510c2c6459e1e9, type: 3}
+  - Name: BogCotton
+    Prefab: {fileID: 919132149155446097, guid: 4b45ce9d8357082489f5f49e9270ad07, type: 3}
   - Name: Fern
     Prefab: {fileID: 919132149155446097, guid: 18e70993f9bdfc24c8ab8c41f362e844, type: 3}
   - Name: FlowersBlue
@@ -171,6 +173,8 @@ MonoBehaviour:
     Prefab: {fileID: 919132149155446097, guid: 1fb082dac5aa96a44a495079a0cfb5c6, type: 3}
   - Name: Dock
     Prefab: {fileID: 919132149155446097, guid: ae0c3bc1cb18506478aadd6e1b295a79, type: 3}
+  - Name: FallenTree
+    Prefab: {fileID: 919132149155446097, guid: eaff450167e771648ab027422b76d814, type: 3}
   - Name: Fence
     Prefab: {fileID: 919132149155446097, guid: c19c7baaf892528428c41b3931e9efc1, type: 3}
   - Name: Gate
@@ -239,12 +243,18 @@ MonoBehaviour:
     Prefab: {fileID: 919132149155446097, guid: 6e49157a23b4ea84394fe5147f718560, type: 3}
   - Name: TreeAmber2
     Prefab: {fileID: 919132149155446097, guid: 13b0059d9e1f68541a338151f00e4b76, type: 3}
+  - Name: TreeCypress1
+    Prefab: {fileID: 919132149155446097, guid: 98d82d54c6704f749a821b2a28bc09df, type: 3}
+  - Name: TreeCypress2
+    Prefab: {fileID: 919132149155446097, guid: a92452749dde6314bb780b2a516d1c66, type: 3}
   - Name: TreeDead
     Prefab: {fileID: 919132149155446097, guid: cf62132252d140141b4ece799d17f8b0, type: 3}
   - Name: TreeMarsh1
     Prefab: {fileID: 919132149155446097, guid: 4ba14582bac292f44815aa815bd5d6aa, type: 3}
   - Name: TreeMarsh2
     Prefab: {fileID: 919132149155446097, guid: fdfaeb1644f02d44eb8e1ff117a4bc0d, type: 3}
+  - Name: TreeMarsh3
+    Prefab: {fileID: 919132149155446097, guid: afadd64054d5fae4187c07db78e2681f, type: 3}
   - Name: TreeOak1
     Prefab: {fileID: 919132149155446097, guid: 836433f1401ef2642a4455b2a0df141f, type: 3}
   - Name: TreeOak2
@@ -253,6 +263,14 @@ MonoBehaviour:
     Prefab: {fileID: 919132149155446097, guid: c1e7152b24a82714488c96d11d08119b, type: 3}
   - Name: TreePine2
     Prefab: {fileID: 919132149155446097, guid: 6d0cead8ef7e5f94f88b6c05fe9807c7, type: 3}
+  - Name: TreeSnag1
+    Prefab: {fileID: 919132149155446097, guid: f9e96e1eaddd5bf41a2e559ec6861730, type: 3}
+  - Name: TreeSnag2
+    Prefab: {fileID: 919132149155446097, guid: c8df7dc9b5e193446828ce0a77d7049d, type: 3}
+  - Name: TreeWillow1
+    Prefab: {fileID: 919132149155446097, guid: f39bc6436bb5e8f47b88646db8e1bad2, type: 3}
+  - Name: TreeWillow2
+    Prefab: {fileID: 919132149155446097, guid: d21ffbff3133b9447b88a96646bb7d72, type: 3}
   - Name: Watchtower
     Prefab: {fileID: 919132149155446097, guid: 4a8cc7da2d1eafb4eb6fe6d7ee0444f2, type: 3}
   - Name: Waystone

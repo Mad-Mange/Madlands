@@ -17,6 +17,8 @@ namespace Madlands.Client.Editor
         public Color FogColor;
         public float FogStart, FogEnd;
         public Color AmbientSky, AmbientEquator, AmbientGround;
+        /// <summary>The zone's own sky (<see cref="ZoneKit.Sky"/>); none keeps the default procedural sky.</summary>
+        public Material Skybox;
     }
 
     /// <summary>
@@ -407,6 +409,25 @@ namespace Madlands.Client.Editor
             RenderSettings.ambientSkyColor = env.AmbientSky;
             RenderSettings.ambientEquatorColor = env.AmbientEquator;
             RenderSettings.ambientGroundColor = env.AmbientGround;
+            if (env.Skybox != null) RenderSettings.skybox = env.Skybox;
+        }
+
+        /// <summary>
+        /// A procedural sky of the zone's own, stored with its terrain: <paramref name="tint"/> colors the air, a thicker
+        /// <paramref name="haze"/> (1 is clear) washes the blue out toward the horizon.
+        /// </summary>
+        public Material Sky(Color tint, Color ground, float haze, float exposure)
+        {
+            var material = new Material(Shader.Find("Skybox/Procedural"));
+            material.SetColor("_SkyTint", tint);
+            material.SetColor("_GroundColor", ground);
+            material.SetFloat("_AtmosphereThickness", haze);
+            material.SetFloat("_Exposure", exposure);
+            material.SetFloat("_SunSize", 0.035f);
+            string path = $"{TerrainDir}/Sky.mat";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
 
         /// <summary>The scene's MapInfo: name, water, music and ambience, the spawn point (graveyard) and the named areas.</summary>
