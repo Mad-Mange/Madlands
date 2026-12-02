@@ -491,16 +491,33 @@ namespace Madlands.Client.Editor
                         filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
                     break;
                 case Collide.Trunk:
-                    var capsule = go.AddComponent<CapsuleCollider>();
-                    capsule.radius = trunkRadius;
-                    capsule.height = 5f;
-                    capsule.center = new Vector3(0f, 2.5f, 0f);
+                    AddTrunk(go, trunkRadius);
                     break;
             }
             foreach (var t in go.GetComponentsInChildren<Transform>())
                 if (prop != "Campfire" || (t.name != "FlameOuter" && t.name != "FlameCore"))
                     GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
             return go;
+        }
+
+        /// <summary>
+        /// A 5 m capsule standing up from a prop's foot. The model root keeps Blender's axes (its own Y lies along the
+        /// ground), so a capsule along the root's Y would lie flat beside the trunk: an invisible log that blocks the
+        /// way while the trunk itself lets players through. The capsule follows whichever of the root's axes points up.
+        /// </summary>
+        private static void AddTrunk(GameObject go, float radius)
+        {
+            var capsule = go.AddComponent<CapsuleCollider>();
+            var up = go.transform.InverseTransformDirection(Vector3.up);
+            int axis = 0;
+            for (int i = 1; i < 3; i++)
+                if (Mathf.Abs(up[i]) > Mathf.Abs(up[axis])) axis = i;
+            capsule.direction = axis;
+            capsule.radius = radius;
+            capsule.height = 5f;
+            var center = Vector3.zero;
+            center[axis] = 2.5f * Mathf.Sign(up[axis]);
+            capsule.center = center;
         }
 
         private static Transform Group(string name) => new GameObject(name).transform;

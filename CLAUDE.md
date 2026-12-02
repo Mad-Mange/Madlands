@@ -129,6 +129,9 @@ python -m unittest discover -s tools/AICritic/tests     # the tool's own tests (
   world map); `gm_tools` is the sample (always scripted, marked as cheats for the critic).
 - Never run `aicritic.py run` from inside Claude Code (it starts another Claude and refuses to): use
   `/critic-loop`. Audit, review and explore never change the game; approving and merging stay with the user.
+- A loop round plays only the fixed Hollowmere scene (`scenes/hollowmere_smoke.toml`): the critic cannot see a fix
+  in another zone and leaves it "unverified". Show such a fix with your own before/after screenshots, and play it
+  with `/critic-explore <zone>` once it is on main. `approve` only takes a finished loop (PASS, BLOCKED or three rounds).
 
 ## Developer GM menu (docs/GMMenu)
 
@@ -245,6 +248,10 @@ the scale).
   measured wrong keeps its stored rotations (`RemeasureSkeletons` only updates positions): delete its `.meta` and reimport.
 - Props with mesh colliders become navmesh obstacles (Madlands > Export Map). Anything hanging lower than the 2 m agent
   height over a path (a gate's banner, a beam) closes it for creatures; `NavigationTests` walks out of Mirewatch's gates.
+- An imported prop's root keeps Blender's axes: its own Y lies along the ground. A collider added to the root must be
+  aligned to the world (`ZoneKit.AddTrunk` stands trunk capsules along whichever root axis points up); a capsule along
+  the root's Y once lay flat beside every tree, lantern post and sign in all three zones, an invisible log while the
+  trunk let players through. `content/maps/*/collision.bin` shows what the server and the navmesh get.
 
 ## Rules
 
