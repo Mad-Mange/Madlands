@@ -957,11 +957,11 @@
       "giver": 64,
       "ender": 65,
       "requires": [
-        38
+        36
       ],
-      "details": "With the coven broken, the causeway east is the only road out of the marsh that does not end in a bog. It runs toward the dry hills of Amberfall, where the miners and the highlanders are.\n\nWarden Ostra keeps the east pass. Go and see what she has to say about the road.",
+      "details": "Whatever comes of the coven, the causeway east is the only road out of the marsh that does not end in a bog. It runs toward the dry hills of Amberfall, where the miners and the highlanders are.\n\nWarden Ostra keeps the east pass. Go and see what she has to say about the road.",
       "summary": "Speak with Causeway Warden Ostra at the East Pass.",
-      "progress": "You are the one who broke the coven? Come, sit by the fire.",
+      "progress": "Varro sent you? Come, sit by the fire.",
       "completion": "Amberfall. The road is there, but the second bridge is in the river, and the highland folk have stopped answering our riders.\n\nWhen the road is open, you will be the first to hear of it. I promise you that.",
       "objectives": [],
       "rewards": {
@@ -1684,9 +1684,6 @@
       "minLevel": 19,
       "giver": 65,
       "ender": 81,
-      "requires": [
-        39
-      ],
       "details": "The causeway is mended as far as the pass, and the road beyond it goes up through the Rainshadow Gap into the highlands. Traders used to come down it every week with copper from Coppergate. None have come since spring.\n\nYou have done everything this marsh asked of you. Go up the road and find out why the copper stopped. Foreman Hadda Brask runs the mine at Coppergate. Tell her Rotwood sent you.",
       "summary": "Take the road through the East Pass and the Rainshadow Gap to Coppergate, and speak to Foreman Hadda Brask.",
       "progress": "The road is open. Go.",
@@ -2530,6 +2527,26 @@
       "rewards": {
         "xp": 8600,
         "money": 340
+      }
+    },
+    {
+      "id": 90,
+      "title": "The Road East",
+      "level": 20,
+      "minLevel": 19,
+      "giver": 60,
+      "ender": 65,
+      "requires": [
+        60
+      ],
+      "details": "One more thing, and good news for once. A rider came in from the East Pass while you were in Blackwater: Ostra's people have raised the second bridge out of the river, and the road to Amberfall is open as far as the Rainshadow Gap.\n\nThe highland folk still have not answered a single letter. If anyone should go up that road first, it is you. Ostra is waiting for you at the pass.",
+      "summary": "Take the causeway east to the East Pass and speak with Causeway Warden Ostra.",
+      "progress": "Ysolde got my rider, then. Good.",
+      "completion": "The second bridge is back where it belongs. It cost us two carts and a sergeant's temper, and it was worth both.\n\nThe road is open. What waits at the top of it, nobody here knows. Sit, and I will tell you what I can.",
+      "objectives": [],
+      "rewards": {
+        "xp": 1800,
+        "money": 90
       }
     }
   ]

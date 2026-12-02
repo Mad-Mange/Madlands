@@ -93,7 +93,7 @@ apart, the orcs closer round their fires on purpose; named foes stand away from 
 
 | Id | Quest | Level | From | To | Needs |
 |---|---|---|---|---|---|
-| 62 | The Rainshadow Road | 20 | Causeway Warden Ostra (Rotwood) | Foreman Hadda | 39 |
+| 62 | The Rainshadow Road | 20 | Causeway Warden Ostra (Rotwood) | Foreman Hadda | level 19 (Rotwood's 39 and 90 lead to Ostra) |
 | 63 | Tusks in the Amber | 20 | Huntmaster Corwin | Corwin | |
 | 64 | Bristle and Hide | 21 | Huntmaster Corwin | Corwin | hides from boars |
 | 65 | Crawlers in the Upper Works | 21 | Foreman Hadda | Hadda | |

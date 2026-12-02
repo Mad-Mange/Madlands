@@ -412,6 +412,25 @@ public class ContentLoaderTests
     }
 
     /// <summary>
+    /// Groups are optional: a quest whose foe needs a group (an elite or a boss, seven times a creature's health or more) may
+    /// only be followed by an epilogue, a quest with nothing to do that no other quest needs. Anything else would cut a player
+    /// alone off from the rest of the chain (Rotwood's road to Amberfall, and the pony after it, once waited on Mother Rotmaw).
+    /// </summary>
+    [Fact]
+    public void No_quest_chain_waits_on_a_group()
+    {
+        var db = ContentLoader.Load(ContentPaths.FindContentRoot(AppContext.BaseDirectory)!);
+        var group = db.Quests.Values
+            .Where(q => q.Objectives.Any(o => o.Type == ObjectiveType.Kill && db.Creatures[o.Creature].Health >= 7f))
+            .Select(q => q.Id).ToHashSet();
+        Assert.Contains(38u, group);
+        var needed = db.Quests.Values.SelectMany(q => q.Requires).ToHashSet();
+        foreach (var quest in db.Quests.Values)
+        foreach (var required in quest.Requires.Where(group.Contains))
+            Assert.True(quest.Objectives.Count == 0 && !needed.Contains(quest.Id), $"Quest {quest.Id} waits on the group quest {required}");
+    }
+
+    /// <summary>
     /// The experience a zone's quests give (those turned in on its map), with the creatures their kill objectives need and
     /// those killed until a collect objective's drops are in (gathered items give nothing), and the zone's discovery.
     /// </summary>

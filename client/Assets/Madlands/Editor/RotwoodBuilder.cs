@@ -11,7 +11,7 @@ namespace Madlands.Client.Editor
     /// exports it to content/maps/0002/: a flooded forest 768 m across behind the mountains east of Hollowmere. A raised
     /// causeway runs from the west pass (the road from Reedfen) to Reedwatch, the hub on its island, and on over the
     /// troll bridge to Mirecross and the Sunken Coven; branches lead to the Leech Pools, Spider Hollow and the Drowned
-    /// Grove. The east pass toward Amberfall is closed for now. Levels 13-20: a trail up the creek from the bridge to Snapjaw
+    /// Grove. The east pass leads on to the Amberfall Highlands. Levels 13-20: a trail up the creek from the bridge to Snapjaw
     /// Creek and Pike's Landing; a track south from the east causeway to Fenhold, the soldiers' forward camp, on to the
     /// trolls of the Mudgut Wallows and to Blackwater Fen, where the Drowned Abbey stands beside the Shard Pool. Places are
     /// constants here; quests use the same numbers.
@@ -537,7 +537,7 @@ namespace Madlands.Client.Editor
             }
         }
 
-        /// <summary>The west pass where the road from Hollowmere comes in, and the closed east pass toward Amberfall.</summary>
+        /// <summary>The west pass where the road from Hollowmere comes in, and the east pass on to Amberfall.</summary>
         private static void CreateGates()
         {
             var parent = ZoneKit.Group("Gates");

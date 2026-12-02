@@ -10,7 +10,7 @@ It carries a character from level 10 to the cap at 20 in three acts. Act I (10-1
 pools, the leeches, spiders and drowned of the west and the coven, with Mirecross for its end. Act II (15-17) runs south
 from the east causeway to Fenhold, the soldiers' forward camp, and the Mudgut trolls who eat the green crystal. Act III
 (17-20) finds where the crystal grows from: a piece of the fallen shard in Blackwater Fen, guarded by the drowned knights of
-an abbey, fed by the coven's last daughter, and grown into the Blackwater Heart. 31 quests, nine kinds of foe, four
+an abbey, fed by the coven's last daughter, and grown into the Blackwater Heart. 32 quests, nine kinds of foe, four
 named ones to fight alone, an elite, a rare and two bosses for a group.
 
 ## Look
@@ -53,7 +53,7 @@ x = east, z = north, meters. The water level is 21 m; all water is shallow (you 
 | Mirecross | (150, 132) | 13+ | The soldiers' outpost past the bridge: Captain Hale Varro. |
 | The Coven Shallows | (232, 222) | 13-14 | Coven Acolytes and Sister Morrow around their fires and cauldrons. |
 | The Sunken Coven | (292, 292) | 16 boss | The coven's doorway of ruins; Mother Rotmaw on its doorstep (278, 278). An entrance only: no instance yet. |
-| The East Pass | (336, 42) | | Causeway Warden Ostra's watch. The road to Amberfall Highlands is closed (the link at (362, 42)). |
+| The East Pass | (336, 42) | | Causeway Warden Ostra's watch, where the road goes on to the Amberfall Highlands (the link at (362, 42)). |
 | Snapjaw Creek | (8, 205) | 13-15 | The creek north of the bridge, a trail up its east bank: Snapjaws on the banks and in the shallows. |
 | Pike's Landing | (-4, 262) | 14 | The fishers' camp at the head of the creek, empty: tents, a jetty. Old Ironjaw lies on the bank below it (-12, 226). |
 | Fenhold | (200, -30) | 15+ | Lieutenant Vane's forward camp on a dry rise, south of the east causeway at the fork (225, 105): a fence with three ways out, tents, a watchtower, Barra's fire. Rest area; choose it as home with Barra. |
@@ -73,7 +73,7 @@ x = east, z = north, meters. The water level is 21 m; all water is shallow (you 
 | 62 | Dorrit Pike | The Dry Boot | Innkeeper: food and drink, choose Reedwatch as home |
 | 63 | Trader Mossel | Reedwatch, the tent | General goods |
 | 64 | Captain Hale Varro | Mirecross | Gutrot's toll, Mother Rotmaw, the road east |
-| 65 | Causeway Warden Ostra | The East Pass | The road to Amberfall (closed) |
+| 65 | Causeway Warden Ostra | The East Pass | The road to Amberfall: sends you up it at 19 ("The Rainshadow Road", quest 62) |
 | 66 | Sergeant Dalla Crane | Mirecross | The snapjaws, the coven's acolytes, Old Ironjaw's end |
 | 67 | Mender Osric Vell | Mirecross | Pike's Landing, the ward-charms |
 | 68 | Quartermaster Wynn Harrow | Mirecross | General goods (healing and mana potions); snapjaw hides |
@@ -121,7 +121,7 @@ a time. The coven's acolytes stand closer together around their fires on purpose
 | 36 | The Coven's Mark | 14 | Warden Ysolde | Captain Hale Varro | 34, 35 |
 | 37 | Gutrot's Toll | 14 | Captain Hale Varro | Varro | 36 |
 | 38 | Mother Rotmaw | 16 | Captain Hale Varro | Varro | 36 |
-| 39 | Beyond the Causeway | 16 | Captain Hale Varro | Warden Ostra | 38 |
+| 39 | Beyond the Causeway | 16 | Captain Hale Varro | Warden Ostra | 36 |
 | 40 | Snapjaw Creek | 13 | Sergeant Crane | Crane | |
 | 41 | Hides for the Ferry | 13 | Quartermaster Harrow | Harrow | |
 | 42 | Pike's Landing | 14 | Mender Osric | Osric | explore the landing |
@@ -144,13 +144,19 @@ a time. The coven's acolytes stand closer together around their fires on purpose
 | 59 | The Blackwater Heart | 20 | Lieutenant Vane | Vane | 58 (a group) |
 | 60 | Word for Reedwatch | 20 | Lieutenant Vane | Warden Ysolde | 58 |
 | 61 | The Bonecasters | 16 | Lieutenant Vane | Vane | 47 |
+| 90 | The Road East | 20 | Warden Ysolde | Warden Ostra | 60: the bridge is mended, on to Amberfall |
 
-Experience: 10 to 20 takes 147 500. The quests give 102 900 of it (2600-7000 each from level 13 on; quests 36-39 were
+Experience: 10 to 20 takes 147 500. The quests give 104 700 of it (2600-7000 each from level 13 on; quests 36-39 were
 raised to that scale), and the creatures their kill and collect objectives need about 21 000 more; the rest comes from
 what you meet on the way, chests and rest. `ContentLoaderTests.Rotwood_quests_carry_a_character_from_level_10_to_20`
 keeps it at four fifths or more and every level from 10 to 20 with a quest of its own. Rewards are uncommon and rare gear
 for levels 10-20 (items 1310-1366), healing and mana potions for 12 and up (4012, 4013), and Mirecross's quartermaster
 sells them.
+
+The group fights (Gutrot, Mother Rotmaw, the Blackwater Heart) are optional: no quest that leads on waits on one
+(`ContentTests.No_quest_chain_waits_on_a_group`). The road to Amberfall opens to everyone at 19: Varro's "Beyond the
+Causeway" (after the coven's mark) and Ysolde's "The Road East" (after Blackwater) both lead to Ostra, who sends you up
+it.
 
 ## Chests
 
