@@ -7,7 +7,8 @@ namespace Madlands.Client
     /// WoW-style third-person camera: hold left mouse to orbit freely, hold right mouse to steer
     /// the character, scroll to zoom. When running without a mouse button held the camera swings
     /// back behind the character. Pulls in when terrain or objects are in the way, or stand right beside the camera (a
-    /// roof's eave, a wall it slides along), and eases back out once the view is clear.
+    /// roof's eave, a wall it slides along), comes forward past what stands just in front of its lens (a gate roof's
+    /// corner as the character slips past the gate), and eases back out once the view is clear.
     /// </summary>
     public sealed class CameraController : MonoBehaviour
     {
@@ -32,7 +33,22 @@ namespace Madlands.Client
         private const float Clearance = 0.9f;
         /// <summary>How fast (m/s) the camera goes back out once nothing is in the way; it comes in at once.</summary>
         private const float ReturnSpeed = 7f;
-        private readonly Collider[] _near = new Collider[16];
+        /// <summary>
+        /// The stretch of the view right ahead of the lens that must be clear of buildings and rocks as well, and how wide. A
+        /// roof's corner or a palisade a meter or two in front of the camera fills half the screen though it is neither
+        /// between the camera and the character nor touching the camera: the camera comes forward past it. Trunks and posts
+        /// (capsules) are too thin to fill the view unless they touch the lens, so a wood does not pump the camera in and out.
+        /// </summary>
+        private const float ViewDepth = 3f;
+        private const float ViewRadius = 1.1f;
+        /// <summary>
+        /// The tested stretch ends this far short of the character's head, so a wall beside the character never pulls the
+        /// camera onto its back; when no clear spot lies further out the camera stays where it is.
+        /// </summary>
+        private const float ViewNearPivot = 3f;
+        /// <summary>How fast (m/s) the camera comes forward past something in its view (nothing is in the way, so no cut).</summary>
+        private const float ViewPullSpeed = 24f;
+        private readonly Collider[] _near = new Collider[32];
         /// <summary>The distance the camera is at now (eased back out after an obstacle); negative until the first frame.</summary>
         private float _shownDistance = -1f;
 
@@ -104,33 +120,66 @@ namespace Madlands.Client
             // A rider sits higher: the camera looks at the rider, not at the saddle.
             var pivot = _target.transform.position + Vector3.up * (pivotHeight + (_target.View != null ? _target.View.RideLift : 0f));
             var rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+            var back = rotation * Vector3.back;
             float distance = _distance;
-            if (Physics.SphereCast(pivot, 0.25f, rotation * Vector3.back, out var hit, _distance, ~0, QueryTriggerInteraction.Ignore)
+            if (Physics.SphereCast(pivot, 0.25f, back, out var hit, _distance, ~0, QueryTriggerInteraction.Ignore)
                 && hit.collider.gameObject != _target.gameObject)
             {
                 distance = Mathf.Max(0.5f, hit.distance);
             }
             // Nothing but the ground right beside the camera either: come in along the same line until it stands clear.
-            for (int i = 0; i < 24 && distance > 0.5f && Crowded(pivot + rotation * Vector3.back * distance); i++)
+            for (int i = 0; i < 24 && distance > 0.5f && Crowded(pivot + back * distance); i++)
                 distance = Mathf.Max(0.5f, distance - Mathf.Max(0.4f, distance * 0.12f));
-            // In at once (never through a wall), back out smoothly (no jump when a roof slides out of the way).
-            if (_shownDistance < 0f || distance < _shownDistance) _shownDistance = distance;
-            else _shownDistance = Mathf.MoveTowards(_shownDistance, distance, ReturnSpeed * Time.deltaTime);
+            // Nor a wall or a roof just in front of the lens: come on past it to the first clear spot, if there is one.
+            float view = distance;
+            if (ViewBlocked(pivot, back, distance))
+            {
+                for (float d = distance - Mathf.Max(0.4f, distance * 0.12f); d > ViewNearPivot; d -= Mathf.Max(0.4f, d * 0.12f))
+                {
+                    if (ViewBlocked(pivot, back, d) || Crowded(pivot + back * d)) continue;
+                    view = d;
+                    break;
+                }
+            }
+            // In at once past a wall (never through it), quickly past something in view, back out smoothly (no jump when a
+            // roof slides out of the way).
+            if (_shownDistance < 0f) _shownDistance = view;
+            else if (distance < _shownDistance) _shownDistance = distance;
+            _shownDistance = Mathf.MoveTowards(_shownDistance, view, (view < _shownDistance ? ViewPullSpeed : ReturnSpeed) * Time.deltaTime);
 
-            var position = pivot + rotation * Vector3.back * _shownDistance;
+            var position = pivot + back * _shownDistance;
             float ground = TerrainUtil.GroundHeight(position, position.y - 10f) + 0.3f;
             if (position.y < ground) position.y = ground;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(pivot - position));
         }
 
         /// <summary>Solid geometry other than the ground and the character within <see cref="Clearance"/> of a point.</summary>
-        private bool Crowded(Vector3 point)
+        private bool Crowded(Vector3 point) => Solid(Physics.OverlapSphereNonAlloc(point, Clearance, _near, ~0, QueryTriggerInteraction.Ignore));
+
+        /// <summary>
+        /// A building, a wall or a rock (a mesh collider) within <see cref="ViewRadius"/> of the first <see cref="ViewDepth"/>
+        /// meters in front of a camera <paramref name="distance"/> back along <paramref name="back"/>, short of the last
+        /// <see cref="ViewNearPivot"/> meters before the pivot.
+        /// </summary>
+        private bool ViewBlocked(Vector3 pivot, Vector3 back, float distance)
         {
-            int count = Physics.OverlapSphereNonAlloc(point, Clearance, _near, ~0, QueryTriggerInteraction.Ignore);
+            float depth = Mathf.Min(ViewDepth, distance - ViewNearPivot);
+            if (depth <= 0f) return false;
+            var point = pivot + back * distance;
+            return Solid(Physics.OverlapCapsuleNonAlloc(point, point - back * depth, ViewRadius, _near, ~0, QueryTriggerInteraction.Ignore), meshesOnly: true);
+        }
+
+        /// <summary>
+        /// Whether any of the first <paramref name="count"/> colliders found is neither the ground nor the character (and, with
+        /// <paramref name="meshesOnly"/>, not a trunk's or post's capsule either).
+        /// </summary>
+        private bool Solid(int count, bool meshesOnly = false)
+        {
             for (int i = 0; i < count; i++)
             {
                 var other = _near[i];
                 if (other is TerrainCollider || other.transform == _target.transform || other.transform.IsChildOf(_target.transform)) continue;
+                if (meshesOnly && !(other is MeshCollider)) continue;
                 return true;
             }
             return false;

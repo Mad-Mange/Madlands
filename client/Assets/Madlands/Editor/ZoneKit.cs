@@ -254,24 +254,40 @@ namespace Madlands.Client.Editor
             capsule.center = center;
         }
 
-        /// <summary>A ring of palisade around (x, z) with gates (lanterns beside them) at the given compass angles.</summary>
+        /// <summary>
+        /// A ring of palisade around (x, z) with gates (lanterns beside them) at the given compass angles. Each stretch between
+        /// two gates gets its own whole segments, spaced to fit it, so the palisade meets the gate posts on both sides. (Segments
+        /// on one fixed grid round the ring left up to 2 m open beside a gate that fell between two of them: a way round the
+        /// gate, and a gap the camera followed the player through, past the gate's roof.)
+        /// </summary>
         public void Palisade(Transform parent, Vector2 center, float radius, float[] gates, float gateScale = 0.85f)
         {
-            int segments = Mathf.RoundToInt(2f * Mathf.PI * radius / 4.1f);
-            float circumference = 2f * Mathf.PI * radius;
-            for (int i = 0; i < segments; i++)
+            // The gate's outer posts stand 2.7 m either side of its middle (art/blender/props.py, gate), at scale 1.
+            float gateHalf = Mathf.Asin(Mathf.Min(1f, 2.7f * gateScale / radius)) * Mathf.Rad2Deg;
+            var sorted = new float[gates.Length];
+            for (int i = 0; i < gates.Length; i++) sorted[i] = Mathf.Repeat(gates[i], 360f);
+            Array.Sort(sorted);
+            for (int i = 0; i < Mathf.Max(1, sorted.Length); i++)
             {
-                float angle = i * 360f / segments;
-                bool gate = false;
-                foreach (float g in gates) gate |= Mathf.Abs(Mathf.DeltaAngle(angle, g)) < 180f / segments * 1.2f;
-                if (gate) continue;
-                float a = angle * Mathf.Deg2Rad;
-                Place("Palisade", parent, center.x + Mathf.Sin(a) * radius, center.y + Mathf.Cos(a) * radius, angle, circumference / segments / 4.2f, sink: 0.3f);
+                float from = sorted.Length == 0 ? 0f : sorted[i] + gateHalf;
+                float to = sorted.Length == 0 ? 360f : (i + 1 < sorted.Length ? sorted[i + 1] : sorted[0] + 360f) - gateHalf;
+                float length = (to - from) * Mathf.Deg2Rad * radius;
+                if (length <= 0.5f) continue;
+                int segments = Mathf.Max(1, Mathf.RoundToInt(length / 4.1f));
+                for (int k = 0; k < segments; k++)
+                {
+                    float angle = from + (k + 0.5f) * (to - from) / segments;
+                    float a = angle * Mathf.Deg2Rad;
+                    Place("Palisade", parent, center.x + Mathf.Sin(a) * radius, center.y + Mathf.Cos(a) * radius, angle, length / segments / 4.2f, sink: 0.3f);
+                }
             }
             foreach (float angle in gates)
             {
                 float a = angle * Mathf.Deg2Rad;
-                Place("Gate", parent, center.x + Mathf.Sin(a) * radius, center.y + Mathf.Cos(a) * radius, angle, gateScale, sink: 0.3f);
+                // Not sunk: its posts reach half a meter into the ground anyway, and the banner then hangs 2.6 m up (at scale
+                // 0.85). Sunk 0.3 it hung at 2.4 m, which a 2 m player clears standing but not while the character controller
+                // lifts the capsule by its step offset (0.45 m) to move on: the middle of the gate stopped every player.
+                Place("Gate", parent, center.x + Mathf.Sin(a) * radius, center.y + Mathf.Cos(a) * radius, angle, gateScale, sink: 0f);
                 foreach (float side in new[] { -7f, 7f })
                 {
                     float b = (angle + side) * Mathf.Deg2Rad;

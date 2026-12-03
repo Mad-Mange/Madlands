@@ -248,6 +248,9 @@ the scale).
   measured wrong keeps its stored rotations (`RemeasureSkeletons` only updates positions): delete its `.meta` and reimport.
 - Props with mesh colliders become navmesh obstacles (Madlands > Export Map). Anything hanging lower than the 2 m agent
   height over a path (a gate's banner, a beam) closes it for creatures; `NavigationTests` walks out of Mirewatch's gates.
+  Players need more: the character controller lifts its 2 m capsule by its step offset (0.45 m) before moving on, so
+  anything lower than about 2.5 m stops them while creatures pass (the banner in the middle of every ZoneKit gate once
+  did; the navmesh and `collision.bin` show nothing wrong).
 - An imported prop's root keeps Blender's axes: its own Y lies along the ground. A collider added to the root must be
   aligned to the world (`ZoneKit.AddTrunk` stands trunk capsules along whichever root axis points up); a capsule along
   the root's Y once lay flat beside every tree, lantern post and sign in all three zones, an invisible log while the
