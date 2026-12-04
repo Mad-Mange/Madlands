@@ -8,6 +8,7 @@ north_gate = [0, -92]
 east_gate = [48, -140]
 west_gate = [-48, -140]
 mere_southwest = [-55, -97]     # open shore south of two Mire Croakers (level 1)
+mere_far = [-55, -108]          # 23 m south of those croakers: a Shard Bolt cast from here flies about a second
 mere_east = [58, -84]           # the east shore, a group of Mire Croakers
 greywood = [-160, 130]          # Dusk Wolves (level 3-5)
 ruins_overlook = [-60, 250]     # looking towards the drowned ruins

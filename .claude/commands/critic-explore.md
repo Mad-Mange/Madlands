@@ -11,7 +11,8 @@ Playtest Madlands with AICritic's explore mode (tools/AICritic). Arguments: $ARG
    scores the whole exploration. Client windows open on the desktop while it plays.
    - Scenarios: world, combat, ui, navigation, smoke (minimal), warlock (the Warlock and its Ember Imp), or all (the
      first four). Always scripted:
-     camera (the Greywood retreat among trees, a regression test) and gm_tools (developer GM menu commands).
+     camera (the Greywood retreat among trees, a regression test), map_change (bolts in flight while the player
+     changes maps, a regression test) and gm_tools (developer GM menu commands).
    - `--mode scripted` plays each scenario's fixed script instead (deterministic, no explorer calls).
    - `--max-actions N` per scenario (default from the scenario, at most 40); `--max-minutes M` overall.
    - To test uncommitted controller or game changes add `--snapshot --paths <paths>`.

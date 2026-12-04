@@ -108,7 +108,9 @@ collisions across Hollowmere), `combat` (a level 3 Shardmage against Mire Croake
 death, loot), `ui` (bags, character, quest log, spellbook, map, an NPC dialog and a vendor) and
 `navigation` (walking out through Mirewatch's gates). `camera` replays the Greywood retreat among the trees
 (a Dusk Wolf fight, two seconds backward, the kill, then low camera angles all around; always scripted): the
-regression test for trees hiding the player or the target. `warlock` plays a level 5 Warlock with its Ember
+regression test for trees hiding the player or the target. `map_change` casts bolts at Mire Croakers and a Rotwood
+Leech and leaves the map while they fly (two teleports and a reset; always scripted): the regression test for spell
+effects across a change of maps. `warlock` plays a level 5 Warlock with its Ember
 Imp (summon, the pet bar's orders and reactions through `pet_command`, Shadow Bolt and Soul Rot). `rotwood` crosses the East
 Pass into Rotwood Marsh (map 2, docs/Biomes), walks the causeway to Reedwatch, does Herbalist Brin's first quest with
 `quest` and fights leeches and bog spiders; `fenhold` takes the troll quests at Fenhold, fights a Mudgut troll and

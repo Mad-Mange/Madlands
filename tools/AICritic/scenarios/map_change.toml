@@ -1,0 +1,74 @@
+# A regression test for spell effects across a change of maps: explore 20261204-015951-explore-rotwood died to a
+# Bog Spider with its venom in flight and was sent home to Hollowmere; the venom bolt had gone with Rotwood's scene,
+# and SpellEffects threw in every later frame (7,695 NullReferenceExceptions, no other effect moved again).
+name = "map_change"
+description = "Cast bolts and leave the map while they fly (teleports and a reset): the old map's spell effects must go cleanly, without exceptions."
+goal = """Play a level 10 Shardmage. Twice cast Frost Shard at a Mire Croaker 23 m away and travel to Rotwood Marsh
+(map 2) while the shard is in the air: the picture right after each cast shows it flying, and no hit is reported
+before the travel. Then fight a Rotwood Leech for a few seconds and reset to Hollowmere in the middle of
+the fight's bursts and its Draining Bite, and finally fight a croaker. After each change of maps, judge whether the
+old map's bolts, trails and bursts are gone (nothing left hanging in the new map's air), whether the client logs any
+exception (the observations' log errors), and whether spells cast afterwards still show their bolts, trails and
+impacts."""
+class = "shardmage"
+setup = [".level 10"]
+start = "mere_far"
+# Leaving the map while a bolt flies is the point (the timing of each step), so this always runs scripted.
+scripted_only = true
+max_actions = 24
+
+[[script]]
+action = "face"
+yaw = 0
+[[script]]
+action = "target"
+name = "Mire Croaker"
+# Frost Shard (slot 3): the cast step takes about 1.7 s, the shard leaves at 1.5 s and lands about a second later, so
+# the picture shows it in flight and the travel starts before it lands. (Shard Bolt's 1.8 s cast is still on the bar
+# when the picture is taken.) Its 6 s cooldown (from the cast's end) is over by the second cast, about 8 s later.
+[[script]]
+action = "cast"
+slot = 3
+[[script]]
+action = "screenshot"
+[[script]]
+action = "goto"
+location = "herbalist_brin"
+[[script]]
+action = "wait"
+seconds = 3
+[[script]]
+action = "goto"
+location = "mere_far"
+# The first shard may have killed its croaker: target a living one.
+[[script]]
+action = "target_nearest"
+[[script]]
+action = "cast"
+slot = 3
+[[script]]
+action = "screenshot"
+[[script]]
+action = "goto"
+location = "reedwatch"
+[[script]]
+action = "wait"
+seconds = 2
+[[script]]
+action = "goto"
+location = "leech_pools"
+# The leeches come to the player: attack faces one (a cast at it would fail, not facing), then reset mid-fight.
+[[script]]
+action = "attack"
+seconds = 3
+[[script]]
+action = "reset"
+[[script]]
+action = "wait"
+seconds = 2
+[[script]]
+action = "target"
+name = "Mire Croaker"
+[[script]]
+action = "attack"
+seconds = 8

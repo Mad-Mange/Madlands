@@ -139,6 +139,32 @@ class GmCommandActionTests(unittest.TestCase):
         moves = [s for s in scenario["script"] if s["action"] == "move"]
         self.assertEqual(moves, [{"action": "move", "direction": "backward", "seconds": 2}])
 
+    def test_the_map_change_scenario_leaves_maps_while_bolts_fly(self):
+        scenario = playtest.load_scenario("map_change")
+        self.assertTrue(scenario["scripted_only"])
+        self.assertFalse(explore.uses_gm_commands(scenario))
+        self.assertNotIn("map_change", explore.expand(["all"]))
+        self.assertEqual(scenario["class"], "shardmage")
+        maps = {name: (loc[2] if len(loc) > 2 else 1) for name, loc in scenario["locations"].items()}
+        script = scenario["script"]
+        # Every cast is followed (after at most half a second) by one picture of the bolt in flight and then a teleport
+        # onto the other map: any longer pause and the bolt lands first.
+        casts = [i for i, s in enumerate(script) if s["action"] == "cast"]
+        self.assertEqual(len(casts), 2)
+        for i in casts:
+            if script[i + 1]["action"] == "wait":
+                self.assertLessEqual(script[i + 1]["seconds"], 0.5)
+                i += 1
+            self.assertEqual(script[i + 1]["action"], "screenshot")
+            self.assertEqual(script[i + 2]["action"], "goto")
+            self.assertEqual(maps[script[i + 2]["location"]], 2)
+        self.assertEqual({maps[s["location"]] for s in script if s["action"] == "goto"}, {1, 2})
+        # A fight on map 2 ends in a reset (home to Hollowmere, map 1), and the last fight shows spells still work.
+        reset = next(i for i, s in enumerate(script) if s["action"] == "reset")
+        self.assertEqual(script[reset - 1]["action"], "attack")
+        self.assertEqual(maps[scenario["start"]], 1)
+        self.assertEqual(script[-1]["action"], "attack")
+
 
 class FakeClientExploreTests(unittest.TestCase):
     def setUp(self):
