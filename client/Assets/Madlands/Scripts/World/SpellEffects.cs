@@ -102,6 +102,9 @@ namespace Madlands.Client
             Client.CombatEventReceived += OnCombatEvent;
             Client.AurasChanged += _auraLooks.MarkChanged;
             network.LeftWorld += (_, __) => ClearAll();
+            // Bolts and bursts live in the map's scene, which unloads when the player travels, dies and is sent home, or
+            // is teleported to another map: they go with it.
+            network.LeftMap += ClearAll;
         }
 
         private void OnLaunched(SpellGo go)
@@ -334,6 +337,13 @@ namespace Madlands.Client
             for (int i = _projectiles.Count - 1; i >= 0; i--)
             {
                 var p = _projectiles[i];
+                // Destroyed with its scene (or by anything else): forget it, or every later frame throws here and no
+                // other effect moves again.
+                if (p.Body == null)
+                {
+                    _projectiles.RemoveAt(i);
+                    continue;
+                }
                 Fly(p, dt);
                 if ((p.Body.position - p.Goal).sqrMagnitude > 0.04f) continue;
                 Impact(p.Goal, p.Look, p.Color);
@@ -345,6 +355,11 @@ namespace Madlands.Client
             for (int i = _faders.Count - 1; i >= 0; i--)
             {
                 var f = _faders[i];
+                if (f.Body == null)
+                {
+                    _faders.RemoveAt(i);
+                    continue;
+                }
                 float t = (Time.time - f.Start) / f.Duration;
                 if (t < 0f) continue;
                 if (t >= 1f)
