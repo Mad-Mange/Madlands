@@ -40,6 +40,7 @@ namespace Madlands.Client
 
         public MovementState State => _state;
         public UnitView View { get; private set; }
+        public NetworkController Network => _network;
         public bool IsMovingForward => (_state.Flags & MovementFlags.Forward) != 0;
         /// <summary>Sprint stamina (the server simulates the same pool and allows the speed while it lasts).</summary>
         public Stamina Stamina { get; } = new Stamina();

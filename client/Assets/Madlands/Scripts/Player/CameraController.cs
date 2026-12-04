@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,7 +9,8 @@ namespace Madlands.Client
     /// the character, scroll to zoom. When running without a mouse button held the camera swings
     /// back behind the character. Pulls in when terrain or objects are in the way, or stand right beside the camera (a
     /// roof's eave, a wall it slides along), comes forward past what stands just in front of its lens (a gate roof's
-    /// corner as the character slips past the gate), and eases back out once the view is clear.
+    /// corner as the character slips past the gate), and eases back out once the view is clear. Trees, bushes and banners
+    /// that would hide the player or the target show only their shadow (<see cref="CameraOccluders"/>).
     /// </summary>
     public sealed class CameraController : MonoBehaviour
     {
@@ -51,6 +53,11 @@ namespace Madlands.Client
         private readonly Collider[] _near = new Collider[32];
         /// <summary>The distance the camera is at now (eased back out after an obstacle); negative until the first frame.</summary>
         private float _shownDistance = -1f;
+        private readonly CameraOccluders _occluders = new CameraOccluders();
+        /// <summary>The points the camera must see: the player's head and middle, and the target's while there is one.</summary>
+        private readonly List<Vector3> _sightPoints = new List<Vector3>(4);
+        /// <summary>A target further away than this may hide behind trees like anything else.</summary>
+        private const float TargetSightRange = 45f;
 
         public float YawDegrees => _yaw;
         public bool IsMouseSteering { get; private set; }
@@ -96,7 +103,11 @@ namespace Madlands.Client
             if (!dragging && _wasDragging && Mouse.current != null) Mouse.current.WarpCursorPosition(_grabPosition);
             _wasDragging = dragging;
 
-            if (_target == null) return;
+            if (_target == null)
+            {
+                _occluders.ShowAll();
+                return;
+            }
 
             if (dragging)
             {
@@ -151,6 +162,25 @@ namespace Madlands.Client
             float ground = TerrainUtil.GroundHeight(position, position.y - 10f) + 0.3f;
             if (position.y < ground) position.y = ground;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(pivot - position));
+
+            _sightPoints.Clear();
+            _sightPoints.Add(pivot);
+            _sightPoints.Add(Vector3.Lerp(_target.transform.position, pivot, 0.5f));
+            AddTargetPoints();
+            _occluders.Update(position, _sightPoints);
+        }
+
+        /// <summary>The selected unit's head and middle, while it is near enough to matter (an NPC in a dialog, a foe).</summary>
+        private void AddTargetPoints()
+        {
+            var network = _target.Network;
+            var client = network != null ? network.Client : null;
+            if (client == null || client.Target.IsEmpty || client.Target == client.LocalGuid || network.WorldView == null) return;
+            if (!network.WorldView.TryGetView(client.Target, out var view)) return;
+            var feet = view.transform.position;
+            if ((feet - _target.transform.position).sqrMagnitude > TargetSightRange * TargetSightRange) return;
+            _sightPoints.Add(view.HeadPosition);
+            _sightPoints.Add(Vector3.Lerp(feet, view.HeadPosition, 0.5f));
         }
 
         /// <summary>Solid geometry other than the ground and the character within <see cref="Clearance"/> of a point.</summary>
