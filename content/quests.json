@@ -740,7 +740,7 @@
         }
       ],
       "rewards": {
-        "xp": 1300,
+        "xp": 1800,
         "money": 60,
         "items": [
           {
@@ -771,7 +771,7 @@
         }
       ],
       "rewards": {
-        "xp": 1500,
+        "xp": 2200,
         "money": 80,
         "choices": [
           {
@@ -805,7 +805,7 @@
         }
       ],
       "rewards": {
-        "xp": 1700,
+        "xp": 2400,
         "money": 90,
         "choices": [
           {
@@ -839,7 +839,7 @@
         }
       ],
       "rewards": {
-        "xp": 1900,
+        "xp": 2600,
         "money": 100,
         "choices": [
           {
@@ -2547,6 +2547,259 @@
       "rewards": {
         "xp": 1800,
         "money": 90
+      }
+    },
+    {
+      "id": 91,
+      "title": "Oil for the Dry Boot",
+      "level": 11,
+      "minLevel": 10,
+      "giver": 62,
+      "ender": 62,
+      "details": "The oil wagons stopped coming when the causeway got dangerous, and a tavern without lamps is just a wet barn with a bar in it. My granny used to render leech glands for lamp oil. Smelled like a drowned boot, burned like a dream.\n\nThe leeches in the pools south of here have grown so fat you could light the whole marsh with one. Bring me eight of their glands. The swollen ones, up behind the head.",
+      "summary": "Collect 8 Swollen Leech Glands from the Rotwood Leeches in the Leech Pools for Dorrit Pike at the Dry Boot in Reedwatch.",
+      "progress": "No glands, no lamps. No lamps, no customers. You see my problem.",
+      "completion": "Look at the size of these. I'll have light till midsummer.\n\nDon't tell anyone what's in the lamps. Here, something for your hands. You'll want to wash them first.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3027,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 2400,
+        "money": 90,
+        "choices": [
+          {
+            "item": 1318
+          },
+          {
+            "item": 1319
+          }
+        ]
+      }
+    },
+    {
+      "id": 92,
+      "title": "The Silk Road North",
+      "level": 12,
+      "minLevel": 11,
+      "giver": 63,
+      "ender": 63,
+      "details": "Spider silk. Finest thread east of the mountains, if you can get it, and I used to get it, from a trapper who worked the hollow north of here. Then the spiders got bigger, and the trapper stopped coming down, and now I sell rope that rots.\n\nThin them out. Ten of the big ones, in Spider Hollow. If you find what's left of my trapper, I don't want to know.",
+      "summary": "Kill 10 Bog Spiders in Spider Hollow for Trader Mossel in Reedwatch.",
+      "progress": "Still crawling up there?",
+      "completion": "Ten fewer. That might be enough for a brave trapper. I'll start looking for one.\n\nTake one of these. Good stock, from before the rot.",
+      "objectives": [
+        {
+          "type": "kill",
+          "creature": 51,
+          "count": 10
+        }
+      ],
+      "rewards": {
+        "xp": 2600,
+        "money": 100,
+        "choices": [
+          {
+            "item": 1325
+          },
+          {
+            "item": 1326
+          }
+        ]
+      }
+    },
+    {
+      "id": 93,
+      "title": "Grave Moss",
+      "level": 12,
+      "minLevel": 11,
+      "giver": 61,
+      "ender": 61,
+      "requires": [
+        32
+      ],
+      "details": "The drowned in the old grove carry moss on them. Grave-moss, my teacher called it. It only grows on the dead, and it is the best thing there is against cold in the blood. Their touch leaves a chill that does not go away on its own, and I have three soldiers shivering in the Dry Boot.\n\nBring me six clumps. The grove is east along the causeway, past Witchlight. They will not want to give it up.",
+      "summary": "Collect 6 clumps of Grave Moss from the Bogbound Dead in the Drowned Grove for Herbalist Brin in Reedwatch.",
+      "progress": "Cold hands? That is the grove on you. It passes.",
+      "completion": "Good, thick clumps. Boiled with salt it makes a tea that tastes like a grave and warms like a fire.\n\nMy soldiers thank you. So do I.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3028,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 2600,
+        "money": 100,
+        "choices": [
+          {
+            "item": 1327
+          },
+          {
+            "item": 1328
+          }
+        ]
+      }
+    },
+    {
+      "id": 94,
+      "title": "Stolen Stores",
+      "level": 17,
+      "minLevel": 16,
+      "giver": 71,
+      "ender": 71,
+      "details": "Three wagons of salt pork, oats and dried fish came down the causeway last week. One got here. The trolls had the other two before the drivers could scream, and now my stew is mostly water and hope.\n\nThey drag our sacks back to the wallows south-east of here. Get them back. Eight will keep Fenhold fed till the next wagon, if there is a next wagon.",
+      "summary": "Recover 8 Fenhold Ration Sacks from the Mudgut Trolls in the Mudgut Wallows for Barra Tull in Fenhold.",
+      "progress": "The soldiers are eating the blankets. Hurry.",
+      "completion": "Muddy, chewed, and one of them is mostly troll spit. Still food.\n\nSit down and eat something before you go back out. And take this, I won't need it behind a cookpot.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3029,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 5000,
+        "money": 230,
+        "choices": [
+          {
+            "item": 1329
+          },
+          {
+            "item": 1349
+          }
+        ]
+      }
+    },
+    {
+      "id": 95,
+      "title": "The Drowned Bell",
+      "level": 18,
+      "minLevel": 17,
+      "giver": 70,
+      "ender": 70,
+      "requires": [
+        53
+      ],
+      "details": "The abbey had a bell. I rang it every morning of my childhood, and on the last morning I rang it until the water came in through the doors. It fell with the tower, and the knights took up the pieces. Oath-bound men do not leave anything of their order lying in the mud.\n\nThey carry them still, I think. Bring me six pieces of the bronze. I want to hear it once more before I die.",
+      "summary": "Collect 6 Drowned Bell Fragments from the Blackwater Knights at the Drowned Abbey for Brother Halvard in Fenhold.",
+      "progress": "It was a small bell, really. It only sounded large.",
+      "completion": "I would know this bronze anywhere. That is the lip, and that is the crown, with the order's mark.\n\nThere is enough here. Enough for one more morning.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": 3030,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 5500,
+        "money": 260,
+        "choices": [
+          {
+            "item": 1358
+          },
+          {
+            "item": 1359
+          }
+        ]
+      }
+    },
+    {
+      "id": 96,
+      "title": "Eyes on Blackwater",
+      "level": 18,
+      "minLevel": 17,
+      "giver": 69,
+      "ender": 69,
+      "requires": [
+        54
+      ],
+      "details": "Brother Halvard says the shard is waking up. My scouts say the fen is moving. Same thing, I think: shards walking about where yesterday there was only water.\n\nI need to know how far it reaches. Go into Blackwater and look, at the south shore below the mountains and in the old peat cuttings on the east side. Break any shards you meet on the way. I'd like my scouts to come back.",
+      "summary": "Scout the south shore and the old peat cuttings of Blackwater Fen and destroy 6 Rotshards, then return to Lieutenant Corra Vane in Fenhold.",
+      "progress": "Well? How far does it go?",
+      "completion": "All the way to the south shore. And it's in the cuttings, which means it's in the water we drink.\n\nI'll write to Reedwatch. Take this, you've earned it more than the clerk who'll read my report.",
+      "objectives": [
+        {
+          "type": "explore",
+          "map": 2,
+          "x": 140,
+          "z": -305,
+          "radius": 16,
+          "text": "Scout the south shore"
+        },
+        {
+          "type": "explore",
+          "map": 2,
+          "x": 200,
+          "z": -240,
+          "radius": 16,
+          "text": "Scout the old peat cuttings"
+        },
+        {
+          "type": "kill",
+          "creature": 77,
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "xp": 5500,
+        "money": 260,
+        "choices": [
+          {
+            "item": 1367
+          },
+          {
+            "item": 1368
+          }
+        ]
+      }
+    },
+    {
+      "id": 97,
+      "title": "A Toll for the Drowned",
+      "level": 19,
+      "minLevel": 18,
+      "giver": 70,
+      "ender": 70,
+      "requires": [
+        95
+      ],
+      "details": "I bound the pieces with iron myself. It will not sound sweet. It will sound.\n\nTake it to the abbey door and ring it, the way I rang it every morning. The knights kept their oath because no one ever told them it was over. The bell will tell them. Some of them will not want to hear it. Put those to rest yourself.",
+      "summary": "Ring the mended bell at the Drowned Abbey's door and lay 8 Blackwater Knights to rest, then return to Brother Halvard in Fenhold.",
+      "progress": "Did they hear it?",
+      "completion": "I heard it from here. Across the whole fen, thin and cracked and beautiful.\n\nThank you. A hundred years is a long watch. Take this, it was the abbey's before it was mine.",
+      "objectives": [
+        {
+          "type": "explore",
+          "map": 2,
+          "x": 88,
+          "z": -226,
+          "radius": 10,
+          "text": "Ring the bell at the abbey door"
+        },
+        {
+          "type": "kill",
+          "creature": 78,
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "xp": 6000,
+        "money": 280,
+        "choices": [
+          {
+            "item": 1369
+          },
+          {
+            "item": 1305
+          }
+        ]
       }
     }
   ]

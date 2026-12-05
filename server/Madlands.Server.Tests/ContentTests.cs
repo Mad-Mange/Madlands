@@ -397,6 +397,58 @@ public class ContentLoaderTests
     }
 
     /// <summary>
+    /// And a player alone gets all the way: from level 10 with nothing into it, doing Rotwood's quests in order of level as
+    /// their chains allow and leaving out those for a group, every kill their objectives need worth what it is worth at the
+    /// level reached by then, the last quest ends at level 20 or above. (It once ended halfway to 19: the zone's first
+    /// levels and its last had too few quests.) A character from Hollowmere arrives about halfway to 11, and meets more.
+    /// </summary>
+    [Fact]
+    public void A_player_alone_reaches_level_20_on_Rotwood_quests()
+    {
+        var db = ContentLoader.Load(ContentPaths.FindContentRoot(AppContext.BaseDirectory)!);
+        var onMap = db.Maps[(ushort)2].Spawns.Select(s => s.Creature).ToHashSet();
+        var pending = db.Quests.Values
+            .Where(q => onMap.Contains(q.Ender) && !q.Objectives.Any(o => o.Type == ObjectiveType.Kill && db.Creatures[o.Creature].Health >= 7f))
+            .ToList();
+        var inZone = pending.Select(q => q.Id).ToHashSet();
+        var done = new HashSet<uint>();
+        int level = 10;
+        double xp = db.FindBiome("rotwood_marsh")!.DiscoveryXp;
+        void Gain(double amount)
+        {
+            xp += amount;
+            while (level < db.Levels.MaxLevel && xp >= db.Levels.XpToNext(level))
+            {
+                xp -= db.Levels.XpToNext(level);
+                level++;
+            }
+        }
+        void Kill(CreatureDefinition creature, double count)
+        {
+            for (int i = 0; i < (int)Math.Round(count); i++) Gain(Experience.ForKill(level, (creature.MinLevel + creature.MaxLevel) / 2, creature.Xp));
+        }
+        while (pending.Count > 0)
+        {
+            var quest = pending.Where(q => q.Requires.All(r => done.Contains(r) || !inZone.Contains(r)))
+                .OrderBy(q => q.Level).ThenBy(q => q.Id).FirstOrDefault();
+            Assert.True(quest != null, $"Rotwood's quests {string.Join(", ", pending.Select(q => q.Id))} wait on each other");
+            pending.Remove(quest!);
+            foreach (var objective in quest!.Objectives)
+            {
+                if (objective.Type == ObjectiveType.Kill) Kill(db.Creatures[objective.Creature], objective.Count);
+                if (objective.Type != ObjectiveType.Collect) continue;
+                var dropper = db.Creatures.Values.FirstOrDefault(c => onMap.Contains(c.Id) && db.LootTables.TryGetValue(c.Loot, out var t)
+                                                                      && t.Items.Any(i => i.Item == objective.Item));
+                if (dropper is null) continue;
+                Kill(dropper, objective.Count / db.LootTables[dropper.Loot].Items.First(i => i.Item == objective.Item).Chance);
+            }
+            Gain(Experience.ForQuest(level, quest.Level, quest.Rewards.Xp));
+            done.Add(quest.Id);
+        }
+        Assert.True(level >= 20, $"a player alone ends Rotwood's quests at level {level}, {xp:F0} of {db.Levels.XpToNext(level)} into it");
+    }
+
+    /// <summary>
     /// The Amberfall Highlands carry a character from 20 to the cap at 30 (docs/zones/amberfall.md) the same way: four fifths
     /// of the experience from the quests and what their objectives need, and quests for every level from 20 to 30.
     /// </summary>

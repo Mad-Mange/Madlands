@@ -10,7 +10,7 @@ It carries a character from level 10 to the cap at 20 in three acts. Act I (10-1
 pools, the leeches, spiders and drowned of the west and the coven, with Mirecross for its end. Act II (15-17) runs south
 from the east causeway to Fenhold, the soldiers' forward camp, and the Mudgut trolls who eat the green crystal. Act III
 (17-20) finds where the crystal grows from: a piece of the fallen shard in Blackwater Fen, guarded by the drowned knights of
-an abbey, fed by the coven's last daughter, and grown into the Blackwater Heart. 32 quests, nine kinds of foe, four
+an abbey, fed by the coven's last daughter, and grown into the Blackwater Heart. 39 quests, nine kinds of foe, four
 named ones to fight alone, an elite, a rare and two bosses for a group.
 
 ## Look
@@ -77,8 +77,8 @@ x = east, z = north, meters. The water level is 21 m; all water is shallow (you 
 |---|---|---|---|
 | 60 | Warden Ysolde Marsh | Reedwatch, by the fire | The leeches, the Drowned Grove, the coven's mark |
 | 61 | Herbalist Brin | Reedwatch, her cauldron | The contaminated pools, spider venom |
-| 62 | Dorrit Pike | The Dry Boot | Innkeeper: food and drink, choose Reedwatch as home |
-| 63 | Trader Mossel | Reedwatch, the tent | General goods |
+| 62 | Dorrit Pike | The Dry Boot | Innkeeper: food and drink, choose Reedwatch as home; leech oil for the lamps |
+| 63 | Trader Mossel | Reedwatch, the tent | General goods; the silk trail north |
 | 64 | Captain Hale Varro | Mirecross | Gutrot's toll, Mother Rotmaw, the road east |
 | 65 | Causeway Warden Ostra | The East Pass | The road to Amberfall: sends you up it at 19 ("The Rainshadow Road", quest 62) |
 | 66 | Sergeant Dalla Crane | Mirecross | The snapjaws, the coven's acolytes, Old Ironjaw's end |
@@ -86,7 +86,7 @@ x = east, z = north, meters. The water level is 21 m; all water is shallow (you 
 | 68 | Quartermaster Wynn Harrow | Mirecross | General goods (healing and mana potions); snapjaw hides |
 | 69 | Lieutenant Corra Vane | Fenhold | The trolls, Warchief Hrugg, the rotshards, the Blackwater Heart |
 | 70 | Brother Halvard | Fenhold | The fetishes, the crystal, the abbey, its knights and Vessa |
-| 71 | Barra Tull | Fenhold | Innkeeper: food and drink, choose Fenhold as home |
+| 71 | Barra Tull | Fenhold | Innkeeper: food and drink, choose Fenhold as home; the stores the trolls took |
 
 ## Creatures
 
@@ -152,12 +152,23 @@ a time. The coven's acolytes stand closer together around their fires on purpose
 | 60 | Word for Reedwatch | 20 | Lieutenant Vane | Warden Ysolde | 58 |
 | 61 | The Bonecasters | 16 | Lieutenant Vane | Vane | 47 |
 | 90 | The Road East | 20 | Warden Ysolde | Warden Ostra | 60: the bridge is mended, on to Amberfall |
+| 91 | Oil for the Dry Boot | 11 | Dorrit Pike | Pike | glands from the leeches |
+| 92 | The Silk Road North | 12 | Trader Mossel | Mossel | |
+| 93 | Grave Moss | 12 | Herbalist Brin | Brin | 32; moss from the bogbound dead |
+| 94 | Stolen Stores | 17 | Barra Tull | Tull | the rations the trolls took |
+| 95 | The Drowned Bell | 18 | Brother Halvard | Halvard | 53; the bell's bronze from the knights |
+| 96 | Eyes on Blackwater | 18 | Lieutenant Vane | Vane | 54; scout the south shore and the peat cuttings |
+| 97 | A Toll for the Drowned | 19 | Brother Halvard | Halvard | 95; ring the bell at the abbey door |
 
-Experience: 10 to 20 takes 147 500. The quests give 104 700 of it (2600-7000 each from level 13 on; quests 36-39 were
-raised to that scale), and the creatures their kill and collect objectives need about 21 000 more; the rest comes from
-what you meet on the way, chests and rest. `ContentLoaderTests.Rotwood_quests_carry_a_character_from_level_10_to_20`
-keeps it at four fifths or more and every level from 10 to 20 with a quest of its own. Rewards are uncommon and rare gear
-for levels 10-20 (items 1310-1366), healing and mana potions for 12 and up (4012, 4013), and Mirecross's quartermaster
+Experience: 10 to 20 takes 147 500. The quests give 136 900 of it (1800-2600 each at levels 10-12, 2600-7000 from
+13 on), and the creatures their kill and collect objectives need about 29 600 more. A player alone, leaving out the three
+group fights, gets from level 10 to 20 on the quests and their creatures alone: `ContentTests` keeps the zone at four
+fifths or more counted at each quest's level (`Rotwood_quests_carry_a_character_from_level_10_to_20`, every level from
+10 to 20 with a quest of its own) and plays it through for one player, kills worth what they are worth at the level reached
+by then (`A_player_alone_reaches_level_20_on_Rotwood_quests`). That once ended halfway to 19: quests 91-97 fill levels
+11-12 round Reedwatch and 17-19 round Fenhold and Blackwater, and Reedwatch's first quests (32-35) were raised. What you
+meet on the way, chests and rest come on top. Rewards are uncommon and rare gear for levels 10-20 (items 1305 and
+1310-1369), healing and mana potions for 12 and up (4012, 4013), and Mirecross's quartermaster
 sells them.
 
 The group fights (Gutrot, Mother Rotmaw, the Blackwater Heart) are optional: no quest that leads on waits on one
