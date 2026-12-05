@@ -64,6 +64,8 @@ namespace Madlands.Client
 
         public bool DialogOpen => _dialog.IsOpen;
         public bool LogOpen => _log.IsOpen;
+        /// <summary>The quest log window, which the interface editor moves and resizes.</summary>
+        public VisualElement LogElement => _log.Root;
         /// <summary>The NPC the dialog belongs to (Empty when closed).</summary>
         public EntityGuid Npc => _dialog.IsOpen ? _npc : EntityGuid.Empty;
 

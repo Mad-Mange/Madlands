@@ -245,8 +245,10 @@ namespace Madlands.Client
             _layoutEditor.Register("petbar", "layout.petBar", _petBar.BarElement);
             _layoutEditor.Register("actionbar", "layout.actionBar", r.Q("bottom-bar"));
             _layoutEditor.Register("micro", "layout.microMenu", _hud.Q(className: "micro-menu"));
-            // The bags window too (shown while editing): the one window that stays open for long, among the frames.
+            // The windows that stay open for long too (shown while editing).
             _layoutEditor.Register("bags", "layout.bags", _inventory.BagsElement);
+            _layoutEditor.Register("spellbook", "layout.spellbook", _spellbook.Element);
+            _layoutEditor.Register("questlog", "layout.questLog", _quests.LogElement);
         }
 
         private VisualElement Layer(string name)

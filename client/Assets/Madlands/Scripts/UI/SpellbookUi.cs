@@ -39,6 +39,8 @@ namespace Madlands.Client
         }
 
         public bool IsOpen => _window.IsOpen;
+        /// <summary>The window, which the interface editor moves and resizes.</summary>
+        public VisualElement Element => _window.Root;
 
         public void Toggle()
         {
