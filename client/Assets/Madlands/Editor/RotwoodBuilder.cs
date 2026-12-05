@@ -90,6 +90,16 @@ namespace Madlands.Client.Editor
             new[] { Fenhold + new Vector2(-12f, -20f), new Vector2(170f, -110f), new Vector2(150f, -175f), new Vector2(118f, -210f), AbbeyGate },
         };
 
+        /// <summary>
+        /// Where the causeway crosses the creek, and the causeway's heading there: the troll bridge spans the creek here.
+        /// The creek meanders, so it crosses some meters past <see cref="TrollBridge"/> (the causeway's bend); a bridge on
+        /// the bend itself once stood on dry causeway, the creek dammed to both sides of it.
+        /// </summary>
+        private static readonly (Vector2 at, float yaw) BridgeCrossing = FindBridgeCrossing();
+
+        /// <summary>Half the bridge's length (the model is 10 m long, placed at scale 1.1).</summary>
+        private const float BridgeHalfLength = 5.5f;
+
         /// <summary>Level islands: the hubs, the gates and the coven's doorstep.</summary>
         private static readonly (Vector2 center, float radius, float height)[] Pads =
         {
@@ -176,6 +186,24 @@ namespace Madlands.Client.Editor
             return z < -150f || z > 330f ? 999f : Mathf.Abs(x - cx);
         }
 
+        /// <summary>The point of the causeway's two legs either side of <see cref="TrollBridge"/> nearest the creek's middle.</summary>
+        private static (Vector2, float) FindBridgeCrossing()
+        {
+            var legs = new[] { (new Vector2(35f, 35f), TrollBridge), (TrollBridge, new Vector2(95f, 100f)) };
+            var best = (TrollBridge, 0f);
+            float nearest = float.MaxValue;
+            foreach (var (from, to) in legs)
+                for (int i = 0; i <= 1000; i++)
+                {
+                    var p = Vector2.Lerp(from, to, i / 1000f);
+                    float d = CreekDistance(p.x, p.y);
+                    if (d >= nearest) continue;
+                    nearest = d;
+                    best = (p, Face(from, to));
+                }
+            return best;
+        }
+
         /// <summary>Ridged noise, 0..1: 1 along sharp crests, falling away into the valleys between them.</summary>
         private static float Ridge(float x, float z, float frequency, float seed)
         {
@@ -241,7 +269,15 @@ namespace Madlands.Client.Editor
             float road = RoadDistance(p);
             float causeway = WaterLevel + 1.35f + N(x, z, 0.05f, 0.12f, 13f);
             if (road < 10f) h = Mathf.Lerp(Mathf.Max(h, causeway), h, Smooth((road - 3.5f) / 6.5f));
-            // Islands for the hubs and the gates; the bridge crosses the creek, so the road may dip under it there.
+            // Under the troll bridge the creek cuts through the causeway between steep banks, which the bridge's ends rest
+            // on; shallower than the rest of the creek, so the bridge's posts reach its bed.
+            float bridge = Vector2.Distance(p, BridgeCrossing.at);
+            if (bridge < 14f)
+            {
+                float cut = Mathf.Lerp(WaterLevel - 0.5f, h, Smooth((creek - 2.5f) / 2.5f));
+                h = Mathf.Lerp(Mathf.Min(h, cut), h, Smooth((bridge - 9f) / 5f));
+            }
+            // Islands for the hubs and the gates.
             foreach (var (center, radius, height) in Pads)
             {
                 float f = Vector2.Distance(p, center) / radius;
@@ -591,9 +627,12 @@ namespace Madlands.Client.Editor
         private static void CreateLandmarks()
         {
             var parent = ZoneKit.Group("Landmarks");
-            // The bridge over the creek, along the causeway; old bones under it.
-            float bridgeYaw = Face(new Vector2(35f, 35f), new Vector2(95f, 100f));
-            Place("Bridge", parent, TrollBridge, bridgeYaw, 1.1f, Collide.None, sink: -0.6f);
+            // The bridge over the creek, along the causeway, its ends level with the banks (the model's deck ends 0.65 m
+            // above its root, scale 1.1) and walked over; old bones under it.
+            var (crossing, bridgeYaw) = BridgeCrossing;
+            var along = new Vector2(Mathf.Sin(bridgeYaw * Mathf.Deg2Rad), Mathf.Cos(bridgeYaw * Mathf.Deg2Rad)) * BridgeHalfLength;
+            float banks = Mathf.Max(_kit.GroundAt(crossing.x + along.x, crossing.y + along.y), _kit.GroundAt(crossing.x - along.x, crossing.y - along.y));
+            _kit.Place("Bridge", parent, crossing.x, crossing.y, bridgeYaw, 1.1f, Collide.Mesh, sink: 0f, y: banks - 0.65f * 1.1f + 0.03f);
             Place("BeastSkull", parent, TrollBridge.x - 9f, TrollBridge.y + 5f, 60f, 0.7f, Collide.None);
             Place("Log", parent, TrollBridge.x + 8f, TrollBridge.y - 7f, 20f);
 
