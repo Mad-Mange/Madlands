@@ -110,6 +110,8 @@ namespace Madlands.Client
         /// <summary>Set while a vendor window is open: right-click sells.</summary>
         public EntityGuid Vendor { get; set; }
         public bool BagsOpen => _bags.IsOpen;
+        /// <summary>The bags window, which the interface editor moves and resizes.</summary>
+        public VisualElement BagsElement => _bags.Root;
         public bool CharacterOpen => _character.IsOpen;
         public bool IsHolding => _held != null;
 
