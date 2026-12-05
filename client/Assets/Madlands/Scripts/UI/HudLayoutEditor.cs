@@ -10,7 +10,9 @@ namespace Madlands.Client
     /// <summary>
     /// Movable HUD frames and the interface editor (Esc menu, Edit interface). While editing, every registered frame is
     /// covered by a handle: drag it anywhere (it snaps to a small grid and onto the screen's middle line; Shift places it
-    /// freely), scroll over it to make it smaller or larger, and the panel resets one frame or all of them. Frames that
+    /// freely), drag the grip in its corner or scroll over it to make it smaller or larger (50-150%: the frame grows from
+    /// the side it is anchored to, so the grip sits in the corner away from it), and the panel resets one frame or all of
+    /// them. Frames that
     /// are hidden right now (the target, the companion, the cast bar) show while editing, over a grid with the middle
     /// lines. The arrangement (<see cref="HudLayout"/>) is saved on this machine; frames without a placement stay where
     /// the style sheet puts them. A new HUD frame only needs a <see cref="Register"/> call with a stable id.
@@ -20,6 +22,7 @@ namespace Madlands.Client
         private const float Grid = 4f, CenterPull = 12f, ScaleStep = 0.05f;
         private const float MinHandleWidth = 90f, MinHandleHeight = 28f;
         private const float GridLines = 40f;
+        private const float GripSize = 16f;
 
         private sealed class Frame
         {
@@ -28,14 +31,19 @@ namespace Madlands.Client
             public VisualElement Element;
             public VisualElement Handle;
             public Label Label;
+            /// <summary>The corner the frame is resized by.</summary>
+            public VisualElement Grip;
         }
 
         private readonly VisualElement _hud, _layer, _panel, _selectedRow;
         private readonly Label _selectedName, _selectedScale, _selectHint;
         private readonly List<Frame> _frames = new List<Frame>();
         private readonly HudLayout _layout;
-        private Frame _selected, _dragging;
+        private Frame _selected, _dragging, _resizing;
         private Vector2 _grab;
+        /// <summary>While resizing: the point that stays put (the frame's anchor), and the scale and the pointer's distance from it at the start.</summary>
+        private Vector2 _pivot;
+        private float _startScale, _startDistance;
         private bool _panelMoved;
         private readonly bool _forRunOnly;
 
@@ -121,9 +129,13 @@ namespace Madlands.Client
             frame.Label = new Label(Loc.T(nameKey)) { pickingMode = PickingMode.Ignore };
             frame.Label.AddToClassList("layout-handle-label");
             frame.Handle.Add(frame.Label);
+            frame.Grip = new VisualElement { pickingMode = PickingMode.Position };
+            frame.Grip.AddToClassList("layout-grip");
+            frame.Handle.Add(frame.Grip);
             // Under the panel: the panel stays clickable over a frame.
             _layer.Insert(1, frame.Handle);
             RegisterDrag(frame);
+            RegisterResize(frame);
             _frames.Add(frame);
             Apply(frame);
         }
@@ -143,6 +155,7 @@ namespace Madlands.Client
             if (!IsEditing) return;
             IsEditing = false;
             _dragging = null;
+            _resizing = null;
             _hud.RemoveFromClassList("hud-editing");
             _layer.AddToClassList("hidden");
             Save();
@@ -176,6 +189,10 @@ namespace Madlands.Client
                 f.Handle.style.top = rect.center.y - h * 0.5f;
                 f.Handle.style.width = w;
                 f.Handle.style.height = h;
+                // The grip in the corner away from the anchor (right and bottom for a centered axis).
+                var p = PlacementOf(f, rect);
+                f.Grip.style.left = p.AnchorX == HudAnchor.End ? -GripSize * 0.5f : w - GripSize * 0.5f;
+                f.Grip.style.top = p.AnchorY == HudAnchor.End ? -GripSize * 0.5f : h - GripSize * 0.5f;
             }
         }
 
@@ -230,18 +247,73 @@ namespace Madlands.Client
             Place(f, HudLayout.Clamp(p, size.x, size.y, screen.x, screen.y));
         }
 
+        /// <summary>
+        /// The grip scales the frame by how far the pointer is from the frame's anchor, compared with where the drag began:
+        /// the grip's corner follows the pointer, in the same 5% steps as the wheel.
+        /// </summary>
+        private void RegisterResize(Frame f)
+        {
+            var grip = f.Grip;
+            grip.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (e.button != 0) return;
+                Select(f);
+                var rect = Drawn(f);
+                var p = PlacementOf(f, rect);
+                _pivot = new Vector2(rect.x + rect.width * Origin(p.AnchorX) / 100f, rect.y + rect.height * Origin(p.AnchorY) / 100f);
+                _startScale = ScaleOf(f);
+                _startDistance = Mathf.Max(8f, Vector2.Distance(Local(e.position), _pivot));
+                _resizing = f;
+                grip.CapturePointer(e.pointerId);
+                // Not the handle's move.
+                e.StopPropagation();
+            });
+            grip.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (_resizing != f || !grip.HasPointerCapture(e.pointerId)) return;
+                SetScale(f, _startScale * Vector2.Distance(Local(e.position), _pivot) / _startDistance);
+            });
+            grip.RegisterCallback<PointerUpEvent>(e =>
+            {
+                if (_resizing != f) return;
+                _resizing = null;
+                grip.ReleasePointer(e.pointerId);
+                Save();
+                e.StopPropagation();
+            });
+            grip.RegisterCallback<PointerCaptureOutEvent>(_ =>
+            {
+                if (_resizing == f) _resizing = null;
+            });
+        }
+
         private void ScaleSelected(float step)
         {
-            var f = _selected;
-            if (f == null) return;
+            if (_selected == null) return;
+            SetScale(_selected, ScaleOf(_selected) + step);
+            Save();
+        }
+
+        /// <summary>Scales a frame (in 5% steps, 50-150%) around its anchor, kept on the screen.</summary>
+        private void SetScale(Frame f, float scale)
+        {
+            float old = ScaleOf(f);
+            scale = HudLayout.ClampScale(Mathf.Round(scale * 20f) / 20f);
+            if (Mathf.Approximately(scale, old)) return;
             var rect = Drawn(f);
             var screen = ScreenSize();
-            float old = ScaleOf(f);
-            if (!_layout.TryGet(f.Id, out var p)) p = HudLayout.Place(rect.x, rect.y, rect.width, rect.height, screen.x, screen.y, old);
-            p.Scale = HudLayout.ClampScale(Mathf.Round((old + step) * 20f) / 20f);
-            float grow = old > 0f ? p.Scale / old : 1f;
+            var p = PlacementOf(f, rect);
+            p.Scale = scale;
+            float grow = old > 0f ? scale / old : 1f;
             Place(f, HudLayout.Clamp(p, rect.width * grow, rect.height * grow, screen.x, screen.y));
-            Save();
+        }
+
+        /// <summary>The frame's placement: the saved one, or where the style sheet put it (anchored to the nearest sides).</summary>
+        private HudPlacement PlacementOf(Frame f, Rect rect)
+        {
+            if (_layout.TryGet(f.Id, out var p)) return p;
+            var screen = ScreenSize();
+            return HudLayout.Place(rect.x, rect.y, rect.width, rect.height, screen.x, screen.y, 1f);
         }
 
         private void ResetFrame(Frame f)

@@ -276,7 +276,7 @@
   "layout.cast": "Cast bar",
   "layout.chat": "Chat",
   "layout.done": "Done",
-  "layout.hint": "Drag a frame to move it and scroll over it to resize it. Hold Shift to place it freely.",
+  "layout.hint": "Drag a frame to move it, and drag its corner (or scroll over it) to make it smaller or larger. Hold Shift to place it freely.",
   "layout.microMenu": "Menu buttons",
   "layout.minimap": "Minimap",
   "layout.pet": "Companion",

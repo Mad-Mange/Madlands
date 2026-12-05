@@ -177,10 +177,10 @@ its LFS rule, or the snapshot and the commit get a mangled text copy.
 
 ## Movable HUD frames (interface editor)
 
-Esc menu > Edit interface (`-open layout` for screenshots) lets the player drag every HUD frame anywhere and scroll to
-resize it (50-150%). `UI/HudLayoutEditor.cs` draws the handles and applies the placements as inline styles; the model
-(`ClientCore/HudLayout.cs`: per frame id an anchor per axis, the distance to it and a scale; tests in `ClientCoreTests`)
-is saved in `Preferences.HudLayout`, per machine. A new HUD frame needs a `Register` call in
+Esc menu > Edit interface (`-open layout` for screenshots) lets the player drag every HUD frame anywhere and resize it
+(50-150%) by the grip in its corner or the wheel. `UI/HudLayoutEditor.cs` draws the handles and applies the placements
+as inline styles; the model (`ClientCore/HudLayout.cs`: per frame id an anchor per axis, the distance to it and a scale;
+tests in `ClientCoreTests`) is saved in `Preferences.HudLayout`, per machine. A new HUD frame needs a `Register` call in
 `HudController.BuildLayoutEditor` with a stable id (the saved key: never rename one), and must be hidden with the `hidden`
 class, not an inline `display`, so the editor can show it while editing. `-hudlayout "<text>"` applies an arrangement
 for one run without saving it (`petbar=c,0,e,200,0.7;chat=e,20,c,0,0.8`: anchor s/c/e and distance for x, then y, then

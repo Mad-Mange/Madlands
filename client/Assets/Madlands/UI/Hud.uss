@@ -1041,6 +1041,22 @@
     border-color: rgb(255, 205, 90);
 }
 
+/* The corner a frame is resized by (the one away from its anchor, which stays put). */
+.layout-grip {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background-color: rgb(92, 238, 210);
+    border-width: 2px;
+    border-color: rgb(10, 14, 18);
+    border-radius: 3px;
+}
+
+.layout-grip:hover,
+.layout-handle.selected .layout-grip {
+    background-color: rgb(255, 205, 90);
+}
+
 .layout-handle-label {
     padding: 1px 6px;
     font-size: 13px;
