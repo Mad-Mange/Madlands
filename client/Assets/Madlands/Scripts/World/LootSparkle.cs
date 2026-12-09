@@ -5,18 +5,39 @@ namespace Madlands.Client
     /// <summary>
     /// Marks a corpse the local player can loot: a golden halo on the ground that slowly turns and
     /// breathes, little stars rising from the body, a warm pulsing light and a cut gem turning above it
-    /// (the effect models, Effects.cs).
+    /// (the effect models, Effects.cs). The gem can be clicked like the body, and it all shines brighter
+    /// while the pointer rests on the corpse.
     /// </summary>
     public sealed class LootSparkle : MonoBehaviour
     {
         private static readonly Color Gold = new Color(1f, 0.82f, 0.3f);
+        private static readonly Color PaleGold = new Color(1f, 0.95f, 0.75f);
         private static Mesh _ring;
 
         private Transform _halo;
+        private MeshRenderer _haloRenderer;
+        private bool _hovered;
         private Transform _gem;
         private Light _light;
         private float _gemHeight;
+        private float _gemScale;
         private float _phase;
+        private float _glow;
+
+        /// <summary>The pointer is on the corpse (TargetingController): a click here loots it. The ring turns pale and grows.</summary>
+        public bool Hovered
+        {
+            get => _hovered;
+            set
+            {
+                if (value == _hovered) return;
+                _hovered = value;
+                _haloRenderer.sharedMaterial = EntityVisuals.GlowMaterial(value ? PaleGold : Gold);
+            }
+        }
+
+        /// <summary>The ring's radius around a unit of this shape; the corpse's click box covers it too (UnitView).</summary>
+        public static float HaloRadius(DisplayShape shape) => Mathf.Max(0.55f, shape.Radius * 1.1f + 0.2f);
 
         /// <summary>Adds the effect to a unit of the given shape; destroy the returned object to remove it.</summary>
         public static LootSparkle Create(Transform unit, DisplayShape shape)
@@ -31,16 +52,16 @@ namespace Madlands.Client
         private void Build(DisplayShape shape)
         {
             _phase = Random.value * 10f;
-            float radius = Mathf.Max(0.55f, shape.Radius * 1.1f + 0.2f);
+            float radius = HaloRadius(shape);
 
             _halo = new GameObject("Halo").transform;
             _halo.SetParent(transform, false);
             _halo.localPosition = Vector3.up * 0.04f;
             var filter = _halo.gameObject.AddComponent<MeshFilter>();
             filter.sharedMesh = RingMesh();
-            var renderer = _halo.gameObject.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = EntityVisuals.GlowMaterial(Gold);
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _haloRenderer = _halo.gameObject.AddComponent<MeshRenderer>();
+            _haloRenderer.sharedMaterial = EntityVisuals.GlowMaterial(Gold);
+            _haloRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             _halo.localScale = Vector3.one * radius;
 
             Sparks(radius * 0.7f);
@@ -55,6 +76,13 @@ namespace Madlands.Client
             // The gem floats a little above where the body lies.
             _gemHeight = Mathf.Max(0.9f, shape.Height * 0.45f + 0.35f);
             _gem = Effects.Spawn("FxGem", transform, Vector3.up * _gemHeight, 0.24f, Gold);
+            _gemScale = _gem.localScale.x;
+
+            // Clicking the gem loots too: a trigger, like the unit's own click shapes.
+            var pick = gameObject.AddComponent<SphereCollider>();
+            pick.isTrigger = true;
+            pick.center = Vector3.up * _gemHeight;
+            pick.radius = 0.4f;
         }
 
         /// <summary>Small golden stars rising from the corpse and shrinking away.</summary>
@@ -110,10 +138,12 @@ namespace Madlands.Client
         private void Update()
         {
             float t = Time.time + _phase;
-            float breathe = 1f + Mathf.Sin(t * 2.2f) * 0.07f;
+            _glow = Mathf.MoveTowards(_glow, _hovered ? 1f : 0f, Time.deltaTime * 8f);
+            float breathe = (1f + Mathf.Sin(t * 2.2f) * 0.07f) * (1f + _glow * 0.2f);
             _halo.localRotation = Quaternion.Euler(0f, t * 25f, 0f);
             _halo.localScale = new Vector3(breathe, 1f, breathe) * _halo.localScale.y;
-            _light.intensity = 1.1f + Mathf.Sin(t * 2.2f) * 0.35f;
+            _light.intensity = (1.1f + Mathf.Sin(t * 2.2f) * 0.35f) * (1f + _glow * 1.2f);
+            _gem.localScale = Vector3.one * _gemScale * (1f + _glow * 0.4f);
             _gem.localPosition = Vector3.up * (_gemHeight + Mathf.Sin(t * 1.6f) * 0.06f);
             _gem.Rotate(0f, 90f * Time.deltaTime, 0f, Space.World);
         }

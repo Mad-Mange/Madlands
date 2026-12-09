@@ -28,6 +28,8 @@ namespace Madlands.Client
         private const float StaffSlide = 0.4f;
         /// <summary>A held weapon out of attacks points forward and this far out to its hand's side (degrees), clear of the legs.</summary>
         private const float WeaponOut = 22f;
+        /// <summary>How often a corpse's click box follows its body while the death plays out (seconds).</summary>
+        private const float CorpseFitSeconds = 0.2f;
 
         private float _bareHand;
         private float _weaponForward;
@@ -40,7 +42,12 @@ namespace Madlands.Client
         private float _dangerRadius;
         private Transform _mainHand;
         private Transform _offHand;
-        private Transform _sparkle;
+        private LootSparkle _sparkle;
+        private CapsuleCollider _pick;
+        private BoxCollider _corpsePick;
+        private Transform[] _bones;
+        private Renderer[] _meshes;
+        private float _nextCorpseFit;
         private uint _mainDisplay;
         private uint _offDisplay;
         private float _hitAt = -10f;
@@ -77,6 +84,9 @@ namespace Madlands.Client
         public uint DisplayId { get; private set; }
         public DisplayShape Shape { get; private set; }
         public bool IsLocal { get; private set; }
+        public bool Dead => _dead;
+        /// <summary>The click box around a corpse's fallen body (FitCorpseBox); null while the unit lives.</summary>
+        public BoxCollider CorpseBox => _dead && _corpsePick != null && _corpsePick.enabled ? _corpsePick : null;
         public Vector3 HeadPosition => transform.position + Vector3.up * (Shape.Height + 0.35f + _lift);
         public Vector3 ChestPosition => transform.position + Vector3.up * (Shape.Height * (_dead ? 0.2f : 0.6f) + _lift);
         public bool Mounted => _mount != null;
@@ -99,12 +109,13 @@ namespace Madlands.Client
                 view._animator = new UnitAnimator(view._model.Animator, view._model.Clips, view._model.Humanoid, view._model.WalkSpeed, view._model.RunSpeed);
 
             // Click target for selection, a bit larger than the body so units are easy to hit.
-            // A trigger: never blocks movement or the camera.
+            // A trigger: never blocks movement or the camera. A corpse is clicked by its fallen body instead.
             var collider = go.AddComponent<CapsuleCollider>();
             collider.isTrigger = true;
             collider.radius = Mathf.Max(0.55f, view.Shape.Radius * 1.15f + 0.1f);
             collider.height = Mathf.Max(view.Shape.Height + 0.35f, 1.3f, collider.radius * 2f);
             collider.center = Vector3.up * (collider.height * 0.5f - 0.1f);
+            view._pick = collider;
             return view;
         }
 
@@ -193,6 +204,13 @@ namespace Madlands.Client
             bool first = !_deadKnown;
             _deadKnown = true;
             _dead = dead;
+            _pick.enabled = !dead;
+            if (dead)
+            {
+                _bones = null;
+                _nextCorpseFit = 0f;
+            }
+            else if (_corpsePick != null) _corpsePick.enabled = false;
             if (_animator == null) return;
             if (dead) _animator.PlayDeath(instantly: first);
             else _animator.StopDeath();
@@ -390,7 +408,72 @@ namespace Madlands.Client
                 _sparkle = null;
                 return;
             }
-            _sparkle = LootSparkle.Create(transform, Shape).transform;
+            _sparkle = LootSparkle.Create(transform, Shape);
+        }
+
+        /// <summary>The pointer rests on this lootable corpse: its sparkle brightens (TargetingController).</summary>
+        public void SetLootHover(bool hovered)
+        {
+            if (_sparkle != null) _sparkle.Hovered = hovered;
+        }
+
+        /// <summary>
+        /// A corpse is clicked where it lies: a box around its fallen body (the bones of its skinned meshes, the bounds of
+        /// its other meshes) and the ring where it stood, refitted while the death plays out. The standing capsule only
+        /// covered the ring and the air above it, and missed a body that fell beside it.
+        /// </summary>
+        private void FitCorpseBox()
+        {
+            if (Time.time < _nextCorpseFit) return;
+            _nextCorpseFit = Time.time + CorpseFitSeconds;
+            if (_corpsePick == null)
+            {
+                var go = new GameObject("CorpsePick");
+                go.transform.SetParent(transform, false);
+                _corpsePick = go.AddComponent<BoxCollider>();
+                _corpsePick.isTrigger = true;
+            }
+            if (_bones == null) CollectBody();
+
+            float ring = LootSparkle.HaloRadius(Shape);
+            var box = new Bounds(new Vector3(0f, 0.2f, 0f), new Vector3(ring * 2f, 0.6f, ring * 2f));
+            foreach (var bone in _bones)
+                if (bone != null) box.Encapsulate(transform.InverseTransformPoint(bone.position));
+            foreach (var mesh in _meshes)
+            {
+                if (mesh == null || !mesh.enabled || !mesh.gameObject.activeInHierarchy) continue;
+                var b = mesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                    box.Encapsulate(transform.InverseTransformPoint(corner));
+                }
+            }
+            // Bones are joints: the body reaches a little past them.
+            float margin = Mathf.Max(0.2f, Shape.Radius * 0.4f);
+            box.Expand(new Vector3(margin * 2f, margin, margin * 2f));
+            _corpsePick.center = box.center;
+            _corpsePick.size = box.size;
+            _corpsePick.enabled = true;
+        }
+
+        /// <summary>The bones of the skinned meshes (shared by the levels of detail) and the other meshes of the body.</summary>
+        private void CollectBody()
+        {
+            var bones = new System.Collections.Generic.HashSet<Transform>();
+            var meshes = new System.Collections.Generic.List<Renderer>();
+            foreach (var renderer in _visual.GetComponentsInChildren<Renderer>(true))
+            {
+                if (renderer is SkinnedMeshRenderer skin)
+                {
+                    foreach (var bone in skin.bones)
+                        if (bone != null) bones.Add(bone);
+                }
+                else if (renderer is MeshRenderer) meshes.Add(renderer);
+            }
+            _bones = new Transform[bones.Count];
+            bones.CopyTo(_bones);
+            _meshes = meshes.ToArray();
         }
 
         /// <summary>Shows (school given) or hides the glow of a cast in the school's color (CastGlow).</summary>
@@ -450,6 +533,7 @@ namespace Madlands.Client
 
         private void LateUpdate()
         {
+            if (_dead) FitCorpseBox();
 
             if (_moving && !_dead) Footsteps();
             UpdateConversationTurn(Time.deltaTime);

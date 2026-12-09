@@ -14,16 +14,19 @@ namespace Madlands.Client
     /// enemies in front of you. A click is a short press without dragging (dragging
     /// turns the camera). The camera locks the cursor at the screen center while a button is held,
     /// so the click is judged by how far the mouse moved and picked where the press started.
-    /// A ring under the target shows its reaction color.
+    /// A ring under the target shows its reaction color. A corpse is clicked by where its body lies, and
+    /// the sparkle of a lootable one brightens under the pointer.
     /// </summary>
     public sealed class TargetingController : MonoBehaviour
     {
-        private const float ClickMaxPixels = 6f;
+        /// <summary>How far (reference pixels at 1080p) the mouse may move during a click before it counts as turning the camera.</summary>
+        private const float ClickMaxPixels = 10f;
         private const float ClickMaxSeconds = 0.35f;
         private const float TabRange = 45f;
         private const float PickRange = 300f;
         /// <summary>How far (reference pixels at 1080p) a click may miss a unit's outline and still select it.</summary>
         private const float ClickSlackPixels = 28f;
+        private const float HoverSeconds = 0.1f;
 
         [SerializeField] private NetworkController network;
 
@@ -31,6 +34,8 @@ namespace Madlands.Client
         private float _pressTime;
         private float _movedPixels;
         private bool _pressing;
+        private UnitView _hovered;
+        private float _nextHoverAt;
         private Transform _ring;
         private Color _ringColor;
         private readonly List<EntityGuid> _tabOrder = new List<EntityGuid>();
@@ -48,11 +53,16 @@ namespace Madlands.Client
             if (!network.InWorld || InputGate.Blocked)
             {
                 _pressing = false;
+                Hover(null);
                 return;
             }
 
             var mouse = Mouse.current;
-            if (mouse != null) HandleMouse(mouse);
+            if (mouse != null)
+            {
+                HandleMouse(mouse);
+                UpdateHover(mouse);
+            }
             if (!InputGate.KeyboardBlocked && KeyBindings.WasPressed(GameAction.TargetNextEnemy)) CycleEnemies();
         }
 
@@ -76,7 +86,7 @@ namespace Madlands.Client
             if (mouse.leftButton.isPressed || mouse.rightButton.isPressed) return; // wait for both buttons
             _pressing = false;
 
-            bool click = _movedPixels <= ClickMaxPixels && Time.unscaledTime - _pressTime <= ClickMaxSeconds;
+            bool click = _movedPixels <= ClickMaxPixels * Mathf.Max(1f, Screen.height / 1080f) && Time.unscaledTime - _pressTime <= ClickMaxSeconds;
             if (!click || UiPointer.IsOverInteractive(_pressPosition)) return;
 
             // Right-click on something to gather (mushrooms: the server says whether a quest needs it) or a chest to open.
@@ -133,7 +143,8 @@ namespace Madlands.Client
 
         /// <summary>
         /// The unit under the cursor. Your own character never hides what is behind it; terrain and
-        /// buildings do. A click that just misses a unit still selects the one drawn closest to it.
+        /// buildings do. A corpse you cannot loot does not hide a living unit behind it either. A click
+        /// that just misses a unit still selects the one drawn closest to it.
         /// </summary>
         private UnitView PickUnit(Vector2 screenPosition)
         {
@@ -144,6 +155,7 @@ namespace Madlands.Client
             var hits = Physics.RaycastAll(ray, PickRange, ~0, QueryTriggerInteraction.Collide);
             System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             UnitView mine = null;
+            UnitView fallen = null;
             foreach (var hit in hits)
             {
                 var unit = hit.collider.GetComponentInParent<UnitView>();
@@ -152,10 +164,34 @@ namespace Madlands.Client
                     mine = unit ?? mine;
                     continue;
                 }
-                if (unit != null) return unit;
+                if (unit != null)
+                {
+                    if (!unit.Dead || Client.IsLootable(unit.Guid)) return unit;
+                    if (fallen == null) fallen = unit;
+                    continue;
+                }
                 if (!hit.collider.isTrigger) break; // terrain, a wall, a tree: nothing behind it counts
             }
-            return NearestOnScreen(cam, screenPosition, self) ?? mine;
+            return fallen ?? NearestOnScreen(cam, screenPosition, self) ?? mine;
+        }
+
+        /// <summary>Brightens the sparkle of the lootable corpse under the pointer, so a player sees the click will loot.</summary>
+        private void UpdateHover(Mouse mouse)
+        {
+            // While a button is held the camera turns and the cursor is locked at the screen center.
+            if (mouse.leftButton.isPressed || mouse.rightButton.isPressed || Time.unscaledTime < _nextHoverAt) return;
+            _nextHoverAt = Time.unscaledTime + HoverSeconds;
+            var position = mouse.position.ReadValue();
+            var unit = UiPointer.IsOverInteractive(position) ? null : PickUnit(position);
+            Hover(unit != null && unit.Dead && Client.IsLootable(unit.Guid) ? unit : null);
+        }
+
+        private void Hover(UnitView corpse)
+        {
+            if (corpse == _hovered) return;
+            if (_hovered != null) _hovered.SetLootHover(false);
+            _hovered = corpse;
+            if (corpse != null) corpse.SetLootHover(true);
         }
 
         /// <summary>The gatherable object under the cursor, unless something solid is in front of it.</summary>
@@ -179,22 +215,36 @@ namespace Madlands.Client
         private UnitView NearestOnScreen(Camera cam, Vector2 click, Transform self)
         {
             float slack = ClickSlackPixels * Screen.height / 1080f;
+            var ray = cam.ScreenPointToRay(click);
             UnitView best = null;
             float bestScore = float.MaxValue;
             foreach (var entity in Client.World.Entities)
             {
                 if (!network.WorldView.TryGetView(entity.Guid, out var view)) continue;
-                var feet = view.transform.position;
-                var head = feet + Vector3.up * view.Shape.Height;
-                var a = cam.WorldToScreenPoint(feet);
-                var b = cam.WorldToScreenPoint(head);
-                if (a.z <= 0f || b.z <= 0f || a.z > PickRange) continue;
-                // The unit's outline on screen: a stroke from feet to head, as wide as the unit.
-                float pixelsPerMeter = Vector2.Distance(a, b) / Mathf.Max(view.Shape.Height, 0.1f);
-                float reach = view.Shape.Radius * pixelsPerMeter + slack;
-                float miss = DistanceToSegment(click, a, b);
-                if (miss > reach) continue;
-                float score = miss / reach + a.z * 0.002f;
+                float miss, reach, depth;
+                if (view.CorpseBox is { } box)
+                {
+                    miss = CorpseMiss(cam, ray, box, out depth);
+                    if (depth <= 0f) continue;
+                    reach = slack;
+                }
+                else
+                {
+                    var feet = view.transform.position;
+                    var head = feet + Vector3.up * view.Shape.Height;
+                    var a = cam.WorldToScreenPoint(feet);
+                    var b = cam.WorldToScreenPoint(head);
+                    if (a.z <= 0f || b.z <= 0f) continue;
+                    // The unit's outline on screen: a stroke from feet to head, as wide as the unit.
+                    float pixelsPerMeter = Vector2.Distance(a, b) / Mathf.Max(view.Shape.Height, 0.1f);
+                    reach = view.Shape.Radius * pixelsPerMeter + slack;
+                    miss = DistanceToSegment(click, a, b);
+                    depth = a.z;
+                }
+                if (miss > reach || depth > PickRange) continue;
+                float score = miss / reach + depth * 0.002f;
+                // Living units and your loot come before corpses you can no longer loot.
+                if (view.Dead && !Client.IsLootable(view.Guid)) score += 1f;
                 if (score >= bestScore || Hidden(cam, view, self)) continue;
                 best = view;
                 bestScore = score;
@@ -202,11 +252,27 @@ namespace Madlands.Client
             return best;
         }
 
-        /// <summary>Something solid (not your own character) between the camera and the unit's chest.</summary>
+        /// <summary>
+        /// How many pixels the click's ray passes from a corpse's body box (0 through it), measured where the ray comes
+        /// nearest the box's center, and how far away the box is.
+        /// </summary>
+        private static float CorpseMiss(Camera cam, Ray ray, BoxCollider box, out float depth)
+        {
+            var t = box.transform;
+            var bounds = new Bounds(box.center, box.size);
+            depth = cam.WorldToScreenPoint(t.TransformPoint(bounds.center)).z;
+            var local = new Ray(t.InverseTransformPoint(ray.origin), t.InverseTransformDirection(ray.direction));
+            if (bounds.IntersectRay(local)) return 0f;
+            var nearest = local.GetPoint(Mathf.Max(0f, Vector3.Dot(bounds.center - local.origin, local.direction)));
+            float pixelsPerMeter = cam.pixelHeight / (2f * Mathf.Max(depth, 0.1f) * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad));
+            return Mathf.Sqrt(bounds.SqrDistance(nearest)) * pixelsPerMeter;
+        }
+
+        /// <summary>Something solid (not your own character) between the camera and the unit's chest (a corpse's body).</summary>
         private static bool Hidden(Camera cam, UnitView view, Transform self)
         {
             var from = cam.transform.position;
-            var to = view.ChestPosition;
+            var to = view.CorpseBox is { } box ? box.bounds.center + Vector3.up * box.bounds.extents.y * 0.5f : view.ChestPosition;
             var hits = Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore);
             foreach (var hit in hits)
                 if (self == null || !hit.collider.transform.IsChildOf(self)) return true;
