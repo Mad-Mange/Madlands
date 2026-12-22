@@ -717,8 +717,61 @@
     color: rgb(180, 180, 255);
 }
 
+/* Chat channels (docs/Social), colored as in WoW: a line's color says where it came from, and the input
+   shows the channel it writes to ("Yell:", "Tell Dave:") in the same color. */
+.chat-line.channel-say {
+    color: rgb(255, 255, 255);
+}
+
+.chat-line.channel-yell {
+    color: rgb(255, 72, 72);
+}
+
+.chat-line.channel-emote {
+    color: rgb(255, 140, 70);
+}
+
+.chat-line.channel-general {
+    color: rgb(255, 196, 196);
+}
+
+.chat-line.channel-whisper {
+    color: rgb(255, 128, 255);
+}
+
 .chat-input {
     margin-top: 4px;
+}
+
+.chat-input .unity-base-field__label {
+    min-width: 0;
+    margin: 1px 0 1px 3px;
+    padding: 0 4px 0 6px;
+    font-size: 15px;
+    -unity-text-align: middle-left;
+    -unity-font-style: bold;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: rgb(255, 255, 255);
+}
+
+.chat-input.channel-yell .unity-base-field__label,
+.chat-input.channel-yell .unity-base-text-field__input {
+    color: rgb(255, 72, 72);
+}
+
+.chat-input.channel-emote .unity-base-field__label,
+.chat-input.channel-emote .unity-base-text-field__input {
+    color: rgb(255, 140, 70);
+}
+
+.chat-input.channel-general .unity-base-field__label,
+.chat-input.channel-general .unity-base-text-field__input {
+    color: rgb(255, 196, 196);
+}
+
+.chat-input.channel-whisper .unity-base-field__label,
+.chat-input.channel-whisper .unity-base-text-field__input {
+    color: rgb(255, 128, 255);
 }
 
 .chat-input .unity-base-text-field__input {

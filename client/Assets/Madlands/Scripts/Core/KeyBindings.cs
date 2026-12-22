@@ -68,6 +68,8 @@ namespace Madlands.Client
         PetAbility2,
         PetAbility3,
         PetAbility4,
+        /// <summary>Opens the chat to whisper the last player who whispered (docs/Social); unbound by default (R is autorun).</summary>
+        ReplyWhisper,
     }
 
     /// <summary>
@@ -94,6 +96,7 @@ namespace Madlands.Client
             { GameAction.TargetNextEnemy, new[] { Key.Tab, Key.None } },
             { GameAction.OpenChat, new[] { Key.Enter, Key.NumpadEnter } },
             { GameAction.ChatCommand, new[] { Key.Slash, Key.None } },
+            { GameAction.ReplyWhisper, new[] { Key.None, Key.None } },
             { GameAction.ToggleBags, new[] { Key.B, Key.None } },
             { GameAction.ToggleCharacter, new[] { Key.C, Key.None } },
             { GameAction.ToggleQuestLog, new[] { Key.L, Key.None } },

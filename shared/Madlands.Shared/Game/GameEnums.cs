@@ -139,6 +139,24 @@ namespace Madlands.Shared.Game
         Say = 1,
         /// <summary>An error shown in the middle of the screen (red text), e.g. "Out of range".</summary>
         Error = 2,
+        /// <summary>Heard by everyone on the map within <see cref="GameConstants.YellRange"/>.</summary>
+        Yell = 3,
+        /// <summary>A whisper to one player, wherever they are. To the recipient, Sender is the whisperer.</summary>
+        Whisper = 4,
+        /// <summary>
+        /// The echo of a whisper the player sent ("To [Name]: ..."): Sender and SenderName are the recipient. Server to
+        /// client only.
+        /// </summary>
+        WhisperInform = 5,
+        /// <summary>"Name waves." Seen by everyone within <see cref="GameConstants.SayRange"/>.</summary>
+        Emote = 6,
+        /// <summary>The map's General channel ("/1"): everyone on the same map instance.</summary>
+        General = 7,
+        /// <summary>
+        /// Back to a whisperer: no player of that name is online. SenderName is the name asked for, Text is empty (the
+        /// client words it). Server to client only.
+        /// </summary>
+        PlayerNotFound = 8,
     }
 
     public enum StatType : byte

@@ -45,7 +45,7 @@ Three hundred years ago the moon **Ysolde** cracked and rained shards across the
 | 3 | **Core combat:** targeting, spells, auras, creature AI, XP and levels | ✅ Done |
 | 4 | **Items, loot, economy, quests** | ✅ Done |
 | 5 | Vertical slice: the first real zone, with real art. *"Is it fun?"* | 🚧 Playtests left |
-| 6–7 | Social (chat, groups, guilds) and dungeons | ⬜ |
+| 6–7 | Social (chat, groups, guilds) and dungeons | 🚧 Chat channels done |
 | 8–10 | Bigger world, talents, professions, PvP, launch | ⬜ |
 
 Details: [docs/roadmap.md](docs/roadmap.md)
@@ -436,6 +436,7 @@ The **core loop** is in: take a quest, go out and fight, loot, get better gear, 
 
 ## 📓 Dev log
 
+- <b>2026-12-22 – Chat channels.</b> Phase 6 begins with chat that works like WoW's: `/y` yells to everyone within 300 m, `/e` emotes ("Alice waves."), `/1` talks on the zone's General channel, and `/w Name` whispers to a player on any map, with `/r` to answer and a soft chime when one arrives. The input shows where a line goes ("Yell:", "Tell Dave:") and switches as soon as you type `/y ` or `/w Dave `; say, yell, General and whispers stick for the next line, and every channel has its color. `/help` lists the commands ([docs/Social](docs/Social/README.md)).
 - <b>2026-12-02 – Rotwood, a second look.</b> The marsh's woods grow in stands now, so they change as you go: the stilt-rooted marsh trees (some yellowing with the rot), tall bald cypresses with knees of root round them (some gone rust-red), willows trailing curtains of leaves at the water's edge, drowned snags with shelf fungus, fallen trees with their root plates torn up, and a few old giants; the moss hangs in thin strands instead of green icicles. The mountains round it rise into sharp crags with bands of cliff and a wood of pines on their foot, bog cotton and marigolds grow on the wet ground, and the sky is damp and grey-green. Rotwood got its own music too, "Rotwood Marsh" (duduk and cello, two takes), instead of Reedfen's theme.
 - <b>2026-12-02 – Rotwood, start to finish on your own.</b> The road on to Amberfall no longer waits on Mother Rotmaw, a boss for a group: Captain Varro sends you to Warden Ostra at the East Pass after the coven's mark, Warden Ysolde sends you there again once Blackwater is done ("The Road East"), and at 19 Ostra sends anyone up the road to the highlands, the pony waiting at the top. A test keeps every quest chain free of group fights, apart from the epilogues that follow them.
 - <b>2026-12-02 – Mounts and crafting.</b> Amberfall introduces both, as the biome pack planned. Ostler Bryn Halloway in Coppergate gives a pit pony for gathering the feed the boars scattered: its whistle summons it, riding is 60% faster, and a fight or a cast sets you back on your feet; the rider's hips sit on the saddle every frame, so they ride the gallop (<a href="docs/adr/0017-mounts.md">ADR 0017</a>). Dagna's forge is the first crafting station: dig copper from deposits in the mine and on the crags, smelt it into bars, and forge a band, gauntlets or a hammer; a recipe is a spell with materials, cast at the station (<a href="docs/adr/0018-crafting.md">ADR 0018</a>). Also: Crystal Prison now encases its prisoner in a crystal that shatters, the stone creatures glow copper, weapon tooltips name the weapon, and fights read better (dead foes lose their plates, the others step back). The highlands got music of their own (a highland theme, and Copperdeep's in the mine), and pointing at a yellow quest circle on the map or the minimap tells you what to kill or gather there.
@@ -656,7 +657,7 @@ Run the tests with `dotnet test Madlands.slnx` (PostgreSQL tests are skipped if 
 | 1–0, -, = | Action bar (hover a button for its tooltip). Shift-drag a button onto another slot to swap them, or off the bar to take it off. Drag potions, food and elixirs onto it from the bags. The second row above it gets its keys in Settings |
 | P | Spellbook: drag spells onto the action bar |
 | Right click a buff | Cancel it |
-| Enter | Chat. Lines starting with `.` are GM commands; `.help` lists them |
+| Enter | Chat: `/s` say, `/y` yell, `/e` emote, `/1` General, `/w <name>` whisper, `/r` reply (`/help` lists them). Lines starting with `.` are GM commands; `.help` lists them |
 | Esc | Close chat, windows, clear the target, or open the menu (Settings: key bindings, mouse, interface scale, graphics) |
 | F3 | Toggle the debug overlay (drag it where you like; use Copy position to copy the map and coordinates) |
 

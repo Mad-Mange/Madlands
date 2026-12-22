@@ -71,7 +71,7 @@ namespace Madlands.Client
             {
                 // Each line gets time to take effect (teleports, spawns) before the next one, and before fighting.
                 if (Time.time < _nextExecAt) return;
-                Client.SendChat(settings.Exec[_execIndex++].Trim());
+                Client.SendChatLine(settings.Exec[_execIndex++].Trim());
                 _nextExecAt = Time.time + 0.7f;
                 return;
             }

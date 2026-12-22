@@ -41,6 +41,8 @@ public class CombatProtocolTests
         Roundtrip(new StopAttack());
         Roundtrip(new ReleaseSpirit());
         Assert.Equal("hello there", Roundtrip(new ChatInput { Text = "hello there" }).Text);
+        var whisper = Roundtrip(new ChatInput { Channel = ChatChannel.Whisper, Target = "Dave", Text = "psst" });
+        Assert.Equal((ChatChannel.Whisper, "Dave", "psst"), (whisper.Channel, whisper.Target, whisper.Text));
         Assert.Equal(303u, Roundtrip(new CancelAura { SpellId = 303 }).SpellId);
     }
 
@@ -166,6 +168,8 @@ public class CombatProtocolTests
 
         var chat = Roundtrip(new ChatMessage { Channel = ChatChannel.Say, Sender = Player, SenderName = "Alice", Text = "For Calderra!" });
         Assert.Equal((ChatChannel.Say, Player, "Alice", "For Calderra!"), (chat.Channel, chat.Sender, chat.SenderName, chat.Text));
+        var notFound = Roundtrip(new ChatMessage { Channel = ChatChannel.PlayerNotFound, Sender = EntityGuid.Empty, SenderName = "Nobody", Text = "" });
+        Assert.Equal((ChatChannel.PlayerNotFound, "Nobody", ""), (notFound.Channel, notFound.SenderName, notFound.Text));
 
         var xp = Roundtrip(new ExperienceGained { Amount = 110, RestedBonus = 55, Victim = Wolf });
         Assert.Equal((110, 55, Wolf), (xp.Amount, xp.RestedBonus, xp.Victim));

@@ -60,16 +60,34 @@ namespace Madlands.Shared.Net
         public void Read(ref PacketReader r) { }
     }
 
-    /// <summary>A line typed into chat. Lines starting with '.' are GM commands.</summary>
+    /// <summary>
+    /// A line typed into chat, to a channel (Say, Yell, Emote, General or Whisper; the client parses the slash commands).
+    /// Said lines starting with '.' are GM commands.
+    /// </summary>
     public sealed class ChatInput : IMessage
     {
         public const int MaxTextBytes = 255;
 
+        public ChatChannel Channel = ChatChannel.Say;
+        /// <summary>The recipient's name for a whisper, else empty.</summary>
+        public string Target = "";
         public string Text;
 
         public Opcode Opcode => Opcode.ChatInput;
-        public void Write(PacketWriter w) => w.WriteString(Text);
-        public void Read(ref PacketReader r) => Text = r.ReadString(MaxTextBytes);
+
+        public void Write(PacketWriter w)
+        {
+            w.WriteByte((byte)Channel);
+            w.WriteString(Target ?? "");
+            w.WriteString(Text);
+        }
+
+        public void Read(ref PacketReader r)
+        {
+            Channel = (ChatChannel)r.ReadByte();
+            Target = r.ReadString(Hello.MaxNameBytes);
+            Text = r.ReadString(MaxTextBytes);
+        }
     }
 
     /// <summary>A dead player gives up their body and returns to life at the map's graveyard.</summary>

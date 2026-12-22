@@ -175,6 +175,15 @@ Zone atmosphere comes from its builder: `GroundMist` sheets on the water and war
 Terrain data lives in `Terrain/World_NNNN/` and goes through LFS (`.gitattributes`): a new binary asset path needs
 its LFS rule, or the snapshot and the commit get a mangled text copy.
 
+## Chat channels (docs/Social)
+
+Say (40 m), yell (300 m, same map), emote, the map instance's General channel (`/1`) and whispers to any map (`/w`,
+`/r`). The client parses the slash commands (`ClientCore/ChatCommands.cs`) and sends `ChatInput` with a channel and a
+whisper target; the server refuses channels a client may not write to and routes in `ChatHandler`. Said lines starting
+with `.` stay GM commands. `-exec` lines go through `GameClient.SendChatLine`, so `-exec "/w Bob hi"` works. Chat lines
+are labels without rich text: player text never renders tags. `-open chat` opens the input for screenshots (`-open reply`:
+a whisper to the last whisperer, so `-exec "/w <own name> hi"` first shows the whisper header).
+
 ## Movable HUD frames (interface editor)
 
 Esc menu > Edit interface (`-open layout` for screenshots) lets the player drag every HUD frame anywhere and resize it

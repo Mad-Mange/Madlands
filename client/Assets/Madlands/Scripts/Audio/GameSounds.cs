@@ -39,6 +39,10 @@ namespace Madlands.Client
             };
             client.QuestStateChanged += OnQuestStateChanged;
             client.QuestCompleted += _ => Sound.Play("jingle_quest_complete", 0.8f);
+            client.ChatReceived += message =>
+            {
+                if (message.Channel == ChatChannel.Whisper) Sound.Play("chat_whisper", 0.6f);
+            };
             client.UnitChanged += OnUnitChanged;
             GameWindow.Toggled += OnWindowToggled;
         }

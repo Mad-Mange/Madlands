@@ -1,15 +1,19 @@
 using System.Globalization;
 using System.Text;
+using LiteNetLib;
 using Madlands.Server.World;
 using Madlands.Shared;
 using Madlands.Shared.Game;
+using Madlands.Shared.Net;
 using Serilog;
 
 namespace Madlands.Server.Commands;
 
 /// <summary>
-/// Chat input: normal lines are said aloud (heard within 40 m); lines starting with '.' are GM
-/// commands, allowed for accounts with a GM level (or everyone with --gm-all in development).
+/// Chat input (docs/Social): said lines are heard within 40 m, yells within 300 m on the same map, emotes like
+/// said lines, the General channel by everyone on the map instance, and whispers by one player wherever they are.
+/// Said lines starting with '.' are GM commands, allowed for accounts with a GM level (or everyone with --gm-all
+/// in development).
 /// </summary>
 public sealed class ChatHandler
 {
@@ -20,6 +24,12 @@ public sealed class ChatHandler
     private readonly GameServer _server;
     private readonly GmCommandService? _gm;
     private readonly SortedDictionary<string, Command> _commands = new(StringComparer.OrdinalIgnoreCase);
+    private readonly PacketWriter _writer = new(1024);
+    private readonly ChatMessage _message = new();
+
+    /// <summary>The channels a client may write to; the rest (System, Error, the echoes) only come from the server.</summary>
+    public static bool IsInputChannel(ChatChannel channel) =>
+        channel is ChatChannel.Say or ChatChannel.Yell or ChatChannel.Emote or ChatChannel.General or ChatChannel.Whisper;
 
     public ChatHandler(GameServer server, GmCommandService? gm = null)
     {
@@ -52,14 +62,31 @@ public sealed class ChatHandler
     private void Add(string name, string usage, string help, Func<Player, string[], long, string?> run) =>
         _commands.Add(name, new Command(usage, help, run));
 
-    public void Handle(Player player, string? raw, long now)
+    public void Handle(Player player, ChatChannel channel, string? target, string? raw, long now)
     {
         var text = Sanitize(raw);
         if (text.Length == 0 || player.Map is not { } map) return;
-        if (!text.StartsWith('.'))
+        switch (channel)
         {
-            map.Say(player, text);
-            return;
+            case ChatChannel.Say when !text.StartsWith('.'):
+                map.Say(player, text);
+                return;
+            case ChatChannel.Say:
+                break; // a GM command, below
+            case ChatChannel.Yell:
+                map.Speak(player, ChatChannel.Yell, text, GameConstants.YellRange);
+                return;
+            case ChatChannel.Emote:
+                map.Speak(player, ChatChannel.Emote, text, GameConstants.SayRange);
+                return;
+            case ChatChannel.General:
+                map.Speak(player, ChatChannel.General, text);
+                return;
+            case ChatChannel.Whisper:
+                Whisper(player, Sanitize(target), text);
+                return;
+            default:
+                return; // GameServer refuses the other channels before they get here
         }
 
         if (!player.IsGm)
@@ -87,6 +114,31 @@ public sealed class ChatHandler
         if (reply is not null && player.Map is { } after) after.SendSystemMessage(player, reply);
         // Console commands change the same state the developer menu shows (.god, .speed, ...): keep it current.
         _gm?.SendStatus(player);
+    }
+
+    /// <summary>
+    /// A whisper reaches the recipient on any map; the whisperer gets the echo ("To [Name]: ...") with the name as the
+    /// recipient spells it, or word that no one of that name is online.
+    /// </summary>
+    private void Whisper(Player from, string name, string text)
+    {
+        if (name.Length == 0) return;
+        if (_server.FindPlayer(name) is not { } to)
+        {
+            Send(from, ChatChannel.PlayerNotFound, EntityGuid.Empty, name, "");
+            return;
+        }
+        Send(to, ChatChannel.Whisper, from.Guid, from.Name, text);
+        Send(from, ChatChannel.WhisperInform, to.Guid, to.Name, text);
+    }
+
+    private void Send(Player player, ChatChannel channel, EntityGuid sender, string senderName, string text)
+    {
+        _message.Channel = channel;
+        _message.Sender = sender;
+        _message.SenderName = senderName;
+        _message.Text = text;
+        player.Session.Send(_writer, _message, DeliveryMethod.ReliableOrdered);
     }
 
     /// <summary>Trims and drops control characters; the wire already limits the length.</summary>

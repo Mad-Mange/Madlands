@@ -253,7 +253,9 @@ Every phase ends in something playable and tested. Architectural decisions are i
 
 ## Phase 6 – Social
 
-- [ ] Chat channels: say, yell, whisper, party, guild and general channels
+- [x] Chat channels (2026-12-22, [docs/Social](Social/README.md)): say, yell, emote, whispers across maps with /r, and
+  the map's General channel; WoW's slash commands, a channel header in the input that switches as you type, sticky
+  channels, colors per channel and a whisper chime (protocol 25). Party and guild chat come with groups and guilds
 - [ ] Groups with shared XP and loot, plus party frames
 - [ ] Friends list and guilds
 - [ ] Player-to-player trade and mail, both transactional

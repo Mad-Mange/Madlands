@@ -29,6 +29,8 @@ namespace Madlands.Shared
         public const float EyeHeight = 1.5f;
         /// <summary>How far /say carries.</summary>
         public const float SayRange = 40f;
+        /// <summary>How far /yell carries (on the same map).</summary>
+        public const float YellRange = 300f;
         /// <summary>Half-angle of the "in front of" cone for facing checks (radians, 90 degrees = front half).</summary>
         public const float FacingHalfAngle = MathUtil.Pi / 2f;
 

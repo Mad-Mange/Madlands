@@ -357,3 +357,87 @@ public class DifficultyTests
     public void Quests_share_the_thresholds_but_turn_gray_when_their_experience_falls_off(int playerLevel, int questLevel, LevelDifficulty expected) =>
         Assert.Equal(expected, Difficulty.OfQuest(questLevel, playerLevel));
 }
+
+public class ChatCommandTests
+{
+    [Theory]
+    [InlineData("/s Hello", ChatChannel.Say, "", "Hello")]
+    [InlineData("/say Hello", ChatChannel.Say, "", "Hello")]
+    [InlineData("/y Help!", ChatChannel.Yell, "", "Help!")]
+    [InlineData("/SHOUT Help!", ChatChannel.Yell, "", "Help!")]
+    [InlineData("/e waves.", ChatChannel.Emote, "", "waves.")]
+    [InlineData("/me waves.", ChatChannel.Emote, "", "waves.")]
+    [InlineData("/1 LFG Gloomjaw", ChatChannel.General, "", "LFG Gloomjaw")]
+    [InlineData("/w Dave  Meet me at the inn. ", ChatChannel.Whisper, "Dave", "Meet me at the inn.")]
+    [InlineData("/tell dave hi", ChatChannel.Whisper, "dave", "hi")]
+    [InlineData(".tele 10 20", ChatChannel.Say, "", ".tele 10 20")]
+    [InlineData("  plain words  ", ChatChannel.Say, "", "plain words")]
+    public void Slash_commands_pick_the_channel(string typed, ChatChannel channel, string target, string text)
+    {
+        var line = ChatCommands.Parse(typed);
+        Assert.Equal(ChatLineKind.Send, line.Kind);
+        Assert.Equal((channel, target, text), (line.Channel, line.Target, line.Text));
+    }
+
+    [Fact]
+    public void A_line_without_a_command_goes_to_the_current_channel()
+    {
+        var yell = ChatCommands.Parse("Over here!", ChatChannel.Yell);
+        Assert.Equal((ChatChannel.Yell, "Over here!"), (yell.Channel, yell.Text));
+        var whisper = ChatCommands.Parse("still there?", ChatChannel.Whisper, "Dave");
+        Assert.Equal((ChatChannel.Whisper, "Dave"), (whisper.Channel, whisper.Target));
+        // A whisper with no one to whisper to, or a channel no one types on, falls back to say.
+        Assert.Equal(ChatChannel.Say, ChatCommands.Parse("hm", ChatChannel.Whisper, "").Channel);
+        Assert.Equal(ChatChannel.Say, ChatCommands.Parse("hm", ChatChannel.System).Channel);
+        // GM commands are said whatever the channel.
+        var command = ChatCommands.Parse(".level 5", ChatChannel.Whisper, "Dave");
+        Assert.Equal((ChatChannel.Say, "", ".level 5"), (command.Channel, command.Target, command.Text));
+    }
+
+    [Fact]
+    public void Reply_whispers_the_last_whisperer()
+    {
+        var reply = ChatCommands.Parse("/r On my way.", replyTarget: "Alice");
+        Assert.Equal((ChatLineKind.Send, ChatChannel.Whisper, "Alice", "On my way."), (reply.Kind, reply.Channel, reply.Target, reply.Text));
+        Assert.Equal(ChatLineKind.NoReplyTarget, ChatCommands.Parse("/r hello?").Kind);
+    }
+
+    [Fact]
+    public void Commands_without_a_message_only_switch_the_channel()
+    {
+        var yell = ChatCommands.Parse("/y");
+        Assert.Equal((ChatLineKind.Switch, ChatChannel.Yell), (yell.Kind, yell.Channel));
+        var whisper = ChatCommands.Parse("/w Dave");
+        Assert.Equal((ChatLineKind.Switch, ChatChannel.Whisper, "Dave"), (whisper.Kind, whisper.Channel, whisper.Target));
+        Assert.Equal(ChatLineKind.MissingTarget, ChatCommands.Parse("/w").Kind);
+        Assert.Equal(ChatLineKind.Help, ChatCommands.Parse("/help").Kind);
+        var unknown = ChatCommands.Parse("/dance now");
+        Assert.Equal((ChatLineKind.UnknownCommand, "dance"), (unknown.Kind, unknown.Command));
+        Assert.Equal(ChatLineKind.None, ChatCommands.Parse("   ").Kind);
+    }
+
+    [Theory]
+    [InlineData("/y ", true, ChatChannel.Yell, "", "")]
+    [InlineData("/1 ", true, ChatChannel.General, "", "")]
+    [InlineData("/w Dave ", true, ChatChannel.Whisper, "Dave", "")]
+    [InlineData("/r ", true, ChatChannel.Whisper, "Alice", "")]
+    [InlineData("/y pasted line", true, ChatChannel.Yell, "", "pasted line")]
+    [InlineData("/y", false, ChatChannel.Say, "", "")]
+    [InlineData("/w Dave", false, ChatChannel.Say, "", "")]
+    [InlineData("/w ", false, ChatChannel.Say, "", "")]
+    [InlineData("/dance ", false, ChatChannel.Say, "", "")]
+    [InlineData("hello ", false, ChatChannel.Say, "", "")]
+    public void Typing_a_complete_channel_command_switches_the_input(string typed, bool switches, ChatChannel channel, string target, string rest)
+    {
+        Assert.Equal(switches, ChatCommands.TryParseSwitch(typed, "Alice", out var c, out var t, out var r));
+        if (switches) Assert.Equal((channel, target, rest), (c, t, r));
+    }
+
+    [Fact]
+    public void Say_yell_general_and_whispers_stick_but_emotes_do_not()
+    {
+        Assert.True(ChatCommands.IsSticky(ChatChannel.Yell));
+        Assert.True(ChatCommands.IsSticky(ChatChannel.Whisper));
+        Assert.False(ChatCommands.IsSticky(ChatChannel.Emote));
+    }
+}

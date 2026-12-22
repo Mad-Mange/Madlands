@@ -460,18 +460,25 @@ public sealed class MapInstance
     }
 
     /// <summary>"Say": everyone within <see cref="GameConstants.SayRange"/> of the speaker.</summary>
-    public void Say(Player speaker, string text)
+    public void Say(Player speaker, string text) => Speak(speaker, ChatChannel.Say, text, GameConstants.SayRange);
+
+    /// <summary>
+    /// A line on a spoken channel (say, yell, emote, the map's General channel) to every player on this map instance
+    /// within <paramref name="range"/> of the speaker, the speaker included. Ranges beyond the area of interest
+    /// (a yell) reach players who do not see the speaker: the line carries the name.
+    /// </summary>
+    public void Speak(Player speaker, ChatChannel channel, string text, float range = float.PositiveInfinity)
     {
-        _chatMsg.Channel = ChatChannel.Say;
+        _chatMsg.Channel = channel;
         _chatMsg.Sender = speaker.Guid;
         _chatMsg.SenderName = speaker.Name;
         _chatMsg.Text = text;
         Packet.Encode(_writer, _chatMsg);
         var bytes = _writer.AsSpan();
-        speaker.Session.SendRaw(bytes, DeliveryMethod.ReliableOrdered);
-        foreach (var observer in speaker.Observers)
-            if (Vec3.Distance(observer.Position, speaker.Position) <= GameConstants.SayRange)
-                observer.Session.SendRaw(bytes, DeliveryMethod.ReliableOrdered);
+        float rangeSq = range * range;
+        foreach (var listener in _players)
+            if (listener == speaker || Vec3.DistanceSquared(listener.Position, speaker.Position) <= rangeSq)
+                listener.Session.SendRaw(bytes, DeliveryMethod.ReliableOrdered);
     }
 
     internal void SendAuraUpdate(Unit unit, Aura aura, bool removed, long nowMs)

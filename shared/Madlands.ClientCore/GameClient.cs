@@ -357,14 +357,35 @@ namespace Madlands.ClientCore
         public void StopAttack() => Send(new StopAttack(), DeliveryMethod.ReliableOrdered);
 
         /// <summary>Says a line, or runs a GM command if it starts with '.'.</summary>
-        public void SendChat(string text)
+        public void SendChat(string text) => SendChat(ChatChannel.Say, "", text);
+
+        /// <summary>A line to a channel (Say, Yell, Emote, General, or Whisper to <paramref name="target"/>).</summary>
+        public void SendChat(ChatChannel channel, string target, string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
             // The server drops oversized strings as malformed packets, so trim to the byte limit.
             while (System.Text.Encoding.UTF8.GetByteCount(text) > ChatInput.MaxTextBytes) text = text.Substring(0, text.Length - 1);
+            target = target ?? "";
+            while (System.Text.Encoding.UTF8.GetByteCount(target) > Hello.MaxNameBytes) target = target.Substring(0, target.Length - 1);
+            _chatInput.Channel = channel;
+            _chatInput.Target = target;
             _chatInput.Text = text;
             Send(_chatInput, DeliveryMethod.ReliableOrdered);
         }
+
+        /// <summary>
+        /// A typed line with its slash commands (<see cref="ChatCommands"/>: /y, /w Name, /r ...), said if it has none.
+        /// Returns what the line asked for; only <see cref="ChatLineKind.Send"/> sends anything.
+        /// </summary>
+        public ChatLine SendChatLine(string line)
+        {
+            var parsed = ChatCommands.Parse(line, ChatChannel.Say, null, LastWhisperFrom);
+            if (parsed.Kind == ChatLineKind.Send) SendChat(parsed.Channel, parsed.Target, parsed.Text);
+            return parsed;
+        }
+
+        /// <summary>The last player who whispered to this one (for /r), or null.</summary>
+        public string LastWhisperFrom { get; private set; }
 
         public void ReleaseSpirit() => Send(new ReleaseSpirit(), DeliveryMethod.ReliableOrdered);
 
@@ -980,6 +1001,7 @@ namespace Madlands.ClientCore
         private void HandleChat(ref PacketReader r)
         {
             _chat.Read(ref r);
+            if (_chat.Channel == ChatChannel.Whisper && !string.IsNullOrEmpty(_chat.SenderName)) LastWhisperFrom = _chat.SenderName;
             ChatReceived?.Invoke(_chat);
         }
 

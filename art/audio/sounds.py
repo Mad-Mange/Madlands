@@ -163,6 +163,12 @@ def death():
     return s.normalize(s.fade(s.reverb(x, 2.4, 0.35, 11)), 0.7)
 
 
+def whisper_chime():
+    """A soft falling pair of bells for an incoming whisper: heard over combat, never mistaken for a quest."""
+    x = arpeggio(["D6", "A5"], 0.075, 0.6, lambda f, d, sd: s.bell(f, d, sd, 0.45), 12)
+    return s.normalize(s.fade(s.reverb(x, 0.8, 0.2, 13)), 0.4)
+
+
 # ---------------------------------------------------------------- ambience (stereo loops)
 
 LOOP = 26.0
@@ -333,6 +339,7 @@ SOUNDS["jingle_quest_complete"] = ("Sfx", quest_complete)
 SOUNDS["jingle_quest_accept"] = ("Sfx", quest_accept)
 SOUNDS["jingle_objective"] = ("Sfx", objective_done)
 SOUNDS["jingle_death"] = ("Sfx", death)
+SOUNDS["chat_whisper"] = ("Sfx", whisper_chime)
 SOUNDS["chest_open_1"] = ("Sfx", lambda: chest_open(600))
 SOUNDS["chest_open_2"] = ("Sfx", lambda: chest_open(601, pitch=0.9))
 for amb in ("amb_village", "amb_wilds", "amb_marsh", "amb_forest", "amb_ruins"):

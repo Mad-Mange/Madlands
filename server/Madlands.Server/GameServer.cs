@@ -108,6 +108,15 @@ public sealed class GameServer : IDisposable
     public ServerOptions Options => _options;
     /// <summary>Players in the world, on all maps (loop thread only).</summary>
     public IEnumerable<Player> OnlinePlayers => _sessions.Values.Where(s => s.Player is not null).Select(s => s.Player!);
+
+    /// <summary>The player in the world with this name (case-insensitive, as names are unique per realm), or null.</summary>
+    public Player? FindPlayer(string name)
+    {
+        foreach (var session in _sessions.Values)
+            if (session.State == SessionState.InWorld && session.Player is { } player && player.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                return player;
+        return null;
+    }
     public TickStats Stats { get; } = new();
     public int Port => _net.LocalPort;
     public long NowMs => _clock.ElapsedMilliseconds;
@@ -355,14 +364,19 @@ public sealed class GameServer : IDisposable
                 case Opcode.ChatInput when session.State == SessionState.InWorld:
                 {
                     _chatInput.Read(ref reader);
+                    if (!ChatHandler.IsInputChannel(_chatInput.Channel))
+                    {
+                        AddViolation(session, "chat channel");
+                        break;
+                    }
                     // GM commands have their own, roomier budget (scripted test setups send many in a row).
-                    bool gmCommand = session.GmLevel > 0 && _chatInput.Text?.StartsWith('.') == true;
+                    bool gmCommand = session.GmLevel > 0 && _chatInput.Channel == ChatChannel.Say && _chatInput.Text?.StartsWith('.') == true;
                     if (!(gmCommand ? session.GmCommandLimiter : session.ChatLimiter).TryConsume(now))
                     {
                         AddViolation(session, "chat rate");
                         break;
                     }
-                    _chat.Handle(session.Player!, _chatInput.Text, now);
+                    _chat.Handle(session.Player!, _chatInput.Channel, _chatInput.Target, _chatInput.Text, now);
                     break;
                 }
 

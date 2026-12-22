@@ -169,7 +169,7 @@ namespace Madlands.Client
             var chatInput = r.Q<TextField>("chat-input");
             chatInput.pickingMode = PickingMode.Position;
             chatInput.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Position);
-            _chat = new ChatPanel(r.Q("chat-log"), chatInput, text => Client.SendChat(text));
+            _chat = new ChatPanel(r.Q("chat-log"), chatInput, (channel, target, text) => Client.SendChat(channel, target, text), () => Client.LastWhisperFrom);
             _overlay = new WorldOverlay(r.Q("nameplates"), r.Q("combat-text"));
             _overlay.Clicked += (guid, use) => targeting.Select(guid, use);
             BuildWindows();
@@ -298,6 +298,13 @@ namespace Madlands.Client
                 case "layout":
                     _layoutEditor.Begin();
                     break;
+                case "chat":
+                    _chat.Open();
+                    break;
+                case "reply":
+                    if (string.IsNullOrEmpty(Client.LastWhisperFrom)) _chat.Open();
+                    else _chat.OpenWhisper(Client.LastWhisperFrom);
+                    break;
             }
         }
 
@@ -318,8 +325,11 @@ namespace Madlands.Client
             c.UnitChanged += OnUnitChanged;
             network.EnteredWorld += () =>
             {
-                _map.SetMap(FindAnyObjectByType<MapInfo>());
+                var mapInfo = FindAnyObjectByType<MapInfo>();
+                _map.SetMap(mapInfo);
                 _regions.OnEnteredMap(Client);
+                // Every map has its own General channel (docs/Social): say which one the player is on now.
+                if (mapInfo != null && !string.IsNullOrEmpty(mapInfo.mapName)) _chat.AddLine(Loc.T("chat.joinedGeneral", mapInfo.mapName), "channel-general");
             };
             network.LeftWorld += (_, _) => _regions.Reset();
             c.DiscoveriesChanged += id => _regions.OnDiscovered(id);
@@ -446,7 +456,13 @@ namespace Madlands.Client
             }
             if (KeyBindings.WasPressed(GameAction.ChatCommand))
             {
-                _chat.Open(".");
+                _chat.Open("/");
+                return;
+            }
+            if (KeyBindings.WasPressed(GameAction.ReplyWhisper))
+            {
+                if (string.IsNullOrEmpty(Client.LastWhisperFrom)) _chat.AddLine(Loc.T("chat.noReplyTarget"), "system");
+                else _chat.OpenWhisper(Client.LastWhisperFrom);
                 return;
             }
             if (KeyBindings.WasPressed(GameAction.ToggleBags)) _inventory.ToggleBags();
@@ -1169,7 +1185,25 @@ namespace Madlands.Client
                     ShowError(message.Text);
                     break;
                 case ChatChannel.Say:
-                    _chat.AddLine(Loc.T("chat.says", message.SenderName, message.Text));
+                    _chat.AddLine(Loc.T("chat.says", message.SenderName, message.Text), "channel-say");
+                    break;
+                case ChatChannel.Yell:
+                    _chat.AddLine(Loc.T("chat.yells", message.SenderName, message.Text), "channel-yell");
+                    break;
+                case ChatChannel.Emote:
+                    _chat.AddLine(Loc.T("chat.emote", message.SenderName, message.Text), "channel-emote");
+                    break;
+                case ChatChannel.General:
+                    _chat.AddLine(Loc.T("chat.general", message.SenderName, message.Text), "channel-general");
+                    break;
+                case ChatChannel.Whisper:
+                    _chat.AddLine(Loc.T("chat.whispers", message.SenderName, message.Text), "channel-whisper");
+                    break;
+                case ChatChannel.WhisperInform:
+                    _chat.AddLine(Loc.T("chat.whisperTo", message.SenderName, message.Text), "channel-whisper");
+                    break;
+                case ChatChannel.PlayerNotFound:
+                    _chat.AddLine(Loc.T("chat.playerNotFound", message.SenderName), "system");
                     break;
                 default:
                     _chat.AddLine(message.Text, "system");
