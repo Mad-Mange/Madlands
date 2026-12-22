@@ -13,6 +13,7 @@ using Madlands.Server.Items;
 using Madlands.Server.Net;
 using Madlands.Server.Persistence;
 using Madlands.Server.Quests;
+using Madlands.Server.Social;
 using Madlands.Server.World;
 using Madlands.Shared;
 using Madlands.Shared.Game;
@@ -58,6 +59,7 @@ public sealed class GameServer : IDisposable
     private readonly SetTarget _setTarget = new();
     private readonly CastSpell _castSpell = new();
     private readonly ChatInput _chatInput = new();
+    private readonly GroupCommand _groupCommand = new();
     private readonly CancelAura _cancelAura = new();
     private readonly PetCommand _petCommand = new();
     private readonly MoveItem _moveItem = new();
@@ -90,6 +92,7 @@ public sealed class GameServer : IDisposable
         if (World.GetInstance(options.StartMapId, WorldManager.OpenWorldInstance) is null)
             throw new ArgumentException($"Start map {options.StartMapId} does not exist in content.");
         _gameData = BuildGameData(content);
+        Groups = new GroupSystem(this);
         _chat = new ChatHandler(this, _gm);
 
         _net = new NetManager(_listener)
@@ -105,6 +108,8 @@ public sealed class GameServer : IDisposable
     }
 
     public WorldManager World { get; }
+    /// <summary>Groups for the whole realm (docs/Social).</summary>
+    public GroupSystem Groups { get; }
     public ServerOptions Options => _options;
     /// <summary>Players in the world, on all maps (loop thread only).</summary>
     public IEnumerable<Player> OnlinePlayers => _sessions.Values.Where(s => s.Player is not null).Select(s => s.Player!);
@@ -117,6 +122,11 @@ public sealed class GameServer : IDisposable
                 return player;
         return null;
     }
+    /// <summary>The player in the world with this character guid, or null.</summary>
+    public Player? FindPlayer(EntityGuid guid) =>
+        guid.Type == EntityType.Player && _onlineCharacters.TryGetValue((long)guid.Counter, out var session) &&
+        session.State == SessionState.InWorld && session.Player is { } player && player.Guid == guid ? player : null;
+
     public TickStats Stats { get; } = new();
     public int Port => _net.LocalPort;
     public long NowMs => _clock.ElapsedMilliseconds;
@@ -152,6 +162,7 @@ public sealed class GameServer : IDisposable
         DropIdleHandshakes(now);
         World.Tick(now, _tick);
         ProcessTransfers(now);
+        Groups.Update(now);
         if (_tick % GameConstants.ServerTickRate == 0) SaveDuePlayers(now);
         _tick++;
         Stats.RecordTick(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
@@ -268,6 +279,7 @@ public sealed class GameServer : IDisposable
         if (session.Player is not { } player) return;
         _saver.Enqueue(Snapshot(player));
         _gm.OnLeavingWorld(player);
+        Groups.OnLeftWorld(player);
         player.Map?.RemoveEntity(player);
         // Only unregister if this session still owns the character (a re-login may have taken over).
         _onlineCharacters.TryRemove(new KeyValuePair<long, ClientSession>(player.CharacterId, session));
@@ -377,6 +389,23 @@ public sealed class GameServer : IDisposable
                         break;
                     }
                     _chat.Handle(session.Player!, _chatInput.Channel, _chatInput.Target, _chatInput.Text, now);
+                    break;
+                }
+
+                case Opcode.GroupCommand when session.State == SessionState.InWorld:
+                {
+                    _groupCommand.Read(ref reader);
+                    if (!GroupSystem.IsValid(_groupCommand.Action))
+                    {
+                        AddViolation(session, "group action");
+                        break;
+                    }
+                    if (!session.GroupLimiter.TryConsume(now))
+                    {
+                        AddViolation(session, "group rate");
+                        break;
+                    }
+                    Groups.Handle(session.Player!, _groupCommand.Action, _groupCommand.Name, now);
                     break;
                 }
 
@@ -633,6 +662,7 @@ public sealed class GameServer : IDisposable
         SendWorld(session, player, map, now);
         // The companion it logged out with comes back with it (not after dying: it left then).
         if (!wasDead && data.Companion is { } companion) map.Companions.Restore(player, companion, now);
+        Groups.OnEnteredWorld(player);
         Log.Information("{Player} entered map {MapId} from {Address}", player, map.MapId, session.Peer);
     }
 

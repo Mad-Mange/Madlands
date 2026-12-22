@@ -1,5 +1,6 @@
 using System;
 using Madlands.Shared.Game;
+using Madlands.Shared.Net;
 
 namespace Madlands.ClientCore
 {
@@ -20,6 +21,8 @@ namespace Madlands.ClientCore
         MissingTarget,
         /// <summary>"/r" before anyone whispered.</summary>
         NoReplyTarget,
+        /// <summary>A group command (<see cref="ChatLine.GroupAction"/>, naming <see cref="ChatLine.Target"/>, which may be empty: the target).</summary>
+        Group,
     }
 
     public struct ChatLine
@@ -31,11 +34,14 @@ namespace Madlands.ClientCore
         public string Text;
         /// <summary>The slash command as typed, without the slash (for <see cref="ChatLineKind.UnknownCommand"/>).</summary>
         public string Command;
+        /// <summary>What a <see cref="ChatLineKind.Group"/> line asks for.</summary>
+        public GroupAction GroupAction;
     }
 
     /// <summary>
-    /// The chat's slash commands, as in WoW: /s say, /y yell, /e emote, /1 the map's General channel, /w &lt;name&gt; whisper,
-    /// /r reply to the last whisper, /help. A line without a command goes to the input's current channel; lines starting
+    /// The chat's slash commands, as in WoW: /s say, /y yell, /e emote, /1 the map's General channel, /p the group,
+    /// /w &lt;name&gt; whisper, /r reply to the last whisper, /invite /kick /promote [name] and /leave for the group, /help.
+    /// A line without a command goes to the input's current channel; lines starting
     /// with '.' are GM commands and are always said (the server runs them). Engine-free, so the Unity client, the
     /// command-line -exec lines and the tests parse alike.
     /// </summary>
@@ -43,7 +49,8 @@ namespace Madlands.ClientCore
     {
         /// <summary>Channels the next line keeps after sending on them (an emote does not stick, as in WoW).</summary>
         public static bool IsSticky(ChatChannel channel) =>
-            channel == ChatChannel.Say || channel == ChatChannel.Yell || channel == ChatChannel.General || channel == ChatChannel.Whisper;
+            channel == ChatChannel.Say || channel == ChatChannel.Yell || channel == ChatChannel.General || channel == ChatChannel.Whisper ||
+            channel == ChatChannel.Party;
 
         /// <summary>
         /// Parses a typed line. <paramref name="channel"/> and <paramref name="target"/> are the input's current channel,
@@ -71,6 +78,16 @@ namespace Madlands.ClientCore
                     return ChannelLine(ChatChannel.Emote, "", rest);
                 case "1": case "general":
                     return ChannelLine(ChatChannel.General, "", rest);
+                case "p": case "party":
+                    return ChannelLine(ChatChannel.Party, "", rest);
+                case "invite": case "inv":
+                    return GroupLine(GroupAction.Invite, rest, command);
+                case "uninvite": case "kick":
+                    return GroupLine(GroupAction.Kick, rest, command);
+                case "promote":
+                    return GroupLine(GroupAction.Promote, rest, command);
+                case "leave": case "leaveparty": case "pquit":
+                    return GroupLine(GroupAction.Leave, "", command);
                 case "w": case "whisper": case "t": case "tell": case "msg": case "send":
                 {
                     SplitWord(rest, out var name, out var message);
@@ -130,7 +147,14 @@ namespace Madlands.ClientCore
 
         /// <summary>Channels a player can write to without naming someone.</summary>
         private static bool IsTypable(ChatChannel channel) =>
-            channel == ChatChannel.Say || channel == ChatChannel.Yell || channel == ChatChannel.Emote || channel == ChatChannel.General;
+            channel == ChatChannel.Say || channel == ChatChannel.Yell || channel == ChatChannel.Emote || channel == ChatChannel.General ||
+            channel == ChatChannel.Party;
+
+        private static ChatLine GroupLine(GroupAction action, string rest, string command)
+        {
+            SplitWord(rest, out var name, out _);
+            return new ChatLine { Kind = ChatLineKind.Group, GroupAction = action, Channel = ChatChannel.Say, Target = name, Text = "", Command = command };
+        }
 
         private static ChatLine ChannelLine(ChatChannel channel, string target, string message) =>
             message.Length == 0

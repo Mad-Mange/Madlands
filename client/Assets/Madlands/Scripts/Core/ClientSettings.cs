@@ -81,6 +81,8 @@ namespace Madlands.Client
         public bool AutoLoot;
         /// <summary>Gather objects in reach, or open a chest (a right-click on each).</summary>
         public bool AutoGather;
+        /// <summary>Accept group invitations as they come (screenshots of the party frames, docs/Social).</summary>
+        public bool AcceptGroup;
         /// <summary>An item id whose tooltip is shown once the bags are open.</summary>
         public uint TooltipItem;
         /// <summary>A world point (x, z) pointed at on the open world map, else on the minimap (quest circle tooltips).</summary>
@@ -225,6 +227,9 @@ namespace Madlands.Client
                         break;
                     case "-gather":
                         s.AutoGather = true;
+                        break;
+                    case "-acceptgroup":
+                        s.AcceptGroup = true;
                         break;
                     case "-equip" when next != null:
                         s.Equip = Array.ConvertAll(next.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries),

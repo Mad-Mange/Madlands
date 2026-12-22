@@ -31,6 +31,14 @@ namespace Madlands.Shared
         public const float SayRange = 40f;
         /// <summary>How far /yell carries (on the same map).</summary>
         public const float YellRange = 300f;
+
+        // Groups (docs/Social).
+        /// <summary>Players in one group, the leader included.</summary>
+        public const int MaxGroupSize = 5;
+        /// <summary>How long an invitation waits for an answer.</summary>
+        public const int GroupInviteTimeoutMs = 60_000;
+        /// <summary>Members this close to a kill (on its map) share its experience, quest credit and loot.</summary>
+        public const float GroupShareRange = 100f;
         /// <summary>Half-angle of the "in front of" cone for facing checks (radians, 90 degrees = front half).</summary>
         public const float FacingHalfAngle = MathUtil.Pi / 2f;
 

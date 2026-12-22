@@ -2,6 +2,7 @@ using Madlands.ClientCore;
 using Madlands.Shared;
 using Madlands.Shared.Game;
 using Madlands.Shared.Movement;
+using Madlands.Shared.Net;
 
 namespace Madlands.Server.Tests;
 
@@ -431,6 +432,31 @@ public class ChatCommandTests
     {
         Assert.Equal(switches, ChatCommands.TryParseSwitch(typed, "Alice", out var c, out var t, out var r));
         if (switches) Assert.Equal((channel, target, rest), (c, t, r));
+    }
+
+    [Theory]
+    [InlineData("/invite Bob", GroupAction.Invite, "Bob")]
+    [InlineData("/inv", GroupAction.Invite, "")]
+    [InlineData("/kick Carol", GroupAction.Kick, "Carol")]
+    [InlineData("/uninvite Carol", GroupAction.Kick, "Carol")]
+    [InlineData("/promote bob", GroupAction.Promote, "bob")]
+    [InlineData("/leave", GroupAction.Leave, "")]
+    [InlineData("/leaveparty", GroupAction.Leave, "")]
+    public void Group_commands_name_the_player_or_leave_it_to_the_target(string typed, GroupAction action, string name)
+    {
+        var line = ChatCommands.Parse(typed);
+        Assert.Equal((ChatLineKind.Group, action, name), (line.Kind, line.GroupAction, line.Target));
+    }
+
+    [Fact]
+    public void Party_lines_go_to_the_group_and_stick()
+    {
+        var line = ChatCommands.Parse("/p pull the next one");
+        Assert.Equal((ChatLineKind.Send, ChatChannel.Party, "pull the next one"), (line.Kind, line.Channel, line.Text));
+        Assert.Equal(ChatChannel.Party, ChatCommands.Parse("on my way", ChatChannel.Party).Channel);
+        Assert.True(ChatCommands.TryParseSwitch("/p ", null, out var channel, out _, out _));
+        Assert.Equal(ChatChannel.Party, channel);
+        Assert.True(ChatCommands.IsSticky(ChatChannel.Party));
     }
 
     [Fact]

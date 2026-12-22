@@ -11,7 +11,8 @@ namespace Madlands.Server.Commands;
 
 /// <summary>
 /// Chat input (docs/Social): said lines are heard within 40 m, yells within 300 m on the same map, emotes like
-/// said lines, the General channel by everyone on the map instance, and whispers by one player wherever they are.
+/// said lines, the General channel by everyone on the map instance, whispers by one player wherever they are, and
+/// party lines by the speaker's group.
 /// Said lines starting with '.' are GM commands, allowed for accounts with a GM level (or everyone with --gm-all
 /// in development).
 /// </summary>
@@ -29,7 +30,7 @@ public sealed class ChatHandler
 
     /// <summary>The channels a client may write to; the rest (System, Error, the echoes) only come from the server.</summary>
     public static bool IsInputChannel(ChatChannel channel) =>
-        channel is ChatChannel.Say or ChatChannel.Yell or ChatChannel.Emote or ChatChannel.General or ChatChannel.Whisper;
+        channel is ChatChannel.Say or ChatChannel.Yell or ChatChannel.Emote or ChatChannel.General or ChatChannel.Whisper or ChatChannel.Party;
 
     public ChatHandler(GameServer server, GmCommandService? gm = null)
     {
@@ -84,6 +85,9 @@ public sealed class ChatHandler
                 return;
             case ChatChannel.Whisper:
                 Whisper(player, Sanitize(target), text);
+                return;
+            case ChatChannel.Party:
+                _server.Groups.Say(player, text);
                 return;
             default:
                 return; // GameServer refuses the other channels before they get here

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Madlands.ClientCore;
 using Madlands.Shared.Game;
+using Madlands.Shared.Net;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -21,12 +22,13 @@ namespace Madlands.Client
 
         private static readonly string[] ChannelClasses =
         {
-            "channel-say", "channel-yell", "channel-emote", "channel-general", "channel-whisper",
+            "channel-say", "channel-yell", "channel-emote", "channel-general", "channel-whisper", "channel-party",
         };
 
         private readonly VisualElement _log;
         private readonly TextField _input;
         private readonly Action<ChatChannel, string, string> _send;
+        private readonly Action<GroupAction, string> _group;
         private readonly Func<string> _replyTarget;
         private readonly List<(Label Label, float Time)> _lines = new List<(Label, float)>();
         private int _closedFrame = -1;
@@ -34,12 +36,15 @@ namespace Madlands.Client
         private string _target = "", _stickyTarget = "";
 
         /// <param name="send">Sends a line: channel, whisper target, text.</param>
+        /// <param name="group">Sends a group command (/invite, /kick, /promote, /leave) naming a player, or empty: the target.</param>
         /// <param name="replyTarget">The last player who whispered (for /r), or null.</param>
-        public ChatPanel(VisualElement log, TextField input, Action<ChatChannel, string, string> send, Func<string> replyTarget)
+        public ChatPanel(VisualElement log, TextField input, Action<ChatChannel, string, string> send, Action<GroupAction, string> group,
+            Func<string> replyTarget)
         {
             _log = log;
             _input = input;
             _send = send;
+            _group = group;
             _replyTarget = replyTarget;
             _input.selectAllOnFocus = false;
             _input.selectAllOnMouseUp = false;
@@ -131,6 +136,7 @@ namespace Madlands.Client
                 case ChatChannel.Yell: return Loc.T("chat.header.yell");
                 case ChatChannel.Emote: return Loc.T("chat.header.emote");
                 case ChatChannel.General: return Loc.T("chat.header.general");
+                case ChatChannel.Party: return Loc.T("chat.header.party");
                 case ChatChannel.Whisper: return Loc.T("chat.header.whisper", target);
                 default: return Loc.T("chat.header.say");
             }
@@ -144,6 +150,7 @@ namespace Madlands.Client
                 case ChatChannel.Yell: return "channel-yell";
                 case ChatChannel.Emote: return "channel-emote";
                 case ChatChannel.General: return "channel-general";
+                case ChatChannel.Party: return "channel-party";
                 case ChatChannel.Whisper:
                 case ChatChannel.WhisperInform: return "channel-whisper";
                 default: return "channel-say";
@@ -181,6 +188,9 @@ namespace Madlands.Client
                         _stickyChannel = line.Channel;
                         _stickyTarget = line.Target;
                     }
+                    break;
+                case ChatLineKind.Group:
+                    _group(line.GroupAction, line.Target);
                     break;
                 case ChatLineKind.Switch:
                     // "/y" and Enter: the input stays open on the new channel.

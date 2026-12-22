@@ -74,6 +74,8 @@ public sealed class Player : Unit
     public MapTransfer? PendingTransfer { get; set; }
     /// <summary>Biomes this character has set foot in (stable ids, docs/Biomes).</summary>
     public HashSet<string> DiscoveredBiomes { get; } = new(StringComparer.Ordinal);
+    /// <summary>The player's group (docs/Social), if any; kept by <see cref="Social.GroupSystem"/>.</summary>
+    public Social.Group? Group { get; set; }
     /// <summary>Throttles repeated auto-attack error messages.</summary>
     public long NextAttackErrorMs;
 

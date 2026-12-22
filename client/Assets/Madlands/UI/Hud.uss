@@ -739,6 +739,10 @@
     color: rgb(255, 128, 255);
 }
 
+.chat-line.channel-party {
+    color: rgb(170, 170, 255);
+}
+
 .chat-input {
     margin-top: 4px;
 }
@@ -772,6 +776,11 @@
 .chat-input.channel-whisper .unity-base-field__label,
 .chat-input.channel-whisper .unity-base-text-field__input {
     color: rgb(255, 128, 255);
+}
+
+.chat-input.channel-party .unity-base-field__label,
+.chat-input.channel-party .unity-base-text-field__input {
+    color: rgb(170, 170, 255);
 }
 
 .chat-input .unity-base-text-field__input {
@@ -890,6 +899,179 @@
 
 .stamina-bar.low .bar-fill {
     background-color: rgb(200, 90, 40);
+}
+
+/* ---------------------------------------------------------------- group (docs/Social; PartyFrames.cs) */
+
+/* The other members' frames, a column under the player and companion frames. */
+.party-frames {
+    position: absolute;
+    left: 18px;
+    top: 172px;
+    width: 220px;
+}
+
+/* While the interface is edited the column shows where the frames go, even with nobody in the group. */
+.hud-editing .party-frames {
+    min-height: 120px;
+    background-color: rgba(96, 104, 168, 0.25);
+}
+
+.party-frame {
+    margin-bottom: 6px;
+    padding: 4px 6px 5px 6px;
+    background-color: rgb(14, 18, 28);
+    border-width: 1px;
+    border-color: rgb(96, 104, 168);
+    border-radius: 5px;
+}
+
+.party-frame.targeted {
+    border-color: rgb(255, 214, 110);
+}
+
+/* Far or offline members fade, but not the frame's background (bright terrain would show through, linear color space). */
+.party-frame.far > *,
+.party-frame.offline > * {
+    opacity: 0.45;
+}
+
+.party-frame.offline .party-name {
+    color: rgb(150, 150, 150);
+}
+
+.party-frame.offline > .party-state {
+    opacity: 1;
+    color: rgb(170, 170, 170);
+}
+
+.party-frame.dead .party-name {
+    color: rgb(170, 170, 170);
+}
+
+.party-top {
+    flex-direction: row;
+    align-items: center;
+}
+
+/* The leader's mark: a small gold diamond before the name. */
+.party-leader {
+    width: 8px;
+    height: 8px;
+    margin-right: 5px;
+    rotate: 45deg;
+    background-color: rgb(255, 204, 64);
+    border-width: 1px;
+    border-color: rgb(120, 84, 10);
+}
+
+.party-name {
+    flex-grow: 1;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(200, 204, 255);
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.party-level {
+    font-size: 13px;
+    color: rgb(255, 230, 160);
+    padding: 0;
+    margin: 0 0 0 4px;
+}
+
+.party-frame .bar {
+    height: 15px;
+    margin-top: 3px;
+}
+
+.party-frame .bar.power {
+    height: 7px;
+}
+
+.party-frame .bar-text {
+    font-size: 11px;
+}
+
+.party-state {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+    font-size: 10px;
+    -unity-font-style: bold;
+    color: rgb(230, 230, 230);
+    padding: 0;
+    margin: 0;
+}
+
+/* The right-click menu beside a member's frame. */
+.party-menu {
+    position: absolute;
+    min-width: 150px;
+    padding: 4px;
+    background-color: rgb(14, 18, 28);
+    border-width: 1px;
+    border-color: rgb(122, 98, 48);
+    border-radius: 5px;
+}
+
+.party-menu-title {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: rgb(255, 214, 110);
+    padding: 2px 6px 4px 6px;
+    margin: 0;
+}
+
+.party-menu-item {
+    margin: 1px 0;
+    padding: 3px 8px;
+    font-size: 12px;
+    -unity-text-align: middle-left;
+    color: rgb(230, 230, 230);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.party-menu-item:hover {
+    background-color: rgb(52, 58, 88);
+}
+
+/* An invitation: a popup at the top middle with Accept and Decline. */
+.group-invite {
+    position: absolute;
+    top: 120px;
+    left: 50%;
+    width: 380px;
+    margin-left: -190px;
+    padding: 14px 16px 12px 16px;
+    align-items: center;
+    background-color: rgb(14, 18, 28);
+    border-width: 1px;
+    border-color: rgb(122, 98, 48);
+    border-radius: 8px;
+}
+
+.group-invite-text {
+    font-size: 17px;
+    color: rgb(240, 236, 220);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 10px;
+}
+
+.group-invite-buttons {
+    flex-direction: row;
+}
+
+.group-invite-button {
+    min-width: 110px;
+    height: 32px;
+    margin: 0 6px;
+    font-size: 14px;
 }
 
 /* ---------------------------------------------------------------- companion (docs/Warlock; PetBar.cs) */

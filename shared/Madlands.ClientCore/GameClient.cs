@@ -62,6 +62,11 @@ namespace Madlands.ClientCore
         private readonly SetTarget _setTarget = new SetTarget();
         private readonly CastSpell _castSpell = new CastSpell();
         private readonly ChatInput _chatInput = new ChatInput();
+        private readonly GroupCommand _groupCommand = new GroupCommand();
+        private readonly GroupRoster _groupRoster = new GroupRoster();
+        private readonly GroupMemberStats _groupStats = new GroupMemberStats();
+        private readonly GroupInviteRequest _groupInvite = new GroupInviteRequest();
+        private readonly GroupResult _groupResult = new GroupResult();
         private readonly GmCommand _gmCommand = new GmCommand();
         private readonly GmCommandResult _gmResult = new GmCommandResult();
         private readonly GmStatus _gmStatusMsg = new GmStatus();
@@ -381,11 +386,60 @@ namespace Madlands.ClientCore
         {
             var parsed = ChatCommands.Parse(line, ChatChannel.Say, null, LastWhisperFrom);
             if (parsed.Kind == ChatLineKind.Send) SendChat(parsed.Channel, parsed.Target, parsed.Text);
+            else if (parsed.Kind == ChatLineKind.Group) SendGroupCommand(parsed.GroupAction, parsed.Target);
             return parsed;
         }
 
         /// <summary>The last player who whispered to this one (for /r), or null.</summary>
         public string LastWhisperFrom { get; private set; }
+
+        // ------------------------------------------------------------------ groups (docs/Social)
+
+        /// <summary>The player's group: members, leader, their stats, and an invitation waiting for an answer.</summary>
+        public ClientGroup Group { get; } = new ClientGroup();
+        public bool IsGroupLeader => Group.InGroup && Group.Leader == LocalGuid;
+
+        /// <summary>The roster or a member's stats changed (also when the group ends).</summary>
+        public event Action GroupChanged;
+        /// <summary>An invitation arrived (true, the inviter) or went away (false).</summary>
+        public event Action<bool, string> GroupInviteChanged;
+        /// <summary>Something happened in the group, or a request was refused, naming whom.</summary>
+        public event Action<GroupEvent, string> GroupEventReceived;
+
+        /// <summary>
+        /// A group request. Invite, Kick and Promote without a name use the current target when it is a player
+        /// ("/invite" with someone targeted); with neither, the server answers that no such player is online.
+        /// </summary>
+        public void SendGroupCommand(GroupAction action, string name = "")
+        {
+            name = (name ?? "").Trim();
+            if (name.Length == 0 && (action == GroupAction.Invite || action == GroupAction.Kick || action == GroupAction.Promote))
+                name = TargetPlayerName();
+            while (System.Text.Encoding.UTF8.GetByteCount(name) > Hello.MaxNameBytes) name = name.Substring(0, name.Length - 1);
+            _groupCommand.Action = action;
+            _groupCommand.Name = name;
+            Send(_groupCommand, DeliveryMethod.ReliableOrdered);
+        }
+
+        /// <summary>Answers the invitation waiting (once: it is no longer waiting).</summary>
+        public void AcceptGroupInvite() => AnswerGroupInvite(GroupAction.Accept);
+        public void DeclineGroupInvite() => AnswerGroupInvite(GroupAction.Decline);
+        public void LeaveGroup() => SendGroupCommand(GroupAction.Leave);
+
+        private void AnswerGroupInvite(GroupAction answer)
+        {
+            if (Group.PendingInviteFrom == null) return;
+            Group.SetInvite(false, null);
+            SendGroupCommand(answer);
+        }
+
+        private string TargetPlayerName()
+        {
+            if (Target.IsEmpty || Target.Type != EntityType.Player || Target == LocalGuid) return "";
+            if (World.TryGet(Target, out var entity)) return entity.Name ?? "";
+            var member = Group.Find(Target);
+            return member != null ? member.Name : "";
+        }
 
         public void ReleaseSpirit() => Send(new ReleaseSpirit(), DeliveryMethod.ReliableOrdered);
 
@@ -672,6 +726,9 @@ namespace Madlands.ClientCore
             _peer = null;
             World.Clear();
             ResetLocalState();
+            // Kept over map changes (a Welcome), not over connections.
+            Group.Clear();
+            LastWhisperFrom = null;
 
             // The server sends its Rejected message as disconnect data (see GameServer.Kick).
             if (info.AdditionalData != null && info.AdditionalData.AvailableBytes > 0)
@@ -794,6 +851,25 @@ namespace Madlands.ClientCore
                     case Opcode.GmDebugGeometry:
                         _gmGeometry.Read(ref r);
                         GmGeometryReceived?.Invoke(_gmGeometry);
+                        break;
+                    case Opcode.GroupRoster:
+                        _groupRoster.Read(ref r);
+                        Group.Apply(_groupRoster);
+                        GroupChanged?.Invoke();
+                        break;
+                    case Opcode.GroupMemberStats:
+                        _groupStats.Read(ref r);
+                        Group.Apply(_groupStats);
+                        GroupChanged?.Invoke();
+                        break;
+                    case Opcode.GroupInviteRequest:
+                        _groupInvite.Read(ref r);
+                        Group.SetInvite(_groupInvite.Open, _groupInvite.InviterName);
+                        GroupInviteChanged?.Invoke(_groupInvite.Open, _groupInvite.InviterName);
+                        break;
+                    case Opcode.GroupResult:
+                        _groupResult.Read(ref r);
+                        GroupEventReceived?.Invoke(_groupResult.Event, _groupResult.Name);
                         break;
                     default: _log?.Invoke("Unknown opcode from server: " + opcode); break;
                 }

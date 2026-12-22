@@ -27,7 +27,7 @@ public sealed class CombatSystem
     /// <summary>Mana regenerates fully only this long after the last mana was spent (the "five second rule").</summary>
     public const long ManaRegenDelayMs = 5000;
     /// <summary>Kill credit needs the tapper this close to the kill.</summary>
-    public const float XpRange = 100f;
+    public const float XpRange = GameConstants.GroupShareRange;
     /// <summary>Melee reach is checked with this much slack, so swings land on a target that just stepped away.</summary>
     public const float MeleeLeeway = 1f;
     public const long AttackErrorIntervalMs = 1000;
@@ -38,6 +38,8 @@ public sealed class CombatSystem
     private readonly SpellFailed _attackError = new();
     private readonly ExperienceGained _xpMsg = new();
     private readonly List<Creature> _creatureScratch = new();
+    private readonly List<Player> _winners = new();
+    private readonly List<int> _levels = new();
 
     public CombatSystem(MapInstance map)
     {
@@ -355,13 +357,13 @@ public sealed class CombatSystem
             case Creature creature:
                 creature.DiedAtMs = now;
                 creature.DespawnAtMs = now + creature.Template.CorpseSeconds * 1000L;
-                var tapper = _map.Find(creature.Tapper) as Player;
-                if (tapper is not null && Vec3.Distance(tapper.Position, creature.Position) <= XpRange)
+                var winners = Rewarded(_map.Find(creature.Tapper) as Player, creature);
+                if (winners.Count > 0)
                 {
-                    GiveXp(tapper, Experience.ForKill(tapper.Level, creature.Level, creature.Template.Xp), creature.Guid, now);
-                    _map.Quests.OnKill(tapper, creature);
+                    ShareKillXp(winners, creature, now);
+                    foreach (var winner in winners) _map.Quests.OnKill(winner, creature);
                 }
-                _map.Loot.OnCreatureKilled(creature, tapper, now);
+                _map.Loot.OnCreatureKilled(creature, winners, now);
                 ClearThreat(creature);
                 creature.Mover.Stop(now);
                 creature.Ai.OnDeath(now);
@@ -372,6 +374,35 @@ public sealed class CombatSystem
                 _map.Companions.OnOwnerDied(player, now);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Who a kill rewards (docs/Social): the tapper's group members on this map within <see cref="XpRange"/> of the
+    /// corpse, or the lone tapper if it is that close. Reuses one list: read it before the next kill.
+    /// </summary>
+    private List<Player> Rewarded(Player? tapper, Creature creature)
+    {
+        _winners.Clear();
+        if (tapper is null) return _winners;
+        if (tapper.Group is { } group)
+        {
+            foreach (var member in group.OnlinePlayers)
+                if (member.Map == _map && Vec3.Distance(member.Position, creature.Position) <= XpRange) _winners.Add(member);
+        }
+        else if (Vec3.Distance(tapper.Position, creature.Position) <= XpRange)
+        {
+            _winners.Add(tapper);
+        }
+        return _winners;
+    }
+
+    private void ShareKillXp(List<Player> winners, Creature creature, long now)
+    {
+        _levels.Clear();
+        foreach (var w in winners) _levels.Add(w.Level);
+        Span<int> shares = stackalloc int[winners.Count];
+        Experience.ForGroupKill(_levels, creature.Level, creature.Template.Xp, shares);
+        for (int i = 0; i < winners.Count; i++) GiveXp(winners[i], shares[i], creature.Guid, now);
     }
 
     /// <summary>A unit left the map (logout, despawn): nobody may keep fighting it.</summary>

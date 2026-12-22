@@ -76,6 +76,7 @@ namespace Madlands.Client
         /// <summary>The player's arrangement of the action bar; null until a character is in the world.</summary>
         private ActionBarLayout _layout;
         private PetBar _petBar;
+        private PartyFrames _party;
         private HudLayoutEditor _layoutEditor;
         private RegionTracker _regions;
         private GameSounds _sounds;
@@ -169,12 +170,14 @@ namespace Madlands.Client
             var chatInput = r.Q<TextField>("chat-input");
             chatInput.pickingMode = PickingMode.Position;
             chatInput.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Position);
-            _chat = new ChatPanel(r.Q("chat-log"), chatInput, (channel, target, text) => Client.SendChat(channel, target, text), () => Client.LastWhisperFrom);
+            _chat = new ChatPanel(r.Q("chat-log"), chatInput, (channel, target, text) => Client.SendChat(channel, target, text),
+                (action, name) => Client.SendGroupCommand(action, name), () => Client.LastWhisperFrom);
             _overlay = new WorldOverlay(r.Q("nameplates"), r.Q("combat-text"));
             _overlay.Clicked += (guid, use) => targeting.Select(guid, use);
             BuildWindows();
             BuildActionBar();
             _petBar = new PetBar(_hud, () => Client, ShowTextTooltip, (id, anchor) => ShowTooltip(id, anchor, 1), HideTooltip, ShowError);
+            _party = new PartyFrames(_hud, Layer("party-overlay"), () => Client, guid => targeting.Select(guid, use: false), name => _chat.OpenWhisper(name));
             BuildLayoutEditor(r);
             _regions = new RegionTracker(ShowNotice, ShowError);
             KeyBindings.Changed += RelabelKeys;
@@ -236,6 +239,7 @@ namespace Madlands.Client
             _layoutEditor = new HudLayoutEditor(_hud, Layer("layout-editor"), network.Settings?.HudLayout);
             _layoutEditor.Register("player", "layout.player", _playerFrame);
             _layoutEditor.Register("pet", "layout.pet", _petBar.FrameElement);
+            _layoutEditor.Register("party", "layout.party", _party.Element);
             _layoutEditor.Register("target", "layout.target", _targetFrame);
             _layoutEditor.Register("buffs", "layout.auras", _playerAuras);
             _layoutEditor.Register("minimap", "layout.minimap", _hud.Q(className: "minimap-frame"));
@@ -372,6 +376,12 @@ namespace Madlands.Client
             c.QuestProgressed += OnQuestProgressed;
             c.QuestStateChanged += OnQuestStateChanged;
             c.QuestCompleted += OnQuestCompleted;
+            c.GroupInviteChanged += (open, inviter) =>
+            {
+                _party.ShowInvite(open, inviter);
+                if (open) _chat.AddLine(Loc.T("party.invited", inviter), "system");
+            };
+            c.GroupEventReceived += OnGroupEvent;
             _subscribed = true;
         }
 
@@ -400,6 +410,7 @@ namespace Madlands.Client
             if (_lastLevel == 0) _lastLevel = Client.Self.Values.Level;
             UpdatePlayerFrame();
             _petBar.Update(Client.LocalTimeMs);
+            _party.Update();
             UpdateTargetFrame();
             UpdateCastBars();
             UpdateActionBar();
@@ -491,6 +502,7 @@ namespace Madlands.Client
             }
             if (_developer.HandleEscapeFocus()) return true;
             if (_inventory.IsHolding) return _inventory.HandleEscape();
+            if (_party.HandleEscape()) return true;
             if (_loot.IsOpen)
             {
                 _loot.Close();
@@ -1196,6 +1208,9 @@ namespace Madlands.Client
                 case ChatChannel.General:
                     _chat.AddLine(Loc.T("chat.general", message.SenderName, message.Text), "channel-general");
                     break;
+                case ChatChannel.Party:
+                    _chat.AddLine(Loc.T("chat.party", message.SenderName, message.Text), "channel-party");
+                    break;
                 case ChatChannel.Whisper:
                     _chat.AddLine(Loc.T("chat.whispers", message.SenderName, message.Text), "channel-whisper");
                     break;
@@ -1209,6 +1224,39 @@ namespace Madlands.Client
                     _chat.AddLine(message.Text, "system");
                     break;
             }
+        }
+
+        /// <summary>Group news and refusals as system lines (docs/Social); refusals of the player's own requests also as errors.</summary>
+        private void OnGroupEvent(GroupEvent e, string name)
+        {
+            string key;
+            bool refusal = false;
+            switch (e)
+            {
+                case GroupEvent.Invited: key = "group.invited"; break;
+                case GroupEvent.InviteDeclined: key = "group.declined"; break;
+                case GroupEvent.InviteExpired: key = "group.inviteExpired"; break;
+                case GroupEvent.Joined: key = "group.joined"; break;
+                case GroupEvent.YouJoined: key = "group.youJoined"; break;
+                case GroupEvent.Left: key = "group.left"; break;
+                case GroupEvent.YouLeft: key = "group.youLeft"; break;
+                case GroupEvent.Removed: key = "group.removed"; break;
+                case GroupEvent.YouWereRemoved: key = "group.youWereRemoved"; break;
+                case GroupEvent.LeaderChanged: key = name == Client.LocalName ? "group.youLead" : "group.leaderChanged"; break;
+                case GroupEvent.Disbanded: key = "group.disbanded"; break;
+                case GroupEvent.AlreadyInGroup: key = "group.alreadyInGroup"; refusal = true; break;
+                case GroupEvent.AlreadyInvited: key = "group.alreadyInvited"; refusal = true; break;
+                case GroupEvent.PlayerNotFound: key = string.IsNullOrEmpty(name) ? "group.whom" : "chat.playerNotFound"; refusal = true; break;
+                case GroupEvent.GroupFull: key = "group.full"; refusal = true; break;
+                case GroupEvent.NotLeader: key = "group.notLeader"; refusal = true; break;
+                case GroupEvent.NotInGroup: key = "group.notInGroup"; refusal = true; break;
+                case GroupEvent.InviteSelf: key = "group.inviteSelf"; refusal = true; break;
+                case GroupEvent.NotInYourGroup: key = "group.notInYourGroup"; refusal = true; break;
+                default: return;
+            }
+            string text = Loc.T(key, name ?? "");
+            _chat.AddLine(text, "system");
+            if (refusal) ShowError(text);
         }
 
         // ------------------------------------------------------------------ texts and tooltips

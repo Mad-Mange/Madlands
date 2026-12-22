@@ -157,6 +157,8 @@ namespace Madlands.Shared.Game
         /// client words it). Server to client only.
         /// </summary>
         PlayerNotFound = 8,
+        /// <summary>The player's group ("/p"): every member, wherever they are.</summary>
+        Party = 9,
     }
 
     public enum StatType : byte

@@ -147,6 +147,25 @@ public static class Experience
         return Math.Max(0, (int)MathF.Round(xp * multiplier));
     }
 
+    /// <summary>
+    /// A kill shared by a group (classic WoW): the experience the highest-level member would get alone, raised by a
+    /// bonus for three or more (x1.166, x1.3, x1.4 for five), split by level. Alone it is <see cref="ForKill"/>.
+    /// Writes each member's share into <paramref name="shares"/> (same order as <paramref name="levels"/>).
+    /// </summary>
+    public static void ForGroupKill(IReadOnlyList<int> levels, int creatureLevel, float multiplier, Span<int> shares)
+    {
+        int top = 0, sum = 0;
+        foreach (int level in levels)
+        {
+            top = Math.Max(top, level);
+            sum += level;
+        }
+        int total = ForKill(top, creatureLevel, multiplier);
+        float bonus = levels.Count switch { <= 2 => 1f, 3 => 1.166f, 4 => 1.3f, _ => 1.4f };
+        for (int i = 0; i < levels.Count; i++)
+            shares[i] = levels.Count == 1 ? total : (int)MathF.Round(total * bonus * levels[i] / sum);
+    }
+
     /// <summary>A quest's experience, falling off for players more than five levels above the quest.</summary>
     public static int ForQuest(int playerLevel, int questLevel, int xp)
     {

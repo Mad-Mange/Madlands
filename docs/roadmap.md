@@ -256,7 +256,11 @@ Every phase ends in something playable and tested. Architectural decisions are i
 - [x] Chat channels (2026-12-22, [docs/Social](Social/README.md)): say, yell, emote, whispers across maps with /r, and
   the map's General channel; WoW's slash commands, a channel header in the input that switches as you type, sticky
   channels, colors per channel and a whisper chime (protocol 25). Party and guild chat come with groups and guilds
-- [ ] Groups with shared XP and loot, plus party frames
+- [x] Groups (2026-12-22, [docs/Social](Social/README.md)): invitations with a popup, up to five members with a leader,
+  `/invite` `/kick` `/promote` `/leave` and party chat `/p`; party frames (health, power, level, leader, dimmed when far,
+  offline or dead; click to target, right-click menu); kills share experience (classic group bonus, split by level)
+  and quest credit among members within 100 m; items go round robin, quest items to each member who needs them, money
+  is split (protocol 26). Members stay grouped over logging out
 - [ ] Friends list and guilds
 - [ ] Player-to-player trade and mail, both transactional
 
@@ -303,7 +307,8 @@ Every phase ends in something playable and tested. Architectural decisions are i
   **Open:** the layout is saved on this computer (per realm and character), not on the server, so it does not follow
   the player to another machine.
 - **No spell queueing:** pressing a key just before the global cooldown ends does nothing (WoW queues it).
-- **Kill credit and loot go to one player.** Groups (Phase 6) need shared credit, tapping rules and loot rules.
+- ~~**Kill credit and loot go to one player.**~~ (done 2026-12-22): groups share credit, experience and loot.
+  **Open:** one loot rule only (round robin); no need/greed rolls for good items, no master looter.
 - **Items have no per-instance ids or properties** (durability, enchantments). Trade and mail (Phase 6) need instance ids
   and transactional transfers (ADR 0010).
 - **No buyback at vendors:** a mis-sold item is gone.

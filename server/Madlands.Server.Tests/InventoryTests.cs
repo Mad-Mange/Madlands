@@ -247,18 +247,64 @@ public class InventoryTests
             Groups = { new LootGroupDefinition { Chance = 1f, Items = { Ring.Id, Shield.Id } } },
         };
         var owner = EntityGuid.Create(EntityType.Player, 1);
+        var alone = new[] { owner };
         var random = new Random(7);
 
-        var without = Loot.Roll(table, items, random, owner, _ => false);
+        var without = Loot.Roll(table, items, random, alone, owner, (_, _) => false);
         Assert.InRange(without.Money, 5, 9);
         Assert.Contains(without.Items, i => i.Item == Pelt && i.Count is 2 or 3);
         Assert.DoesNotContain(without.Items, i => i.Item == questItem);
         Assert.Single(without.Items, i => i.Item == Ring || i.Item == Shield);
         Assert.Equal(Enumerable.Range(0, without.Items.Count).Select(i => (byte)i), without.Items.Select(i => i.Slot));
 
-        var with = Loot.Roll(table, items, random, owner, item => item == questItem);
+        var with = Loot.Roll(table, items, random, alone, owner, (_, item) => item == questItem);
         Assert.Contains(with.Items, i => i.Item == questItem);
-        Assert.Equal(owner, with.Owner);
+        Assert.All(with.Items, i => Assert.Equal(owner, i.For));
+        Assert.True(with.HasAnythingFor(owner));
+        Assert.False(with.HasAnythingFor(EntityGuid.Create(EntityType.Player, 2)));
+    }
+
+    [Fact]
+    public void Group_loot_gives_the_items_to_one_member_and_quest_items_to_each_who_needs_them()
+    {
+        var questItem = new ItemDefinition { Id = 9, Name = "Fang", Class = ItemClass.Quest, StackSize = 10 };
+        var items = new[] { Pelt, questItem }.ToDictionary(i => i.Id);
+        var table = new LootTableDefinition
+        {
+            Id = 1, Name = "Wolf", Money = new LootMoney { Min = 30, Max = 30 },
+            Items = { new LootItemDefinition { Item = Pelt.Id, Chance = 1f }, new LootItemDefinition { Item = questItem.Id, Chance = 1f } },
+        };
+        EntityGuid a = EntityGuid.Create(EntityType.Player, 1), b = EntityGuid.Create(EntityType.Player, 2), c = EntityGuid.Create(EntityType.Player, 3);
+
+        // B's turn; A and C need the fang, B does not.
+        var loot = Loot.Roll(table, items, new Random(3), new[] { a, b, c }, b, (member, _) => member != b);
+        Assert.Equal(b, loot.Items.Single(i => i.Item == Pelt).For);
+        Assert.Equal(new[] { a, c }, loot.Items.Where(i => i.Item == questItem).Select(i => i.For).ToArray());
+        Assert.True(loot.IsMember(c) && !loot.IsMember(EntityGuid.Create(EntityType.Player, 4)));
+        Assert.False(loot.CanTake(a, loot.Items.Single(i => i.Item == Pelt)));
+        Assert.Equal(loot.Items.Select((_, i) => (byte)i), loot.Items.Select(i => i.Slot));
+
+        // A chest's loot belongs to anyone.
+        var chest = Loot.Roll(table, items, new Random(3), Array.Empty<EntityGuid>(), EntityGuid.Empty, (_, _) => false);
+        Assert.True(chest.HasAnythingFor(c));
+        Assert.DoesNotContain(chest.Items, i => i.Item == questItem);
+    }
+
+    [Theory]
+    [InlineData(new[] { 10 }, new[] { 95 })]
+    [InlineData(new[] { 10, 10 }, new[] { 48, 48 })]
+    [InlineData(new[] { 10, 10, 10 }, new[] { 37, 37, 37 })]
+    [InlineData(new[] { 10, 5 }, new[] { 63, 32 })]
+    [InlineData(new[] { 10, 10, 10, 10, 10 }, new[] { 27, 27, 27, 27, 27 })]
+    public void A_group_kill_splits_the_top_members_experience_by_level_with_a_bonus_for_three_or_more(int[] levels, int[] expected)
+    {
+        var shares = new int[levels.Length];
+        Experience.ForGroupKill(levels, 10, 1f, shares);
+        Assert.Equal(expected, shares);
+        // Gray for the highest level: nothing for anyone, however low the others are.
+        var gray = new int[2];
+        Experience.ForGroupKill(new[] { 20, 3 }, 10, 1f, gray);
+        Assert.Equal(new[] { 0, 0 }, gray);
     }
 
     [Fact]

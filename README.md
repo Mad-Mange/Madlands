@@ -45,7 +45,7 @@ Three hundred years ago the moon **Ysolde** cracked and rained shards across the
 | 3 | **Core combat:** targeting, spells, auras, creature AI, XP and levels | ✅ Done |
 | 4 | **Items, loot, economy, quests** | ✅ Done |
 | 5 | Vertical slice: the first real zone, with real art. *"Is it fun?"* | 🚧 Playtests left |
-| 6–7 | Social (chat, groups, guilds) and dungeons | 🚧 Chat channels done |
+| 6–7 | Social (chat, groups, guilds) and dungeons | 🚧 Chat channels and groups done |
 | 8–10 | Bigger world, talents, professions, PvP, launch | ⬜ |
 
 Details: [docs/roadmap.md](docs/roadmap.md)
@@ -436,6 +436,7 @@ The **core loop** is in: take a quest, go out and fight, loot, get better gear, 
 
 ## 📓 Dev log
 
+- <b>2026-12-22 – Groups.</b> Up to five players can now team up: `/invite Name` (or `/invite` with someone targeted) shows them a popup to accept or decline, and the leader can `/kick`, `/promote` or be left with `/leave`. Party frames under the player frame show each member's health, power and level, with the leader marked; members far away, dead or offline are dimmed, a click targets one and a right-click opens a menu. A kill shares its experience the classic way (the highest member's experience, a bonus for three or more, split by level) among members within 100 m, and each of them gets the quest credit. The items of a kill go to one member at a time in turn, a quest item drops for every member who needs it, and the money is split. Party chat is `/p`, in blue ([docs/Social](docs/Social/README.md)).
 - <b>2026-12-22 – Chat channels.</b> Phase 6 begins with chat that works like WoW's: `/y` yells to everyone within 300 m, `/e` emotes ("Alice waves."), `/1` talks on the zone's General channel, and `/w Name` whispers to a player on any map, with `/r` to answer and a soft chime when one arrives. The input shows where a line goes ("Yell:", "Tell Dave:") and switches as soon as you type `/y ` or `/w Dave `; say, yell, General and whispers stick for the next line, and every channel has its color. `/help` lists the commands ([docs/Social](docs/Social/README.md)).
 - <b>2026-12-02 – Rotwood, a second look.</b> The marsh's woods grow in stands now, so they change as you go: the stilt-rooted marsh trees (some yellowing with the rot), tall bald cypresses with knees of root round them (some gone rust-red), willows trailing curtains of leaves at the water's edge, drowned snags with shelf fungus, fallen trees with their root plates torn up, and a few old giants; the moss hangs in thin strands instead of green icicles. The mountains round it rise into sharp crags with bands of cliff and a wood of pines on their foot, bog cotton and marigolds grow on the wet ground, and the sky is damp and grey-green. Rotwood got its own music too, "Rotwood Marsh" (duduk and cello, two takes), instead of Reedfen's theme.
 - <b>2026-12-02 – Rotwood, start to finish on your own.</b> The road on to Amberfall no longer waits on Mother Rotmaw, a boss for a group: Captain Varro sends you to Warden Ostra at the East Pass after the coven's mark, Warden Ysolde sends you there again once Blackwater is done ("The Road East"), and at 19 Ostra sends anyone up the road to the highlands, the pony waiting at the top. A test keeps every quest chain free of group fights, apart from the epilogues that follow them.
@@ -657,7 +658,7 @@ Run the tests with `dotnet test Madlands.slnx` (PostgreSQL tests are skipped if 
 | 1–0, -, = | Action bar (hover a button for its tooltip). Shift-drag a button onto another slot to swap them, or off the bar to take it off. Drag potions, food and elixirs onto it from the bags. The second row above it gets its keys in Settings |
 | P | Spellbook: drag spells onto the action bar |
 | Right click a buff | Cancel it |
-| Enter | Chat: `/s` say, `/y` yell, `/e` emote, `/1` General, `/w <name>` whisper, `/r` reply (`/help` lists them). Lines starting with `.` are GM commands; `.help` lists them |
+| Enter | Chat: `/s` say, `/y` yell, `/e` emote, `/1` General, `/p` party, `/w <name>` whisper, `/r` reply; `/invite`, `/kick`, `/promote`, `/leave` for groups (`/help` lists them). Lines starting with `.` are GM commands; `.help` lists them |
 | Esc | Close chat, windows, clear the target, or open the menu (Settings: key bindings, mouse, interface scale, graphics) |
 | F3 | Toggle the debug overlay (drag it where you like; use Copy position to copy the map and coordinates) |
 

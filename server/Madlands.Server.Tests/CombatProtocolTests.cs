@@ -168,6 +168,27 @@ public class CombatProtocolTests
 
         var chat = Roundtrip(new ChatMessage { Channel = ChatChannel.Say, Sender = Player, SenderName = "Alice", Text = "For Calderra!" });
         Assert.Equal((ChatChannel.Say, Player, "Alice", "For Calderra!"), (chat.Channel, chat.Sender, chat.SenderName, chat.Text));
+        var command = Roundtrip(new GroupCommand { Action = GroupAction.Kick, Name = "Carol" });
+        Assert.Equal((GroupAction.Kick, "Carol"), (command.Action, command.Name));
+        var invite = Roundtrip(new GroupInviteRequest { Open = true, InviterName = "Alice" });
+        Assert.Equal((true, "Alice"), (invite.Open, invite.InviterName));
+        var result = Roundtrip(new GroupResult { Event = GroupEvent.LeaderChanged, Name = "Bob" });
+        Assert.Equal((GroupEvent.LeaderChanged, "Bob"), (result.Event, result.Name));
+        var roster = new GroupRoster { Leader = Player };
+        roster.Members.Add(new GroupMemberEntry { Guid = Player, Name = "Alice", ClassId = 2, Online = true });
+        roster.Members.Add(new GroupMemberEntry { Guid = EntityGuid.Create(EntityType.Player, 99), Name = "Bob", ClassId = 1, Online = false });
+        var readRoster = Roundtrip(roster);
+        Assert.Equal(Player, readRoster.Leader);
+        Assert.Equal(new[] { ("Alice", (byte)2, true), ("Bob", (byte)1, false) }, readRoster.Members.Select(m => (m.Name, m.ClassId, m.Online)));
+        var groupStats = new GroupMemberStats();
+        groupStats.Entries.Add(new GroupMemberStatsEntry
+        {
+            Guid = Player, Online = true, Dead = true, Level = 12, Health = 0, MaxHealth = 340, Power = 55, MaxPower = 100,
+            PowerType = PowerType.Rage, MapId = 2, X = -160.5f, Z = 42f,
+        });
+        var e = Roundtrip(groupStats).Entries.Single();
+        Assert.Equal((Player, true, true, (byte)12, 0, 340, 55, 100, PowerType.Rage, (ushort)2, -160.5f, 42f),
+            (e.Guid, e.Online, e.Dead, e.Level, e.Health, e.MaxHealth, e.Power, e.MaxPower, e.PowerType, e.MapId, e.X, e.Z));
         var notFound = Roundtrip(new ChatMessage { Channel = ChatChannel.PlayerNotFound, Sender = EntityGuid.Empty, SenderName = "Nobody", Text = "" });
         Assert.Equal((ChatChannel.PlayerNotFound, "Nobody", ""), (notFound.Channel, notFound.SenderName, notFound.Text));
 
